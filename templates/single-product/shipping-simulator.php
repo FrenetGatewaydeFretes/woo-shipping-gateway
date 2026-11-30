@@ -3,34 +3,34 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-$has_shipping_class = false;
-$product_shipping_class = (object) array('term_id' => 0);
-$shipping_classes = WC()->shipping->get_shipping_classes();
-$helper = new WC_Frenet_Helper();
+$frenet_has_shipping_class = false;
+$frenet_product_shipping_class = (object) array('term_id' => 0);
+$frenet_shipping_classes = WC()->shipping->get_shipping_classes();
+$frenet_helper = new WC_Frenet_Helper();
 
-foreach (WC()->shipping->get_shipping_classes() as $class) {
-    if ($class->slug === $product->get_shipping_class()) {
-        $product_shipping_class = $class;
+foreach (WC()->shipping->get_shipping_classes() as $frenet_class) {
+    if ($frenet_class->slug === $product->get_shipping_class()) {
+        $frenet_product_shipping_class = $frenet_class;
     }
 
     if ($product->get_shipping_class() === '') {
-        $product_shipping_class = new stdClass();
-        $product_shipping_class->term_id = 0;
+        $frenet_product_shipping_class = new stdClass();
+        $frenet_product_shipping_class->term_id = 0;
     }
 }
 
-foreach ($helper->get_instance_ids() as $object) {
-    $frenet = new WC_Frenet($object->instance_id);
-    $instance_id = $object->instance_id;
-    $class_id = $product_shipping_class->term_id;
+foreach ($frenet_helper->get_instance_ids() as $frenet_object) {
+    $frenet = new WC_Frenet($frenet_object->instance_id);
+    $frenet_instance_id = $frenet_object->instance_id;
+    $frenet_product_class_id = $frenet_product_shipping_class->term_id;
     $frenet_class_id = $frenet->get_option('shipping_class_id') ? (int)$frenet->get_option('shipping_class_id') : -1;
 
-    if ($class_id === $frenet_class_id || (int)$frenet_class_id === -1) {
-        $has_shipping_class = true;
+    if ($frenet_product_class_id === $frenet_class_id || (int)$frenet_class_id === -1) {
+        $frenet_has_shipping_class = true;
     }
 }
 
-if (!$has_shipping_class) return;
+if (!$frenet_has_shipping_class) return;
 
 ?>
 
@@ -49,7 +49,7 @@ if (!$has_shipping_class) return;
             </span>
         </label>
 
-        <input type="hidden" name="instance_id" value="<?php echo esc_attr($instance_id); ?>">
+        <input type="hidden" name="instance_id" value="<?php echo esc_attr($frenet_instance_id); ?>">
         <input type="hidden" name="additional_time" value="<?php echo esc_attr($additional_time); ?>">
         <input type="hidden" name="qty_simulator" value="1">
         <button name="idx-calc_shipping" id="idx-calc_shipping" value="1" class="button"><?php esc_html_e('Calculate', 'woo-shipping-gateway'); ?></button>

@@ -4,8 +4,8 @@
  * Plugin URI: https://github.com/FrenetGatewaydeFretes/woo-shipping-gateway
  * Description: Frenet para WooCommerce
  * Author: Rafael Mancini
- * Author URI: http://www.frenet.com.br
- * Version: 3.0.2
+ * Author URI: https://www.frenet.com.br
+ * Version: 3.0.3
  * License: GPLv2 or later
  * Text Domain: woo-shipping-gateway
  * Domain Path: /languages
@@ -13,9 +13,13 @@
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 8.0
- * WC tested up to: 11.1.2
+ * WC tested up to: 11.3.1
  * Tags: shipping, woocommerce, frete, gateway
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Informs WooCommerce that the plugin is compatible with the custom order tables and the cart and checkout blocks.
@@ -36,10 +40,6 @@
 });
 
 define( 'WOO_FRENET_PATH', plugin_dir_path( __FILE__ ) );
-
-if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Exit if accessed directly.
-}
 
 register_deactivation_hook(
 	__FILE__,
@@ -65,7 +65,7 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
          *
          * @var string
          */
-        const VERSION = '3.0.2';
+        const VERSION = '3.0.3';
 
         /**
          * Instance of this class.
@@ -80,8 +80,10 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
         private function __construct() {
             add_action( 'init', array( $this, 'load_plugin_textdomain' ), -1 );
 
-            add_action( 'wp_ajax_ajax_simulator', array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
-            add_action( 'wp_ajax_nopriv_ajax_simulator', array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
+            foreach ( array( 'frenet_simulator', 'ajax_simulator' ) as $frenet_simulator_action ) {
+                add_action( 'wp_ajax_' . $frenet_simulator_action, array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
+                add_action( 'wp_ajax_nopriv_' . $frenet_simulator_action, array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
+            }
 
             // Checks with WooCommerce is installed.
             if ( class_exists( 'WC_Integration' ) ) {
@@ -111,10 +113,6 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
             } else {
                 add_action( 'admin_notices', array( $this, 'wcfrenet_woocommerce_fallback_notice' ) );
             }
-
-            if ( ! class_exists( 'SimpleXmlElement' ) ) {
-                add_action( 'admin_notices', array( $this, 'wcfrenet_extensions_missing_notice' ) );
-            }
         }
 
         /**
@@ -137,7 +135,7 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
         public function load_plugin_textdomain() {
             load_plugin_textdomain( 'woo-shipping-gateway', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 
-            $locale  = apply_filters( 'plugin_locale', determine_locale(), 'woo-shipping-gateway' );
+            $locale  = apply_filters( 'plugin_locale', determine_locale(), 'woo-shipping-gateway' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core filter.
             $mo_file = 'woo-shipping-gateway-' . $locale . '.mo';
 
             load_textdomain( 'woo-shipping-gateway', WP_LANG_DIR . '/plugins/' . $mo_file, $locale );
@@ -248,14 +246,6 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
 
             set_transient( 'wc_frenet_shipping_cache_expired', 1, 30 );
             WC_Cache_Helper::get_transient_version( 'shipping', true );
-        }
-
-        function wcfrenet_extensions_missing_notice() {
-            ?>
-            <div class="notice notice-error is-dismissible">
-            <p><?php esc_html_e( 'FRENET: Enable the SimpleXML PHP extension.', 'woo-shipping-gateway' ); ?></p>
-            </div>
-            <?php
         }
 
         function wcfrenet_woocommerce_fallback_notice() {

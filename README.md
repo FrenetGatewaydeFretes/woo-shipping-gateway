@@ -1,16 +1,16 @@
-## Frenet Shipping Gateway for WooCommerce - Correios, Etiquetas e Rastreio
+## Frenet Shipping Gateway for WooCommerce
 Contributors: frenet, apiki, aguiart0, pedroasa
-Donate link: http://www.frenet.com.br/  
+Donate link: https://www.frenet.com.br/  
 Tags: frete, correios, shipping, etiquetas, rastreio  
 Requires at least: 6.2  
-Tested up to: 7.1  
+Tested up to: 7.1
 Requires PHP: 7.4  
-Version: 3.0.2
-Stable tag: 3.0.2
+Version: 3.0.3
+Stable tag: 3.0.3
 License: GPLv2 or later  
-License URI: http://www.gnu.org/licenses/gpl-2.0.html  
+License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
-Frete inteligente, simples e acessível para negócios que querem crescer  
+Shipping rates, labels and tracking for WooCommerce with Frenet: Correios and 700+ Brazilian carriers in one place.
 
 ### Frete inteligente, simples e acessível para negócios que querem crescer ###
 
@@ -245,7 +245,6 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 = O que eu preciso para utilizar este plugin? =
 
 * Ter instalado o plugin WooCommerce;
-* Possuir instalada em sua hospedagem a extensão de SimpleXML;
 * Configurar o seu acesso nas configurações do plugin;
 * Adicionar peso e dimensões dos produtos que pretende enviar;
 * Criar uma conta no painel administrativo da Frenet.
@@ -273,7 +272,6 @@ Sim. Ative a “Taxa para Produtos Virtuais” nas configurações da Frenet, in
 = What do I need to use this plugin? =
 
 * WooCommerce installed;
-* SimpleXML extension installed on your hosting (included by default in PHP 5);
 * Plugin access configured;
 * Weight and dimensions added to products you want to deliver;
 * [Create an account](https://cadastro.frenet.com.br/?utm_source=woocommerce&utm_medium=artigo&utm_campaign=parceria) in the Frenet admin panel.
@@ -295,7 +293,7 @@ Yes. Enable the "Virtual Products Fee" in the Frenet settings and set the fee am
 
 This plugin connects to Frenet, the shipping platform it integrates with, and, only when the store adds balance to its Frenet wallet, to Mercado Pago.
 
-**Frenet shipping quote** (api.frenet.com.br): used to show shipping rates in the cart, at checkout and in the product page simulator. Each quote sends the store token, the origin CEP, the customer's destination CEP and country, the weight, size, quantity and value of the items, and the applied coupon code.
+**Frenet shipping quote** (api.frenet.com.br): used to show shipping rates in the cart, at checkout and in the product page simulator. Each quote sends the store token, the origin CEP, the customer's destination CEP and country, the weight, size, quantity, value, SKU and category slugs of the items, the applied coupon code, and the platform name and WooCommerce version.
 
 **Frenet address by CEP** (api.frenet.com.br): used only when "Fill the address from the CEP" is turned on. When the customer types a CEP at checkout, in the cart or in My Account, that CEP is sent with the store token to return the street, neighborhood, city and state.
 
@@ -303,7 +301,7 @@ This plugin connects to Frenet, the shipping platform it integrates with, and, o
 
 **Frenet labels and wallet** (whitelabel.frenet.com.br and whitelabel-configuration.frenet.com.br): used only when the store enables Frenet labels. When the store creates, pays, prints or cancels a label, it sends the order data the carrier needs: the customer's name, CPF or CNPJ, e-mail, phone and shipping address, the items, weight, size and declared value, the NF-e key when informed, and the sender's data. To compare carriers in Create shipment, it sends the origin and destination CEP, the package weight and size and the declared value. It also reads the wallet balance and statement, the carriers and the drop-off points.
 
-**Mercado Pago** (mercadopago.com.br): used only when the store clicks "Add balance". Frenet creates the payment with the amount and the store's return address, and the store's browser is sent to the Mercado Pago checkout to pay it. The plugin never receives card or bank data.
+**Mercado Pago** (mercadopago.com.br): used only when the store clicks "Add balance". Frenet creates the payment with the amount, the store's return address and a notification address on the store (a REST route protected by a secret key) that Frenet calls when the payment changes, so the plugin refreshes the wallet balance. The store's browser is sent to the Mercado Pago checkout to pay it. The plugin never receives card or bank data.
 
 Frenet: [Terms of use](https://frenet.com.br/termos-de-uso/) · [Privacy policy](https://frenet.com.br/politica-de-privacidade/)
 
@@ -326,7 +324,7 @@ Após a instalação, aprenda como [integrar seus pedidos](https://ajuda.frenet.
 
 = Requerimentos: =
 
-Possuir instalada a extensão SimpleXML (que já é instalada por padrão com o PHP 5).
+PHP 7.4 ou superior e WooCommerce 8.0 ou superior.
 
 = CONFIGURAÇÕES DO PLUGIN: =
 
@@ -412,11 +410,11 @@ After installation, learn how to [integrate your orders](https://ajuda.frenet.co
 
 = REQUIREMENTS: =  
 
-SimpleXML extension (already included in PHP 5).
+PHP 7.4 or higher and WooCommerce 8.0 or higher.
 
 = PLUGIN SETTINGS: =
 - With the plugin installed, go to WooCommerce > Settings > Shipping > Frenet; 
-- On this screen, enter your Token, obtained from the Frenet Admin Panel; 
+- On this screen, enter your Token, obtained from the Frenet Admin Panel;
 - You can also configure a "Default Package" to define minimum package dimensions.
 - "Request Timeout" and "Request Attempts" set how long to wait for the Frenet API and how many times to retry on failure. See the details in "Request Timeout and Attempts" below.
 - On the same screen, "Simulator Quote Limit" sets how many quotes the product page shipping simulator accepts per visitor per minute (default: 60; use 0 for no limit).
@@ -482,6 +480,13 @@ Notes:
 - The product page shipping simulator remains hidden for virtual products.
 
 == Changelog ==
+
+= 3.0.3 - 30/11/2026 =
+
+* A cotação de frete passa a ir para a API da Frenet por HTTPS.
+* Revisão de segurança e das diretrizes do WordPress.org: proteção contra acesso direto em todos os arquivos, redirecionamentos para o Mercado Pago e para as etiquetas por `wp_safe_redirect`, consulta de produtos sem medidas toda preparada e nomes do simulador com o prefixo `frenet`.
+* O aviso que pedia a extensão SimpleXML foi removido: o plugin não a usa.
+* A seção "External services" do readme lista todos os dados enviados à Frenet.
 
 = 3.0.2 - 23/11/2026 =
 
@@ -670,6 +675,10 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 3.0.3 =
+
+* Cotação de frete por HTTPS e revisão de segurança do WordPress.org. Não exige mudanças de configuração. Personalizações do simulador devem usar o handle `frenet-shipping-simulator` e o objeto JS `frenet_shipping_simulator`.
 
 = 3.0.2 =
 
