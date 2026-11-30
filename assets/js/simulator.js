@@ -1,7 +1,7 @@
 /**
  * operations helpers for simulator
 */
-var simulatorHelper = {
+var frenetSimulator = {
 
     /**
      * clean old data showed page by the simulator
@@ -26,7 +26,7 @@ var simulatorHelper = {
     },
 
     deliveryTimeText: function (days) {
-        var message = 1 === days ? shipping_simulator.delivery_time_singular : shipping_simulator.delivery_time_plural;
+        var message = 1 === days ? frenetSimulatorSettings.delivery_time_singular : frenetSimulatorSettings.delivery_time_plural;
 
         return message.replace('%d', days);
     },
@@ -82,7 +82,7 @@ var simulatorHelper = {
         var syncVariation = function () {
             var variationId = $form.hasClass('is-invalid') ? '' : variationField.value;
 
-            simulatorHelper.setVariation(variationId ? { variation_id: variationId } : null);
+            frenetSimulator.setVariation(variationId ? { variation_id: variationId } : null);
         };
 
         new MutationObserver(syncVariation).observe($form[0], { attributes: true, childList: true, subtree: true });
@@ -109,18 +109,19 @@ var simulatorHelper = {
     }
 };
 
-/* global shipping_simulator */
+/* global frenet_shipping_simulator, shipping_simulator */
 jQuery(document).ready(function ($) {
+    var frenetSimulatorSettings = 'undefined' !== typeof frenet_shipping_simulator ? frenet_shipping_simulator : shipping_simulator;
 
     jQuery(document).on('found_variation', '.variations_form', function (event, variation) {
-        if (simulatorHelper.isSimulatedProductForm(jQuery(this))) {
-            simulatorHelper.setVariation(variation);
+        if (frenetSimulator.isSimulatedProductForm(jQuery(this))) {
+            frenetSimulator.setVariation(variation);
         }
     });
 
     jQuery(document).on('reset_data', '.variations_form', function () {
-        if (simulatorHelper.isSimulatedProductForm(jQuery(this))) {
-            simulatorHelper.setVariation(null);
+        if (frenetSimulator.isSimulatedProductForm(jQuery(this))) {
+            frenetSimulator.setVariation(null);
         }
     });
 
@@ -128,18 +129,18 @@ jQuery(document).ready(function ($) {
         var $form = jQuery(this);
         var variationId = $form.find('input[name="variation_id"]').val();
 
-        if (variationId && '0' !== variationId && simulatorHelper.isSimulatedProductForm($form)) {
-            simulatorHelper.setVariation({ variation_id: variationId });
+        if (variationId && '0' !== variationId && frenetSimulator.isSimulatedProductForm($form)) {
+            frenetSimulator.setVariation({ variation_id: variationId });
         }
     });
 
-    simulatorHelper.watchBlockProductForm();
+    frenetSimulator.watchBlockProductForm();
 
     jQuery('#shipping-simulator').on('submit', 'form', function (e) {
 
         e.preventDefault();
 
-        var zipcodeInput = simulatorHelper.field('zipcode');
+        var zipcodeInput = frenetSimulator.field('zipcode');
         var zipcode = zipcodeInput.val().trim();
 
         if (!zipcode) {
@@ -147,22 +148,22 @@ jQuery(document).ready(function ($) {
             return;
         }
 
-        if (simulatorHelper.xhr) {
-            simulatorHelper.xhr.abort();
+        if (frenetSimulator.xhr) {
+            frenetSimulator.xhr.abort();
         }
 
         jQuery('#shipping-simulator #loading_simulator').show();
-        simulatorHelper.simulatorClean();
+        frenetSimulator.simulatorClean();
 
         var simulator = jQuery('#shipping-simulator');
         var content = jQuery('#shipping-simulator #simulator-data');
 
         var type = simulator.data('product-type');
-        var additional_time = simulatorHelper.field('additional_time').val();
-        var instance_id = simulatorHelper.field('instance_id').val();
-        var variation_id = simulatorHelper.variationId;
-        var quantity = simulatorHelper.getQuantity();
-        var product_id = simulatorHelper.getProductIds();
+        var additional_time = frenetSimulator.field('additional_time').val();
+        var instance_id = frenetSimulator.field('instance_id').val();
+        var variation_id = frenetSimulator.variationId;
+        var quantity = frenetSimulator.getQuantity();
+        var product_id = frenetSimulator.getProductIds();
 
         if (!variation_id) {
             variation_id = product_id;
@@ -174,12 +175,12 @@ jQuery(document).ready(function ($) {
             additional_time = parseInt(additional_time, 10);
         }
 
-        simulatorHelper.xhr = jQuery.ajax({
+        frenetSimulator.xhr = jQuery.ajax({
             type: 'POST',
-            url: shipping_simulator.ajax_url,
+            url: frenetSimulatorSettings.ajax_url,
             dataType: 'json',
             data: {
-                action: 'ajax_simulator',
+                action: 'frenet_simulator',
                 type: type,
                 zipcode: zipcode,
                 product_id: product_id,
@@ -194,18 +195,18 @@ jQuery(document).ready(function ($) {
                 }
 
                 jQuery('#shipping-simulator #loading_simulator').hide();
-                simulatorHelper.showMessage(429 === xhr.status ? shipping_simulator.rate_limit_message : shipping_simulator.error_message);
+                frenetSimulator.showMessage(429 === xhr.status ? frenetSimulatorSettings.rate_limit_message : frenetSimulatorSettings.error_message);
             },
             complete: function (xhr) {
-                if (simulatorHelper.xhr === xhr) {
-                    simulatorHelper.xhr = null;
+                if (frenetSimulator.xhr === xhr) {
+                    frenetSimulator.xhr = null;
                 }
             },
             success: function (response) {
 
                 jQuery('#shipping-simulator #loading_simulator').hide();
 
-                if ('variable' === type && variation_id !== simulatorHelper.variationId) {
+                if ('variable' === type && variation_id !== frenetSimulator.variationId) {
                     return;
                 }
 
@@ -214,7 +215,7 @@ jQuery(document).ready(function ($) {
                 if (jQuery.isEmptyObject(response)) {
                     const shippingErrorMessage = document.createElement('p');
 
-                    shippingErrorMessage.innerText = shipping_simulator.error_message;
+                    shippingErrorMessage.innerText = frenetSimulatorSettings.error_message;
                     shippingDiv.appendChild(shippingErrorMessage)
                 } else {
 
@@ -223,11 +224,11 @@ jQuery(document).ready(function ($) {
 
                     const headerService = document.createElement('span');
                     headerService.classList.add('frenet-quote-col-service');
-                    headerService.innerText = shipping_simulator.shipping_label;
+                    headerService.innerText = frenetSimulatorSettings.shipping_label;
 
                     const headerPrice = document.createElement('span');
                     headerPrice.classList.add('frenet-quote-col-price');
-                    headerPrice.innerText = shipping_simulator.cost_label;
+                    headerPrice.innerText = frenetSimulatorSettings.cost_label;
 
                     shippingHeader.appendChild(headerService);
                     shippingHeader.appendChild(headerPrice);
@@ -253,7 +254,7 @@ jQuery(document).ready(function ($) {
                             if (response.display_date === true) {
                                 const deliverySpan = document.createElement('span');
                                 deliverySpan.classList.add('frenet-quote-delivery');
-                                deliverySpan.innerText = simulatorHelper.deliveryTimeText(EstimatingDelivery);
+                                deliverySpan.innerText = frenetSimulator.deliveryTimeText(EstimatingDelivery);
                                 serviceCol.appendChild(deliverySpan);
                             }
 

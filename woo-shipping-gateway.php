@@ -80,8 +80,10 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
         private function __construct() {
             add_action( 'init', array( $this, 'load_plugin_textdomain' ), -1 );
 
-            add_action( 'wp_ajax_ajax_simulator', array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
-            add_action( 'wp_ajax_nopriv_ajax_simulator', array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
+            foreach ( array( 'frenet_simulator', 'ajax_simulator' ) as $frenet_simulator_action ) {
+                add_action( 'wp_ajax_' . $frenet_simulator_action, array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
+                add_action( 'wp_ajax_nopriv_' . $frenet_simulator_action, array( 'WC_Frenet_Shipping_Simulator', 'ajax_simulator' ) );
+            }
 
             // Checks with WooCommerce is installed.
             if ( class_exists( 'WC_Integration' ) ) {
