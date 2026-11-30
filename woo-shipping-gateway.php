@@ -13,7 +13,7 @@
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 8.0
- * WC tested up to: 11.1.2
+ * WC tested up to: 11.3.1
  * Tags: shipping, woocommerce, frete, gateway
  */
 
