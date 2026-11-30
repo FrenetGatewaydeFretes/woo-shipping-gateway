@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/FrenetGatewaydeFretes/woo-shipping-gateway
  * Description: Frenet para WooCommerce
  * Author: Rafael Mancini
- * Author URI: http://www.frenet.com.br
+ * Author URI: https://www.frenet.com.br
  * Version: 3.0.2
  * License: GPLv2 or later
  * Text Domain: woo-shipping-gateway

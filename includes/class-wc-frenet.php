@@ -59,7 +59,7 @@ class WC_Frenet extends WC_Shipping_Method {
     /**
      * @var string
      */
-    protected $urlShipQuote = 'http://api.frenet.com.br/shipping/quote';
+    protected $urlShipQuote = 'https://api.frenet.com.br/shipping/quote';
 
 	/**
 	 * Initialize the Frenet shipping method.
