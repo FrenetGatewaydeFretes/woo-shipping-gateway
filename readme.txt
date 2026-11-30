@@ -481,6 +481,13 @@ Notes:
 
 == Changelog ==
 
+= 3.0.3 - 30/11/2026 =
+
+* A cotação de frete passa a ir para a API da Frenet por HTTPS.
+* Revisão de segurança e das diretrizes do WordPress.org: proteção contra acesso direto em todos os arquivos, redirecionamentos para o Mercado Pago e para as etiquetas por `wp_safe_redirect`, consulta de produtos sem medidas toda preparada e nomes do simulador com o prefixo `frenet`.
+* O aviso que pedia a extensão SimpleXML foi removido: o plugin não a usa.
+* A seção "External services" do readme lista todos os dados enviados à Frenet.
+
 = 3.0.2 - 23/11/2026 =
 
 * Criar envio passa a comparar as transportadoras pela API de etiquetas da Frenet, com o mesmo pacote usado para criar o envio: o preço e o prazo mostrados são os que a Frenet registra na etiqueta, também em pedidos com vários itens. O checkout continua com a cotação de sempre, com as regras de frete e os cupons do painel.
@@ -668,6 +675,10 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 3.0.3 =
+
+* Cotação de frete por HTTPS e revisão de segurança do WordPress.org. Não exige mudanças de configuração. Personalizações do simulador devem usar o handle `frenet-shipping-simulator` e o objeto JS `frenet_shipping_simulator`.
 
 = 3.0.2 =
 
