@@ -17,6 +17,10 @@
  * Tags: shipping, woocommerce, frete, gateway
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Informs WooCommerce that the plugin is compatible with the custom order tables and the cart and checkout blocks.
  */
@@ -36,10 +40,6 @@
 });
 
 define( 'WOO_FRENET_PATH', plugin_dir_path( __FILE__ ) );
-
-if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Exit if accessed directly.
-}
 
 register_deactivation_hook(
 	__FILE__,
