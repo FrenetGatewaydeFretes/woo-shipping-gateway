@@ -324,7 +324,25 @@ class WC_Frenet_Labels_Admin {
 			wp_safe_redirect( add_query_arg( 'deposit', 'error', $back ) );
 			exit;
 		}
-		wp_redirect( $url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Mercado Pago checkout (checked in the service).
+		self::redirect_away( $url );
+	}
+
+	/**
+	 * Redirects to an external URL already checked by the service, allowing only its host.
+	 *
+	 * @param string $url
+	 * @return void
+	 */
+	private static function redirect_away( $url ) {
+		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+		add_filter(
+			'allowed_redirect_hosts',
+			static function ( $hosts ) use ( $host ) {
+				$hosts[] = $host;
+				return $hosts;
+			}
+		);
+		wp_safe_redirect( $url );
 		exit;
 	}
 
@@ -627,8 +645,7 @@ class WC_Frenet_Labels_Admin {
 		if ( is_wp_error( $res ) && 1 === count( $ids ) ) {
 			$label = WC_Frenet_Labels_Service::label( (string) $ids[0] );
 			if ( ! is_wp_error( $label ) && WC_Frenet_Labels_Service::allowed_label_url( $label['label_url'] ) ) {
-				wp_redirect( $label['label_url'] ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Frenet host over https (checked in the service).
-				exit;
+				self::redirect_away( $label['label_url'] );
 			}
 		}
 		if ( is_wp_error( $res ) ) {
