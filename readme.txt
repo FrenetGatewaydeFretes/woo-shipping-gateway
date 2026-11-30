@@ -1,6 +1,6 @@
-## Frenet Shipping Gateway for WooCommerce - Correios, Etiquetas e Rastreio
+## Frenet Shipping Gateway for WooCommerce
 Contributors: frenet, apiki, aguiart0, pedroasa
-Donate link: http://www.frenet.com.br/  
+Donate link: https://www.frenet.com.br/  
 Tags: frete, correios, shipping, etiquetas, rastreio  
 Requires at least: 6.2  
 Tested up to: 7.1
@@ -8,9 +8,9 @@ Requires PHP: 7.4
 Version: 3.0.2
 Stable tag: 3.0.2
 License: GPLv2 or later  
-License URI: http://www.gnu.org/licenses/gpl-2.0.html  
+License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
-Frete inteligente, simples e acessível para negócios que querem crescer  
+Shipping rates, labels and tracking for WooCommerce with Frenet: Correios and 700+ Brazilian carriers in one place.
 
 ### Frete inteligente, simples e acessível para negócios que querem crescer ###
 
@@ -295,7 +295,7 @@ Yes. Enable the "Virtual Products Fee" in the Frenet settings and set the fee am
 
 This plugin connects to Frenet, the shipping platform it integrates with, and, only when the store adds balance to its Frenet wallet, to Mercado Pago.
 
-**Frenet shipping quote** (api.frenet.com.br): used to show shipping rates in the cart, at checkout and in the product page simulator. Each quote sends the store token, the origin CEP, the customer's destination CEP and country, the weight, size, quantity and value of the items, and the applied coupon code.
+**Frenet shipping quote** (api.frenet.com.br): used to show shipping rates in the cart, at checkout and in the product page simulator. Each quote sends the store token, the origin CEP, the customer's destination CEP and country, the weight, size, quantity, value, SKU and category slugs of the items, the applied coupon code, and the platform name and WooCommerce version.
 
 **Frenet address by CEP** (api.frenet.com.br): used only when "Fill the address from the CEP" is turned on. When the customer types a CEP at checkout, in the cart or in My Account, that CEP is sent with the store token to return the street, neighborhood, city and state.
 
@@ -303,7 +303,7 @@ This plugin connects to Frenet, the shipping platform it integrates with, and, o
 
 **Frenet labels and wallet** (whitelabel.frenet.com.br and whitelabel-configuration.frenet.com.br): used only when the store enables Frenet labels. When the store creates, pays, prints or cancels a label, it sends the order data the carrier needs: the customer's name, CPF or CNPJ, e-mail, phone and shipping address, the items, weight, size and declared value, the NF-e key when informed, and the sender's data. To compare carriers in Create shipment, it sends the origin and destination CEP, the package weight and size and the declared value. It also reads the wallet balance and statement, the carriers and the drop-off points.
 
-**Mercado Pago** (mercadopago.com.br): used only when the store clicks "Add balance". Frenet creates the payment with the amount and the store's return address, and the store's browser is sent to the Mercado Pago checkout to pay it. The plugin never receives card or bank data.
+**Mercado Pago** (mercadopago.com.br): used only when the store clicks "Add balance". Frenet creates the payment with the amount, the store's return address and a notification address on the store (a REST route protected by a secret key) that Frenet calls when the payment changes, so the plugin refreshes the wallet balance. The store's browser is sent to the Mercado Pago checkout to pay it. The plugin never receives card or bank data.
 
 Frenet: [Terms of use](https://frenet.com.br/termos-de-uso/) · [Privacy policy](https://frenet.com.br/politica-de-privacidade/)
 
