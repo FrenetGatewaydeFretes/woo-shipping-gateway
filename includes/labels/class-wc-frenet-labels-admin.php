@@ -145,7 +145,8 @@ class WC_Frenet_Labels_Admin {
 	 * @return void
 	 */
 	public static function view( $name, array $vars = array() ) {
-		extract( $vars, EXTR_SKIP ); // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- local view variables.
+		$order = $vars['order'] ?? null;
+		$issue = $vars['issue'] ?? null;
 		include __DIR__ . '/views/' . $name . '.php';
 	}
 
