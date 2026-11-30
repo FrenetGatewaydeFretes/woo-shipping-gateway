@@ -134,11 +134,11 @@ class WC_Frenet_Shipping_Simulator extends WC_Frenet
             return;
         }
 
-        wp_enqueue_style('shipping-simulator', plugins_url('assets/css/simulator.css', plugin_dir_path(__FILE__)), array(), self::asset_version('assets/css/simulator.css'), 'all');
-        wp_enqueue_script('shipping-simulator', plugins_url('assets/js/simulator.js', plugin_dir_path(__FILE__)), array('jquery'), self::asset_version('assets/js/simulator.js'), true);
+        wp_enqueue_style('frenet-shipping-simulator', plugins_url('assets/css/simulator.css', plugin_dir_path(__FILE__)), array(), self::asset_version('assets/css/simulator.css'), 'all');
+        wp_enqueue_script('frenet-shipping-simulator', plugins_url('assets/js/simulator.js', plugin_dir_path(__FILE__)), array('jquery'), self::asset_version('assets/js/simulator.js'), true);
         wp_localize_script(
-            'shipping-simulator',
-            'shipping_simulator',
+            'frenet-shipping-simulator',
+            'frenet_shipping_simulator',
             array(
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'error_message' => __('Unable to simulate the shipping. Try adding the product to the cart and proceed to get the shipping cost.', 'woo-shipping-gateway'),

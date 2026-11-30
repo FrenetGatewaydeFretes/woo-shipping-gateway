@@ -129,14 +129,36 @@ class WC_Frenet_Labels_Products {
 	 */
 	private static function without_size() {
 		global $wpdb;
-		$joins   = '';
-		$missing = array();
-		foreach ( array( '_weight', '_length', '_width', '_height' ) as $i => $key ) {
-			$joins    .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} o{$i} ON o{$i}.post_id = p.ID AND o{$i}.meta_key = %s LEFT JOIN {$wpdb->postmeta} r{$i} ON r{$i}.post_id = p.post_parent AND r{$i}.meta_key = %s", $key, $key ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names and aliases only.
-			$missing[] = "CAST( REPLACE( IF( o{$i}.meta_value IS NULL OR o{$i}.meta_value IN ( '', '0' ), IFNULL( r{$i}.meta_value, '' ), o{$i}.meta_value ), ',', '.' ) AS DECIMAL( 20, 6 ) ) <= 0";
-		}
-		$sql = "SELECT p.ID FROM {$wpdb->posts} p{$joins} WHERE p.post_type IN ( 'product', 'product_variation' ) AND p.post_status IN ( 'publish', 'private', 'draft' ) AND ( " . implode( ' OR ', $missing ) . ' )';
-		return array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- built above from prepared parts; admin screen.
+		$sql = $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->posts} p"
+			. " LEFT JOIN {$wpdb->postmeta} o0 ON o0.post_id = p.ID AND o0.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} r0 ON r0.post_id = p.post_parent AND r0.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} o1 ON o1.post_id = p.ID AND o1.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} r1 ON r1.post_id = p.post_parent AND r1.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} o2 ON o2.post_id = p.ID AND o2.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} r2 ON r2.post_id = p.post_parent AND r2.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} o3 ON o3.post_id = p.ID AND o3.meta_key = %s"
+			. " LEFT JOIN {$wpdb->postmeta} r3 ON r3.post_id = p.post_parent AND r3.meta_key = %s"
+			. ' WHERE p.post_type IN ( %s, %s ) AND p.post_status IN ( %s, %s, %s ) AND ('
+			. " CAST( REPLACE( IF( o0.meta_value IS NULL OR o0.meta_value IN ( '', '0' ), IFNULL( r0.meta_value, '' ), o0.meta_value ), ',', '.' ) AS DECIMAL( 20, 6 ) ) <= 0 OR"
+			. " CAST( REPLACE( IF( o1.meta_value IS NULL OR o1.meta_value IN ( '', '0' ), IFNULL( r1.meta_value, '' ), o1.meta_value ), ',', '.' ) AS DECIMAL( 20, 6 ) ) <= 0 OR"
+			. " CAST( REPLACE( IF( o2.meta_value IS NULL OR o2.meta_value IN ( '', '0' ), IFNULL( r2.meta_value, '' ), o2.meta_value ), ',', '.' ) AS DECIMAL( 20, 6 ) ) <= 0 OR"
+			. " CAST( REPLACE( IF( o3.meta_value IS NULL OR o3.meta_value IN ( '', '0' ), IFNULL( r3.meta_value, '' ), o3.meta_value ), ',', '.' ) AS DECIMAL( 20, 6 ) ) <= 0 )",
+			'_weight',
+			'_weight',
+			'_length',
+			'_length',
+			'_width',
+			'_width',
+			'_height',
+			'_height',
+			'product',
+			'product_variation',
+			'publish',
+			'private',
+			'draft'
+		);
+		return array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- prepared above; admin screen.
 	}
 
 	/**
