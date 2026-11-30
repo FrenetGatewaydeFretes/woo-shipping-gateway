@@ -113,10 +113,6 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
             } else {
                 add_action( 'admin_notices', array( $this, 'wcfrenet_woocommerce_fallback_notice' ) );
             }
-
-            if ( ! class_exists( 'SimpleXmlElement' ) ) {
-                add_action( 'admin_notices', array( $this, 'wcfrenet_extensions_missing_notice' ) );
-            }
         }
 
         /**
@@ -250,14 +246,6 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
 
             set_transient( 'wc_frenet_shipping_cache_expired', 1, 30 );
             WC_Cache_Helper::get_transient_version( 'shipping', true );
-        }
-
-        function wcfrenet_extensions_missing_notice() {
-            ?>
-            <div class="notice notice-error is-dismissible">
-            <p><?php esc_html_e( 'FRENET: Enable the SimpleXML PHP extension.', 'woo-shipping-gateway' ); ?></p>
-            </div>
-            <?php
         }
 
         function wcfrenet_woocommerce_fallback_notice() {

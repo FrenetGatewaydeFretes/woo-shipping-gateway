@@ -456,19 +456,6 @@ class WC_Frenet extends WC_Shipping_Method {
 	}
 
 	/**
-	 * Fix number format for SimpleXML.
-	 *
-	 * @param  float $value  Value with dot.
-	 *
-	 * @return string        Value with comma.
-	 */
-	private function fix_simplexml_format( $value ) {
-		$value = str_replace( '.', ',', $value );
-
-		return $value;
-	}
-
-	/**
 	 * Fix Zip Code format.
 	 *
 	 * @param mixed $zip Zip Code.
@@ -1097,47 +1084,5 @@ class WC_Frenet extends WC_Shipping_Method {
         }
 
         $this->log( $message );
-    }
-
-    /**
-     * Safe load XML.
-     *
-     * @param  string $source
-     * @param  int    $options
-     *
-     * @return SimpleXMLElement|bool
-     */
-    protected function safe_load_xml( $source, $options = 0 ) {
-        $old = null;
-
-        /**
-         *  OLD
-         */
-        if ( function_exists( 'libxml_disable_entity_loader' ) ) {
-            $old = libxml_disable_entity_loader( true );
-        }
-
-        $dom    = new DOMDocument();
-
-        $return = $dom->loadXML( $source, $options );
-
-        /**
-         *  OLD
-         */
-        if ( ! is_null( $old ) ) {
-            libxml_disable_entity_loader( $old );
-        }
-
-        if ( ! $return ) {
-            return false;
-        }
-
-        if ( isset( $dom->doctype ) ) {
-            throw new Exception( 'Unsafe DOCTYPE Detected while XML parsing' );
-
-            return false;
-        }
-
-        return simplexml_import_dom( $dom );
     }
 }

@@ -245,7 +245,6 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 = O que eu preciso para utilizar este plugin? =
 
 * Ter instalado o plugin WooCommerce;
-* Possuir instalada em sua hospedagem a extensão de SimpleXML;
 * Configurar o seu acesso nas configurações do plugin;
 * Adicionar peso e dimensões dos produtos que pretende enviar;
 * Criar uma conta no painel administrativo da Frenet.
@@ -273,7 +272,6 @@ Sim. Ative a “Taxa para Produtos Virtuais” nas configurações da Frenet, in
 = What do I need to use this plugin? =
 
 * WooCommerce installed;
-* SimpleXML extension installed on your hosting (included by default in PHP 5);
 * Plugin access configured;
 * Weight and dimensions added to products you want to deliver;
 * [Create an account](https://cadastro.frenet.com.br/?utm_source=woocommerce&utm_medium=artigo&utm_campaign=parceria) in the Frenet admin panel.
@@ -326,7 +324,7 @@ Após a instalação, aprenda como [integrar seus pedidos](https://ajuda.frenet.
 
 = Requerimentos: =
 
-Possuir instalada a extensão SimpleXML (que já é instalada por padrão com o PHP 5).
+PHP 7.4 ou superior e WooCommerce 8.0 ou superior.
 
 = CONFIGURAÇÕES DO PLUGIN: =
 
@@ -412,7 +410,7 @@ After installation, learn how to [integrate your orders](https://ajuda.frenet.co
 
 = REQUIREMENTS: =  
 
-SimpleXML extension (already included in PHP 5).
+PHP 7.4 or higher and WooCommerce 8.0 or higher.
 
 = PLUGIN SETTINGS: =
 - With the plugin installed, go to WooCommerce > Settings > Shipping > Frenet; 
