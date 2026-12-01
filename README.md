@@ -481,6 +481,12 @@ Notes:
 
 == Changelog ==
 
+= 3.0.4 - 01/12/2026 =
+
+* Corrigido o erro "A Frenet respondeu HTTP 400." ao criar o envio de pedidos com chave de NF-e: a data da nota passa a ir no formato aceito pela Frenet.
+* Quando a Frenet recusa algum dado do envio, a mensagem mostra qual campo foi recusado.
+* O resumo da sincronização de rastreio não aparece mais como erro no log.
+
 = 3.0.3 - 30/11/2026 =
 
 * A cotação de frete passa a ir para a API da Frenet por HTTPS.
@@ -675,6 +681,10 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 3.0.4 =
+
+* Corrige a criação de envios de pedidos com chave de NF-e, que falhava com HTTP 400. Não exige mudanças de configuração.
 
 = 3.0.3 =
 
