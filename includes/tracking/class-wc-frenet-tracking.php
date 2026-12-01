@@ -553,7 +553,7 @@ class WC_Frenet_Tracking {
 			$out = self::sync_batch( 0, self::BATCH );
 		}
 		update_option( self::CURSOR, $out['done'] ? 0 : $out['offset'], false );
-		WC_Frenet_Labels_Api::log( sprintf( 'Tracking sync: %d synced, %d status changes, %d without events yet, %d errors.', $out['synced'], $out['changed'], $out['pending'], $out['errors'] ) );
+		WC_Frenet_Labels_Api::log( sprintf( 'Tracking sync: %d synced, %d status changes, %d without events yet, %d errors.', $out['synced'], $out['changed'], $out['pending'], $out['errors'] ), $out['errors'] ? 'warning' : 'info' );
 		return $out;
 	}
 

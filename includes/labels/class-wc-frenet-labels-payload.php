@@ -454,7 +454,7 @@ class WC_Frenet_Labels_Payload {
 			'Number' => $parsed['number'],
 			'Series' => $parsed['series'],
 			'Value'  => round( (float) $order->get_total(), 2 ),
-			'Date'   => $date ? $date->date( 'Y-m-d\TH:i:s' ) : gmdate( 'Y-m-d\TH:i:s' ),
+			'Date'   => gmdate( 'Y-m-d\TH:i:s.000\Z', $date ? $date->getTimestamp() : time() ),
 		);
 	}
 }

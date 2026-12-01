@@ -5,8 +5,8 @@ Tags: frete, correios, shipping, etiquetas, rastreio
 Requires at least: 6.2  
 Tested up to: 7.1
 Requires PHP: 7.4  
-Version: 3.0.2
-Stable tag: 3.0.2
+Version: 3.0.4
+Stable tag: 3.0.4
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -481,6 +481,19 @@ Notes:
 
 == Changelog ==
 
+= 3.0.4 - 01/12/2026 =
+
+* Corrigido o erro "A Frenet respondeu HTTP 400." ao criar o envio de pedidos com chave de NF-e: a data da nota passa a ir no formato aceito pela Frenet.
+* Quando a Frenet recusa algum dado do envio, a mensagem mostra qual campo foi recusado.
+* O resumo da sincronização de rastreio não aparece mais como erro no log.
+
+= 3.0.3 - 30/11/2026 =
+
+* A cotação de frete passa a ir para a API da Frenet por HTTPS.
+* Revisão de segurança e das diretrizes do WordPress.org: proteção contra acesso direto em todos os arquivos, redirecionamentos para o Mercado Pago e para as etiquetas por `wp_safe_redirect`, consulta de produtos sem medidas toda preparada e nomes do simulador com o prefixo `frenet`.
+* O aviso que pedia a extensão SimpleXML foi removido: o plugin não a usa.
+* A seção "External services" do readme lista todos os dados enviados à Frenet.
+
 = 3.0.2 - 23/11/2026 =
 
 * Criar envio passa a comparar as transportadoras pela API de etiquetas da Frenet, com o mesmo pacote usado para criar o envio: o preço e o prazo mostrados são os que a Frenet registra na etiqueta, também em pedidos com vários itens. O checkout continua com a cotação de sempre, com as regras de frete e os cupons do painel.
@@ -668,6 +681,14 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 3.0.4 =
+
+* Corrige a criação de envios de pedidos com chave de NF-e, que falhava com HTTP 400. Não exige mudanças de configuração.
+
+= 3.0.3 =
+
+* Cotação de frete por HTTPS e revisão de segurança do WordPress.org. Não exige mudanças de configuração. Personalizações do simulador devem usar o handle `frenet-shipping-simulator` e o objeto JS `frenet_shipping_simulator`.
 
 = 3.0.2 =
 
