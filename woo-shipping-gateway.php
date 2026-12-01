@@ -5,7 +5,7 @@
  * Description: Frenet para WooCommerce
  * Author: Rafael Mancini
  * Author URI: https://www.frenet.com.br
- * Version: 3.0.3
+ * Version: 3.0.4
  * License: GPLv2 or later
  * Text Domain: woo-shipping-gateway
  * Domain Path: /languages
@@ -65,7 +65,7 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
          *
          * @var string
          */
-        const VERSION = '3.0.3';
+        const VERSION = '3.0.4';
 
         /**
          * Instance of this class.

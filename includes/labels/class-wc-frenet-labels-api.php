@@ -205,6 +205,31 @@ class WC_Frenet_Labels_Api {
 	}
 
 	/**
+	 * Flattens a validation problem response (title + errors per field) into one line. Pure.
+	 *
+	 * @param array<int|string, mixed> $data Response body.
+	 * @return string
+	 */
+	public static function validation_errors( array $data ) {
+		$lines  = array();
+		$errors = self::field( $data, 'errors' );
+		if ( is_array( $errors ) ) {
+			foreach ( $errors as $field => $messages ) {
+				$text  = trim( implode( ' ', array_filter( (array) $messages, 'is_string' ) ) );
+				$field = (string) preg_replace( '/^\$(\[\d+\])?\.?/', '', (string) $field );
+				if ( '' !== $text ) {
+					$lines[] = '' !== $field ? "{$field}: {$text}" : $text;
+				}
+			}
+		}
+		if ( $lines ) {
+			return implode( ' ', $lines );
+		}
+		$title = self::field( $data, 'title' );
+		return is_string( $title ) ? trim( $title ) : '';
+	}
+
+	/**
 	 * Keeps the human part of a Frenet error and explains the known ones.
 	 *
 	 * @param string $message Raw message.
@@ -286,6 +311,9 @@ class WC_Frenet_Labels_Api {
 				$details = (array) ( self::field( $data, 'details' ) ?? array() );
 				if ( '' === $msg && $details && is_array( $details[0] ) ) {
 					$msg = (string) ( self::field( $details[0], 'message' ) ?? '' );
+				}
+				if ( '' === $msg ) {
+					$msg = self::validation_errors( $data );
 				}
 			}
 			$refused = self::refused( $msg );
