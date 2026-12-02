@@ -203,7 +203,9 @@ if ( $frenet_left ) :
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[checkout_fields]" value="auto" <?php checked( 'no' !== $frenet_s['checkout_fields'] ); ?>> <span><?php esc_html_e( 'Add the missing fields to the checkout', 'woo-shipping-gateway' ); ?></span></label>
 		<p class="description">
 			<?php
-			if ( WC_Frenet_Checkout_Fields::other_plugin() ) {
+			if ( 'no' === $frenet_s['checkout_fields'] ) {
+				esc_html_e( 'Turned off: Frenet adds no field to the checkout.', 'woo-shipping-gateway' );
+			} elseif ( WC_Frenet_Checkout_Fields::other_plugin() ) {
 				esc_html_e( 'A Brazilian checkout plugin is active and asks for these fields, so Frenet adds none.', 'woo-shipping-gateway' );
 			} elseif ( ! WC_Frenet_Labels_Settings::ready() ) {
 				esc_html_e( 'Only while Frenet labels are enabled. Frenet adds CPF or CNPJ (required), number (required) and neighborhood, only those the checkout does not have yet, in the classic checkout, the checkout block and My Account.', 'woo-shipping-gateway' );
