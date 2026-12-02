@@ -1221,6 +1221,39 @@
 				}
 			} );
 		} );
+		create.addEventListener( 'click', function ( e ) {
+			var save = e.target.closest( '[data-frenet-to-save]' );
+			if ( ! save ) {
+				return;
+			}
+			var row = save.closest( '[data-frenet-row]' );
+			var box = save.closest( '[data-frenet-to]' );
+			var msg = box.querySelector( '[data-frenet-to-msg]' );
+			var data = { order_id: row.getAttribute( 'data-order' ) };
+			box.querySelectorAll( '[data-frenet-to-field]' ).forEach( function ( input ) {
+				data[ input.getAttribute( 'data-frenet-to-field' ) ] = input.value;
+				input.removeAttribute( 'aria-invalid' );
+			} );
+			msg.textContent = '';
+			save.disabled = true;
+			post( 'recipient', data ).then( function ( res ) {
+				save.disabled = false;
+				if ( ! res.success ) {
+					msg.textContent = ( res.data && res.data.message ) || t.error;
+					var doc = box.querySelector( '[data-frenet-to-field="document"]' );
+					doc.setAttribute( 'aria-invalid', 'true' );
+					doc.focus();
+					return;
+				}
+				box.querySelectorAll( '[data-frenet-to-field]' ).forEach( function ( input ) {
+					input.value = res.data[ input.getAttribute( 'data-frenet-to-field' ) ] || '';
+				} );
+				box.querySelector( '[data-frenet-to-summary]' ).textContent = res.data.summary;
+				box.classList.toggle( 'is-missing', !! res.data.problem );
+				box.querySelector( '.frenet-to__action' ).textContent = res.data.problem ? t.complete : t.edit;
+				msg.textContent = res.data.problem || t.saved;
+			} );
+		} );
 		// The rows come checked from the server: the bar must say so before the first click.
 		updateBar();
 	}
