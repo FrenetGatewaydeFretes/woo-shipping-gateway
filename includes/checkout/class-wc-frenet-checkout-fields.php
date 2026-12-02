@@ -1,0 +1,415 @@
+<?php
+/**
+ * CPF/CNPJ, number and neighborhood at checkout when no other plugin asks for them.
+ *
+ * @package woo-shipping-gateway
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Adds the Brazilian fields Frenet needs on the label to the classic checkout, the checkout block and My Account,
+ * only those that no other plugin already adds and no setting maps elsewhere. The classic fields use the keys of
+ * Brazilian Market ("billing_cpf", "billing_number", "billing_neighborhood") and the block fields are mirrored to
+ * them, so payment plugins that read those keys get the same data.
+ */
+class WC_Frenet_Checkout_Fields {
+
+	const ROLES = array( 'document', 'number', 'neighborhood' );
+
+	/**
+	 * Roles added to the classic checkout in this request.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static $added = array();
+
+	/**
+	 * Hooks.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'billing' ), 100 );
+		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100 );
+		add_action( 'woocommerce_after_checkout_validation', array( __CLASS__, 'validate_classic' ), 10, 2 );
+		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'mirror_classic' ) );
+		add_action( 'woocommerce_init', array( __CLASS__, 'register_blocks' ), 100 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'mirror' ) );
+	}
+
+	/**
+	 * Whether Frenet may add fields: switched on, labels in use and Infixs Checkout Fields not active.
+	 *
+	 * @return bool
+	 */
+	public static function enabled() {
+		$on = 'no' !== WC_Frenet_Labels_Settings::get( 'checkout_fields' ) && WC_Frenet_Labels_Settings::ready() && ! self::other_plugin();
+		/**
+		 * Whether Frenet adds the CPF/CNPJ, number and neighborhood fields that the checkout lacks.
+		 *
+		 * @since 3.1.0
+		 * @param bool $on True when switched on, labels are in use and Infixs Checkout Fields is not active.
+		 */
+		return (bool) apply_filters( 'wc_frenet_checkout_fields', $on );
+	}
+
+	/**
+	 * Whether Infixs Checkout Fields is active: it adds these fields to both checkouts by its own means. Brazilian
+	 * Market is not counted here: its classic fields are found like any other, and it adds none to the checkout block.
+	 *
+	 * @return bool
+	 */
+	public static function other_plugin() {
+		return defined( 'INFIXS_CHECKOUT_FIELDS_PLUGIN_NAME' );
+	}
+
+	/**
+	 * Roles Frenet is adding to the checkout now (classic checkout or checkout block).
+	 *
+	 * @return array<int, string>
+	 */
+	public static function active() {
+		return array_values( array_intersect( self::ROLES, array_merge( self::active_classic(), self::active_block() ) ) );
+	}
+
+	/**
+	 * Roles Frenet is adding to the classic checkout.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function active_classic() {
+		if ( ! self::enabled() || ! function_exists( 'WC' ) || ! WC()->checkout() ) {
+			return array();
+		}
+		WC()->checkout()->get_checkout_fields();
+		return array_keys( array_filter( self::$added ) );
+	}
+
+	/**
+	 * Roles Frenet is adding to the checkout block.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function active_block() {
+		$ids = array(
+			'frenet/cpf'          => 'document',
+			'frenet/number'       => 'number',
+			'frenet/neighborhood' => 'neighborhood',
+		);
+		return self::enabled() ? array_values( array_intersect_key( $ids, WC_Frenet_Field_Map::registered_block_fields() ) ) : array();
+	}
+
+	/**
+	 * Sources of the fields Frenet is adding now (a classic key counts only when Frenet, not another plugin, adds it).
+	 *
+	 * @return array<int, string>
+	 */
+	public static function own_sources() {
+		$classic = array(
+			'document'     => 'meta:_billing_cpf',
+			'number'       => 'meta:_{group}_number',
+			'neighborhood' => 'meta:_{group}_neighborhood',
+		);
+		$block   = array(
+			'document'     => 'meta:_wc_other/frenet/cpf',
+			'number'       => 'meta:_wc_{group}/frenet/number',
+			'neighborhood' => 'meta:_wc_{group}/frenet/neighborhood',
+		);
+		return array_values(
+			array_merge(
+				array_intersect_key( $classic, array_flip( self::active_classic() ) ),
+				array_intersect_key( $block, array_flip( self::active_block() ) )
+			)
+		);
+	}
+
+	/**
+	 * Name of a field Frenet adds.
+	 *
+	 * @param string $role document, number or neighborhood.
+	 * @return string
+	 */
+	public static function name( $role ) {
+		return (string) ( self::classic_field( $role )['label'] ?? $role );
+	}
+
+	/**
+	 * Roles that a list of fields already covers, by key and label. Pure.
+	 *
+	 * @param array<string, string> $fields Key => label.
+	 * @return array<int, string>
+	 */
+	public static function covered( array $fields ) {
+		$out = array();
+		foreach ( $fields as $key => $label ) {
+			$role = WC_Frenet_Field_Map::guess_role( (string) $key, (string) $label );
+			if ( 'document_company' === $role ) {
+				$role = 'document';
+			}
+			if ( '' !== $role ) {
+				$out[ $role ] = true;
+			}
+		}
+		return array_keys( $out );
+	}
+
+	/**
+	 * Roles Frenet must add to a checkout, given the roles it already covers. A role mapped in Frenet > Settings is
+	 * covered only on the checkout its field belongs to (block fields are "_wc_" keys, address line 2 is in both).
+	 *
+	 * @param array<int, string> $covered Roles already covered.
+	 * @param array<int, string> $roles   Roles that apply to the form.
+	 * @param string             $type    classic or block.
+	 * @return array<int, string>
+	 */
+	public static function missing( array $covered, array $roles, $type = 'classic' ) {
+		if ( ! self::enabled() ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $roles as $role ) {
+			$mapped = WC_Frenet_Field_Map::mapped( $role );
+			$block  = 0 === strpos( $mapped, 'meta:_wc_' );
+			$maps   = '' !== $mapped && ! WC_Frenet_Field_Map::is_own( $mapped ) && ( 'core:address_2' === $mapped || $block === ( 'block' === $type ) );
+			if ( ! in_array( $role, $covered, true ) && ! $maps ) {
+				$out[] = $role;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Billing fields of the classic checkout and My Account.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Fields.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function billing( $fields ) {
+		return self::add_classic( (array) $fields, 'billing', self::ROLES );
+	}
+
+	/**
+	 * Shipping fields of the classic checkout and My Account.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Fields.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function shipping( $fields ) {
+		return self::add_classic( (array) $fields, 'shipping', array( 'number', 'neighborhood' ) );
+	}
+
+	/**
+	 * Adds the missing fields to a classic address form.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Fields.
+	 * @param string                              $group  billing or shipping.
+	 * @param array<int, string>                  $roles  Roles that apply to the form.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function add_classic( array $fields, $group, array $roles ) {
+		$labels = array();
+		foreach ( $fields as $key => $field ) {
+			if ( ! in_array( substr( (string) $key, strlen( $group ) + 1 ), WC_Frenet_Field_Map::CORE, true ) ) {
+				$labels[ (string) $key ] = (string) ( $field['label'] ?? '' );
+			}
+		}
+		$own = array(
+			"{$group}_cpf"          => 'document',
+			"{$group}_number"       => 'number',
+			"{$group}_neighborhood" => 'neighborhood',
+		);
+		foreach ( self::missing( self::covered( $labels ), $roles ) as $role ) {
+			$fields[ array_search( $role, $own, true ) ] = self::classic_field( $role );
+			if ( 'billing' === $group ) {
+				self::$added[ $role ] = true;
+			}
+		}
+		return $fields;
+	}
+
+	/**
+	 * Whether Frenet added a role to the classic billing form in this request.
+	 *
+	 * @param string $role Role.
+	 * @return bool
+	 */
+	private static function was_added( $role ) {
+		return ! empty( self::$added[ $role ] );
+	}
+
+	/**
+	 * Classic checkout field of a role.
+	 *
+	 * @param string $role document, number or neighborhood.
+	 * @return array<string, mixed>
+	 */
+	private static function classic_field( $role ) {
+		$fields = array(
+			'document'     => array(
+				'label'             => __( 'CPF or CNPJ', 'woo-shipping-gateway' ),
+				'required'          => true,
+				'class'             => array( 'form-row-wide' ),
+				'priority'          => 25,
+				'autocomplete'      => 'off',
+				'custom_attributes' => array( 'maxlength' => '18' ),
+			),
+			'number'       => array(
+				'label'       => __( 'Number', 'woo-shipping-gateway' ),
+				'placeholder' => __( 'S/N if there is none', 'woo-shipping-gateway' ),
+				'required'    => true,
+				'class'       => array( 'form-row-first' ),
+				'priority'    => 55,
+			),
+			'neighborhood' => array(
+				'label'    => __( 'Neighborhood', 'woo-shipping-gateway' ),
+				'required' => false,
+				'class'    => array( 'form-row-last' ),
+				'priority' => 56,
+			),
+		);
+		return $fields[ $role ];
+	}
+
+	/**
+	 * Classic checkout: refuses a CPF or CNPJ with wrong check digits.
+	 *
+	 * @param array<string, mixed> $data   Posted checkout data.
+	 * @param WP_Error             $errors Errors.
+	 * @return void
+	 */
+	public static function validate_classic( $data, $errors ) {
+		$document = trim( (string) ( $data['billing_cpf'] ?? '' ) );
+		if ( self::was_added( 'document' ) && '' !== $document && ! WC_Frenet_Br_Document::is_valid( $document ) ) {
+			$errors->add( 'validation', self::invalid_document() );
+		}
+	}
+
+	/**
+	 * Checkout block: adds the missing fields (after the other plugins, which register theirs on woocommerce_init).
+	 *
+	 * @return void
+	 */
+	public static function register_blocks() {
+		if ( ! function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+			return;
+		}
+		$labels = array();
+		foreach ( WC_Frenet_Field_Map::registered_block_fields() as $id => $field ) {
+			$labels[ (string) $id ] = (string) ( $field['label'] ?? '' );
+		}
+		$fields = array(
+			'document'     => array(
+				'id'                => 'frenet/cpf',
+				'label'             => __( 'CPF or CNPJ', 'woo-shipping-gateway' ),
+				'location'          => 'contact',
+				'required'          => true,
+				'attributes'        => array(
+					'autocomplete' => 'off',
+					'maxLength'    => 18,
+				),
+				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
+				'validate_callback' => array( __CLASS__, 'validate_block' ),
+			),
+			'number'       => array(
+				'id'                => 'frenet/number',
+				'label'             => __( 'Number', 'woo-shipping-gateway' ),
+				'location'          => 'address',
+				'required'          => true,
+				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
+			),
+			'neighborhood' => array(
+				'id'                => 'frenet/neighborhood',
+				'label'             => __( 'Neighborhood', 'woo-shipping-gateway' ),
+				'location'          => 'address',
+				'required'          => false,
+				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
+			),
+		);
+		foreach ( self::missing( self::covered( $labels ), self::ROLES, 'block' ) as $role ) {
+			woocommerce_register_additional_checkout_field( $fields[ $role ] );
+		}
+	}
+
+	/**
+	 * Checkout block: trims a typed value.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
+	public static function sanitize( $value ) {
+		return trim( sanitize_text_field( (string) $value ) );
+	}
+
+	/**
+	 * Checkout block: refuses a CPF or CNPJ with wrong check digits.
+	 *
+	 * @param mixed $value Value.
+	 * @return true|WP_Error
+	 */
+	public static function validate_block( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value || WC_Frenet_Br_Document::is_valid( $value ) ) {
+			return true;
+		}
+		return new WP_Error( 'frenet_invalid_document', self::invalid_document() );
+	}
+
+	/**
+	 * Message of an invalid CPF or CNPJ.
+	 *
+	 * @return string
+	 */
+	private static function invalid_document() {
+		return __( 'Enter a valid CPF or CNPJ.', 'woo-shipping-gateway' );
+	}
+
+	/**
+	 * Classic checkout: mirrors the fields Frenet added once the order is created.
+	 *
+	 * @param int $order_id Order id.
+	 * @return void
+	 */
+	public static function mirror_classic( $order_id ) {
+		if ( self::was_added( 'document' ) ) {
+			self::mirror( wc_get_order( $order_id ) );
+		}
+	}
+
+	/**
+	 * Copies the fields Frenet added to the keys Brazilian Market uses, without overwriting a filled one: a CNPJ goes
+	 * to "_billing_cnpj" with the person type 2, a CPF stays in "_billing_cpf" with the person type 1.
+	 *
+	 * @param mixed $order Order.
+	 * @return void
+	 */
+	public static function mirror( $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+		$changed = false;
+		$set     = static function ( $key, $value ) use ( $order, &$changed ) {
+			if ( '' !== $value && '' === trim( (string) $order->get_meta( $key ) ) ) {
+				$order->update_meta_data( $key, $value );
+				$changed = true;
+			}
+		};
+		foreach ( array( 'billing', 'shipping' ) as $group ) {
+			$set( "_{$group}_number", trim( (string) $order->get_meta( "_wc_{$group}/frenet/number" ) ) );
+			$set( "_{$group}_neighborhood", trim( (string) $order->get_meta( "_wc_{$group}/frenet/neighborhood" ) ) );
+		}
+		$block    = trim( (string) $order->get_meta( '_wc_other/frenet/cpf' ) );
+		$document = '' !== $block ? $block : trim( (string) $order->get_meta( '_billing_cpf' ) );
+		if ( '' !== $document && '' === trim( (string) $order->get_meta( '_billing_persontype' ) ) ) {
+			$company = WC_Frenet_Br_Document::is_company( $document );
+			if ( $company && $document === trim( (string) $order->get_meta( '_billing_cpf' ) ) ) {
+				$order->delete_meta_data( '_billing_cpf' );
+			}
+			$set( $company ? '_billing_cnpj' : '_billing_cpf', $document );
+			$set( '_billing_persontype', $company ? '2' : '1' );
+		}
+		if ( $changed ) {
+			$order->save();
+		}
+	}
+}

@@ -87,6 +87,7 @@ class WC_Frenet_Labels_Settings {
 			'sender_email'          => '',
 			'sender_document'       => '',
 			'autofill'              => 'no',
+			'checkout_fields'       => 'auto',
 			'map_document'          => '',
 			'map_document_company'  => '',
 			'map_number'            => '',
@@ -169,6 +170,9 @@ class WC_Frenet_Labels_Settings {
 			$out['auto_create'] = 'no';
 		}
 		$out = array_merge( $out, self::sender_input( $input ) );
+		if ( isset( $input['checkout_fields'] ) ) {
+			$out['checkout_fields'] = 'no' === $input['checkout_fields'] ? 'no' : 'auto';
+		}
 		foreach ( WC_Frenet_Field_Map::ROLES as $role ) {
 			if ( isset( $input[ 'map_' . $role ] ) ) {
 				$out[ 'map_' . $role ] = WC_Frenet_Field_Map::valid_source( sanitize_text_field( (string) $input[ 'map_' . $role ] ) );
