@@ -153,25 +153,49 @@ class WC_Frenet_Checkout_Fields {
 	}
 
 	/**
-	 * Roles Frenet must add to a checkout, given the roles it already covers. A role mapped in Frenet > Settings is
-	 * covered only on the checkout its field belongs to (block fields are "_wc_" keys, address line 2 is in both).
+	 * Roles Frenet must add to a checkout, given the roles its fields already cover. A role mapped in Frenet > Settings
+	 * counts as covered only while the mapped field is on that checkout: a mapping left behind by a plugin that was
+	 * removed (or that belongs to the other checkout) does not stop Frenet from asking for the data.
 	 *
 	 * @param array<int, string> $covered Roles already covered.
 	 * @param array<int, string> $roles   Roles that apply to the form.
-	 * @param string             $type    classic or block.
+	 * @param array<int, string> $present Sources of the fields on that checkout now.
 	 * @return array<int, string>
 	 */
-	public static function missing( array $covered, array $roles, $type = 'classic' ) {
+	public static function missing( array $covered, array $roles, array $present = array() ) {
 		if ( ! self::enabled() ) {
 			return array();
 		}
-		$out = array();
+		$present[] = 'core:address_2';
+		$out       = array();
 		foreach ( $roles as $role ) {
 			$mapped = WC_Frenet_Field_Map::mapped( $role );
-			$block  = 0 === strpos( $mapped, 'meta:_wc_' );
-			$maps   = '' !== $mapped && ! WC_Frenet_Field_Map::is_own( $mapped ) && ( 'core:address_2' === $mapped || $block === ( 'block' === $type ) );
+			$maps   = '' !== $mapped && ! WC_Frenet_Field_Map::is_own( $mapped ) && in_array( $mapped, $present, true );
 			if ( ! in_array( $role, $covered, true ) && ! $maps ) {
 				$out[] = $role;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Sources a set of checkout fields stands for. Pure.
+	 *
+	 * @param array<int, string> $keys  Field keys ("billing_numero") or block field ids ("br/numero").
+	 * @param string             $type  classic or block.
+	 * @param string             $group billing or shipping (classic fields).
+	 * @return array<int, string>
+	 */
+	public static function present( array $keys, $type, $group = 'billing' ) {
+		$out = array();
+		foreach ( $keys as $key ) {
+			$key = (string) $key;
+			if ( 'block' === $type ) {
+				$out[] = "meta:_wc_{group}/{$key}";
+				$out[] = "meta:_wc_other/{$key}";
+			} elseif ( 0 === strpos( $key, $group . '_' ) ) {
+				$out[] = "meta:_{$key}";
+				$out[] = 'meta:_{group}_' . substr( $key, strlen( $group ) + 1 );
 			}
 		}
 		return $out;
@@ -217,7 +241,7 @@ class WC_Frenet_Checkout_Fields {
 			"{$group}_number"       => 'number',
 			"{$group}_neighborhood" => 'neighborhood',
 		);
-		foreach ( self::missing( self::covered( $labels ), $roles ) as $role ) {
+		foreach ( self::missing( self::covered( $labels ), $roles, self::present( array_keys( $labels ), 'classic', $group ) ) as $role ) {
 			$fields[ array_search( $role, $own, true ) ] = self::classic_field( $role );
 			if ( 'billing' === $group ) {
 				self::$added[ $role ] = true;
@@ -324,7 +348,7 @@ class WC_Frenet_Checkout_Fields {
 				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
 			),
 		);
-		foreach ( self::missing( self::covered( $labels ), self::ROLES, 'block' ) as $role ) {
+		foreach ( self::missing( self::covered( $labels ), self::ROLES, self::present( array_keys( $labels ), 'block' ) ) as $role ) {
 			woocommerce_register_additional_checkout_field( $fields[ $role ] );
 		}
 	}
