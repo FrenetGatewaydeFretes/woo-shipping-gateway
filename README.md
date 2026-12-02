@@ -262,6 +262,9 @@ Temos um plano gratuito e outras opções com mensalidade. Você pode começar u
 = Posso cobrar uma taxa em pedidos de produtos virtuais? =
 
 Sim. Ative a “Taxa para Produtos Virtuais” nas configurações da Frenet, informe o valor e o nome da taxa. Ela é cobrada como frete, uma vez por pedido, e aparece com o nome configurado no carrinho, no checkout e no pedido. Veja o passo a passo em “Taxa para Produtos Virtuais”, na seção de instalação.
+= Preciso de um plugin para pedir CPF/CNPJ, número e bairro no checkout? =
+
+Não. Com as etiquetas Frenet ativadas, a Frenet adiciona ao checkout os campos que faltarem. Se a loja já usa um plugin brasileiro de checkout, escolha em Frenet > Configurações > Campos do checkout qual campo guarda cada dado.
 
 ### English FAQ: ###
 
@@ -286,6 +289,9 @@ We offer a free plan and other subscription options. You can start using the plu
 
 **Can I charge a fee on orders with virtual products?**
 Yes. Enable the "Virtual Products Fee" in the Frenet settings and set the fee amount and name. It is charged as shipping, once per order, and shows up with the configured name in the cart, checkout and order. See the step by step in "Virtual Products Fee", in the installation section.
+
+**Do I need a plugin to ask for CPF/CNPJ, number and neighborhood at checkout?**
+No. While Frenet labels are enabled, Frenet adds the missing fields to the checkout. If the store already uses a Brazilian checkout plugin, choose which field holds each one in Frenet > Settings > Checkout fields.
 
 
 
@@ -480,6 +486,14 @@ Notes:
 - The product page shipping simulator remains hidden for virtual products.
 
 == Changelog ==
+
+= 3.1.0 - 02/12/2026 =
+
+* Novo: as etiquetas leem CPF/CNPJ, número, bairro e complemento de qualquer plugin de checkout. Em Frenet > Configurações > Campos do checkout você escolhe qual campo guarda cada dado; os campos reconhecidos pelo nome já vêm sugeridos, com o valor do último pedido.
+* Novo: quando o checkout não tem esses campos, a Frenet passa a pedir CPF ou CNPJ (obrigatório, com validação dos dígitos), número (obrigatório) e bairro no checkout clássico, no checkout em blocos e em Minha conta. Os dados também ficam disponíveis para os plugins de pagamento que leem os campos do Brazilian Market.
+* Atenção: lojas com as etiquetas Frenet ativadas e sem um plugin que peça esses dados passam a ver os novos campos no checkout logo após a atualização. Para desligar, desmarque "Adicionar ao checkout os campos que faltam" em Frenet > Configurações > Campos do checkout.
+* Novo: na tela Criar envio, cada pedido mostra o CPF/CNPJ, o número e o bairro que vão para a etiqueta e permite completá-los antes de criar o envio.
+* Corrigido: o complemento do endereço (por exemplo "Apto 12") não é mais enviado como bairro.
 
 = 3.0.4 - 01/12/2026 =
 
@@ -681,6 +695,10 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 3.1.0 =
+
+* Lojas com etiquetas Frenet ativas e sem plugin brasileiro passam a pedir CPF/CNPJ e número no checkout. Para desligar: Frenet > Configurações > Campos do checkout.
 
 = 3.0.4 =
 
