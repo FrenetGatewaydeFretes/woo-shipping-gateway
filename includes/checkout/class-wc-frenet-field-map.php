@@ -7,6 +7,7 @@
 
 use Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields;
 use Automattic\WooCommerce\Blocks\Package;
+use Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -244,6 +245,39 @@ class WC_Frenet_Field_Map {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Field suggested for a role: the first one recognized by its name, looking first at the checkout the store uses
+	 * (block or classic), then the other one, then the keys found on the orders.
+	 *
+	 * @param array<string, array{label: string, origin: string, guess: string}> $sources From sources().
+	 * @param string                                                             $role    Role.
+	 * @param array<int, string>                                                 $exclude Sources never suggested (the fields Frenet adds).
+	 * @return string
+	 */
+	public static function suggestion( array $sources, $role, array $exclude = array() ) {
+		$origins = self::checkout_uses_blocks() ? array( 'block', 'classic', 'order' ) : array( 'classic', 'block', 'order' );
+		foreach ( $origins as $origin ) {
+			foreach ( $sources as $source => $info ) {
+				if ( $origin === $info['origin'] && $role === $info['guess'] && ! in_array( $source, $exclude, true ) ) {
+					return $source;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Whether the store's checkout page is the checkout block.
+	 *
+	 * @return bool
+	 */
+	public static function checkout_uses_blocks() {
+		if ( class_exists( CartCheckoutUtils::class ) && method_exists( CartCheckoutUtils::class, 'is_checkout_block_default' ) ) {
+			return (bool) CartCheckoutUtils::is_checkout_block_default();
+		}
+		return has_block( 'woocommerce/checkout', wc_get_page_id( 'checkout' ) );
 	}
 
 	/**

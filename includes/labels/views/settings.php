@@ -228,13 +228,7 @@ if ( $frenet_left ) :
 				<?php
 				foreach ( $frenet_roles as $frenet_role => $frenet_role_label ) :
 					$frenet_current = WC_Frenet_Field_Map::valid_source( $frenet_s[ 'map_' . $frenet_role ] );
-					$frenet_guess   = '';
-					foreach ( $frenet_sources as $frenet_source => $frenet_info ) {
-						if ( $frenet_role === $frenet_info['guess'] && ! in_array( $frenet_source, $frenet_own, true ) ) {
-							$frenet_guess = $frenet_source;
-							break;
-						}
-					}
+					$frenet_guess   = WC_Frenet_Field_Map::suggestion( $frenet_sources, $frenet_role, $frenet_own );
 					$frenet_pick = '' !== $frenet_current ? $frenet_current : $frenet_guess;
 					if ( '' === $frenet_current && '' !== $frenet_guess ) {
 						$frenet_suggested = true;
