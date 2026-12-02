@@ -24,6 +24,7 @@ require_once __DIR__ . '/class-wc-frenet-labels-setup.php';
 require_once __DIR__ . '/class-wc-frenet-labels-auto.php';
 require_once __DIR__ . '/class-wc-frenet-labels-products.php';
 require_once dirname( __DIR__ ) . '/checkout/class-wc-frenet-br-document.php';
+require_once dirname( __DIR__ ) . '/checkout/class-wc-frenet-field-map.php';
 
 require_once dirname( __DIR__ ) . '/tracking/class-wc-frenet-tracking-module.php';
 

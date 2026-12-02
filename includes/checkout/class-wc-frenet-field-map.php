@@ -1,0 +1,409 @@
+<?php
+/**
+ * Where the Brazilian address fields of an order come from.
+ *
+ * @package woo-shipping-gateway
+ */
+
+use Automattic\WooCommerce\Blocks\Domain\Services\CheckoutFields;
+use Automattic\WooCommerce\Blocks\Package;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * CPF/CNPJ, house number, neighborhood and complement are not WooCommerce fields: each Brazilian checkout plugin
+ * stores them under its own name. The merchant maps them in Frenet > Settings (a source per role), the shipment
+ * screen can override them per order, and without either the known names are tried.
+ *
+ * A source is "core:address_2" or "meta:<order meta key>", where "{group}" in the key stands for billing or shipping.
+ */
+class WC_Frenet_Field_Map {
+
+	const ROLES    = array( 'document', 'document_company', 'number', 'neighborhood', 'complement' );
+	const OVERRIDE = '_frenet_to_';
+	const CORE     = array( 'first_name', 'last_name', 'company', 'country', 'address_1', 'address_2', 'city', 'state', 'postcode', 'phone', 'email' );
+
+	/**
+	 * Field names tried, in this order, when a role is not mapped.
+	 */
+	const NAMES = array(
+		'document'         => array( 'cpf', 'cpf_cnpj', 'cpfcnpj', 'taxvat', 'document', 'documento', 'doc_number' ),
+		'document_company' => array( 'cnpj' ),
+		'number'           => array( 'number', 'numero', 'address_number', 'street_number' ),
+		'neighborhood'     => array( 'neighborhood', 'bairro', 'district' ),
+		'complement'       => array( 'complement', 'complemento' ),
+	);
+
+	/**
+	 * Sources of the fields Frenet adds to the checkout.
+	 */
+	const OWN = array(
+		'meta:_billing_cpf',
+		'meta:_{group}_number',
+		'meta:_{group}_neighborhood',
+		'meta:_wc_other/frenet/cpf',
+		'meta:_wc_{group}/frenet/number',
+		'meta:_wc_{group}/frenet/neighborhood',
+	);
+
+	/**
+	 * Name of each role on the settings and shipment screens.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function labels() {
+		return array(
+			'document'         => __( 'CPF or CPF/CNPJ', 'woo-shipping-gateway' ),
+			'document_company' => __( 'CNPJ (separate field)', 'woo-shipping-gateway' ),
+			'number'           => __( 'Number', 'woo-shipping-gateway' ),
+			'neighborhood'     => __( 'Neighborhood', 'woo-shipping-gateway' ),
+			'complement'       => __( 'Complement', 'woo-shipping-gateway' ),
+		);
+	}
+
+	/**
+	 * Role a checkout field most likely plays, from its key and label, or ''. Pure.
+	 *
+	 * @param string $key   Field key ("billing_cpf_cnpj", "br/numero").
+	 * @param string $label Field label.
+	 * @return string
+	 */
+	public static function guess_role( $key, $label ) {
+		$text  = strtolower( remove_accents( $key . ' ' . wp_strip_all_tags( (string) $label ) ) );
+		$words = array_filter( (array) preg_split( '/[^a-z0-9]+/', $text ) );
+		$has   = static function ( array $list ) use ( $words ) {
+			return (bool) array_intersect( $list, $words );
+		};
+		if ( $has( array( 'cnpj' ) ) && ! $has( array( 'cpf', 'cpfcnpj', 'taxvat' ) ) ) {
+			return 'document_company';
+		}
+		if ( $has( array( 'cpf', 'cpfcnpj', 'taxvat', 'vat', 'document', 'documento', 'doc' ) ) ) {
+			return 'document';
+		}
+		if ( $has( array( 'bairro', 'neighborhood', 'neighbourhood', 'district' ) ) ) {
+			return 'neighborhood';
+		}
+		if ( $has( array( 'complemento', 'complement' ) ) ) {
+			return 'complement';
+		}
+		if ( $has( array( 'numero', 'number', 'nro', 'num' ) ) && ! $has( array( 'phone', 'telefone', 'celular', 'cellphone', 'card', 'cartao' ) ) ) {
+			return 'number';
+		}
+		return '';
+	}
+
+	/**
+	 * Whether a source is one of the fields Frenet adds to the checkout.
+	 *
+	 * @param string $source Source.
+	 * @return bool
+	 */
+	public static function is_own( $source ) {
+		return in_array( (string) $source, self::OWN, true );
+	}
+
+	/**
+	 * Source mapped to a role in Frenet > Settings ('' = automatic).
+	 *
+	 * @param string $role Role.
+	 * @return string
+	 */
+	public static function mapped( $role ) {
+		return self::valid_source( WC_Frenet_Labels_Settings::get( 'map_' . $role ) );
+	}
+
+	/**
+	 * The source when it is well formed, else ''. Pure.
+	 *
+	 * @param string $source Source.
+	 * @return string
+	 */
+	public static function valid_source( $source ) {
+		$source = trim( (string) $source );
+		return 'core:address_2' === $source || preg_match( '#^meta:_[A-Za-z0-9_\-/{}]+$#', $source ) ? $source : '';
+	}
+
+	/**
+	 * Value of a source on an order: the first group that has it.
+	 *
+	 * @param WC_Order           $order  Order.
+	 * @param string             $source Source.
+	 * @param array<int, string> $groups billing, shipping and/or other, in order of preference.
+	 * @return string
+	 */
+	public static function value( WC_Order $order, $source, array $groups ) {
+		$source = self::valid_source( $source );
+		if ( 'core:address_2' === $source ) {
+			foreach ( array_intersect( $groups, array( 'shipping', 'billing' ) ) as $group ) {
+				$value = trim( (string) call_user_func( array( $order, "get_{$group}_address_2" ) ) );
+				if ( '' !== $value ) {
+					return $value;
+				}
+			}
+			return '';
+		}
+		if ( '' === $source ) {
+			return '';
+		}
+		$key = substr( $source, 5 );
+		if ( false === strpos( $key, '{group}' ) ) {
+			return trim( (string) $order->get_meta( $key ) );
+		}
+		foreach ( array_intersect( $groups, array( 'shipping', 'billing' ) ) as $group ) {
+			$value = trim( (string) $order->get_meta( str_replace( '{group}', $group, $key ) ) );
+			if ( '' !== $value ) {
+				return $value;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Value of a role on an order: the one typed on the shipment screen, else the mapped source, else the known names.
+	 *
+	 * @param WC_Order           $order    Order.
+	 * @param string             $role     Role.
+	 * @param array<int, string> $groups   billing, shipping and/or other, in order of preference.
+	 * @param bool               $override Whether the value typed on the shipment screen counts.
+	 * @return string
+	 */
+	public static function resolve( WC_Order $order, $role, array $groups, $override = true ) {
+		if ( $override && 'document_company' !== $role ) {
+			$typed = trim( (string) $order->get_meta( self::OVERRIDE . $role ) );
+			if ( '' !== $typed ) {
+				return $typed;
+			}
+		}
+		$mapped = self::mapped( $role );
+		if ( '' !== $mapped ) {
+			$value = self::value( $order, $mapped, $groups );
+			if ( '' !== $value ) {
+				return $value;
+			}
+		}
+		$meta = WC_Frenet_Labels_Payload::meta_map( $order );
+		foreach ( self::NAMES[ $role ] ?? array() as $name ) {
+			$value = WC_Frenet_Labels_Payload::br_field( $meta, $name, $groups );
+			if ( '' !== $value ) {
+				return $value;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * CPF or CNPJ of the order (a separate CNPJ field counts when the CPF one is empty).
+	 *
+	 * @param WC_Order $order    Order.
+	 * @param bool     $override Whether the value typed on the shipment screen counts.
+	 * @return string
+	 */
+	public static function document( WC_Order $order, $override = true ) {
+		$groups   = array( 'billing', 'other', 'shipping' );
+		$document = self::resolve( $order, 'document', $groups, $override );
+		return '' !== $document ? $document : self::resolve( $order, 'document_company', $groups, $override );
+	}
+
+	/**
+	 * Checkout fields a role can be mapped to: the classic checkout fields, the checkout block additional fields and
+	 * the address keys found on the latest orders.
+	 *
+	 * @return array<string, array{label: string, origin: string, guess: string}>
+	 */
+	public static function sources() {
+		$out = array(
+			'core:address_2' => array(
+				'label'  => __( 'Address line 2 (WooCommerce)', 'woo-shipping-gateway' ),
+				'origin' => 'core',
+				'guess'  => '',
+			),
+		);
+		foreach ( self::classic_fields() as $source => $label ) {
+			$out[ $source ] = array(
+				'label'  => $label,
+				'origin' => 'classic',
+				'guess'  => self::guess_role( $source, $label ),
+			);
+		}
+		foreach ( self::block_fields() as $source => $label ) {
+			$out[ $source ] = array(
+				'label'  => $label,
+				'origin' => 'block',
+				'guess'  => self::guess_role( $source, $label ),
+			);
+		}
+		foreach ( self::order_keys() as $key ) {
+			$source = self::source_of( $key );
+			$known  = array( $source, 'meta:' . $key );
+			if ( ! array_intersect( $known, array_keys( $out ) ) ) {
+				$out[ $source ] = array(
+					'label'  => $key,
+					'origin' => 'order',
+					'guess'  => self::guess_role( $key, '' ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Source of an order meta key: billing and shipping keys become one "{group}" source. Pure.
+	 *
+	 * @param string $key Meta key ("_billing_numero", "_wc_shipping/br/numero", "_wc_other/br/cpf").
+	 * @return string
+	 */
+	public static function source_of( $key ) {
+		return 'meta:' . (string) preg_replace( '#^_(wc_)?(billing|shipping)([_/])#', '_$1{group}$3', (string) $key );
+	}
+
+	/**
+	 * Extra fields of the classic checkout (WooCommerce's own address fields left out).
+	 *
+	 * @return array<string, string> Source => label.
+	 */
+	private static function classic_fields() {
+		if ( ! function_exists( 'WC' ) || ! WC()->checkout() ) {
+			return array();
+		}
+		$fields = WC()->checkout()->get_checkout_fields();
+		$names  = array();
+		foreach ( array( 'billing', 'shipping' ) as $group ) {
+			foreach ( (array) ( $fields[ $group ] ?? array() ) as $key => $field ) {
+				$name = substr( (string) $key, strlen( $group ) + 1 );
+				if ( 0 !== strpos( (string) $key, $group . '_' ) || in_array( $name, self::CORE, true ) ) {
+					continue;
+				}
+				$names[ $name ][ $group ] = wp_strip_all_tags( (string) ( $field['label'] ?? $name ) );
+			}
+		}
+		$out = array();
+		foreach ( $names as $name => $groups ) {
+			$key         = 2 === count( $groups ) ? "_{group}_{$name}" : '_' . key( $groups ) . "_{$name}";
+			$out[ $key ] = reset( $groups );
+		}
+		return self::prefixed( $out );
+	}
+
+	/**
+	 * Additional fields of the checkout block.
+	 *
+	 * @return array<string, string> Source => label.
+	 */
+	private static function block_fields() {
+		$out = array();
+		foreach ( self::registered_block_fields() as $id => $field ) {
+			$key         = 'address' === ( $field['location'] ?? '' ) ? "_wc_{group}/{$id}" : "_wc_other/{$id}";
+			$out[ $key ] = wp_strip_all_tags( (string) ( $field['label'] ?? $id ) );
+		}
+		return self::prefixed( $out );
+	}
+
+	/**
+	 * Additional fields registered for the checkout block, by id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function registered_block_fields() {
+		if ( ! class_exists( Package::class ) || ! class_exists( CheckoutFields::class ) ) {
+			return array();
+		}
+		try {
+			return (array) Package::container()->get( CheckoutFields::class )->get_additional_fields();
+		} catch ( Throwable $error ) {
+			unset( $error );
+			return array();
+		}
+	}
+
+	/**
+	 * Address keys filled on the latest orders (WooCommerce's own address fields left out).
+	 *
+	 * @return array<int, string>
+	 */
+	private static function order_keys() {
+		$out = array();
+		foreach ( self::recent_orders() as $order ) {
+			foreach ( WC_Frenet_Labels_Payload::meta_map( $order ) as $key => $value ) {
+				if ( '' === trim( $value ) || ! preg_match( '#^_(?:wc_)?(?:billing|shipping|other)[_/](.+)$#', $key, $m ) || in_array( $m[1], array_merge( self::CORE, array( 'address_index', 'hash' ) ), true ) ) {
+					continue;
+				}
+				$out[ $key ] = true;
+			}
+		}
+		return array_keys( $out );
+	}
+
+	/**
+	 * Last value of each source on the latest orders, masked when it is a document.
+	 *
+	 * @param array<int, string> $sources Sources.
+	 * @return array<string, string>
+	 */
+	public static function samples( array $sources ) {
+		$out    = array();
+		$orders = self::recent_orders();
+		foreach ( $sources as $source ) {
+			foreach ( $orders as $order ) {
+				$value = self::value( $order, $source, array( 'shipping', 'billing' ) );
+				if ( '' !== $value ) {
+					$out[ $source ] = self::mask( $value );
+					break;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Hides the middle of a CPF or CNPJ ("123.***.***-09"); other values unchanged. Pure.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
+	public static function mask( $value ) {
+		$document = WC_Frenet_Labels_Payload::document( $value );
+		if ( ! WC_Frenet_Labels_Payload::valid_document( $document ) ) {
+			return (string) $value;
+		}
+		return substr( $document, 0, 3 ) . str_repeat( '*', strlen( $document ) - 5 ) . substr( $document, -2 );
+	}
+
+	/**
+	 * Latest orders of the store, read once per request.
+	 *
+	 * @return array<int, WC_Order>
+	 */
+	private static function recent_orders() {
+		static $orders = null;
+		if ( null === $orders ) {
+			$orders = array_filter(
+				(array) wc_get_orders(
+					array(
+						'limit'   => 20,
+						'orderby' => 'date',
+						'order'   => 'DESC',
+						'type'    => 'shop_order',
+					)
+				),
+				static function ( $order ) {
+					return $order instanceof WC_Order;
+				}
+			);
+		}
+		return $orders;
+	}
+
+	/**
+	 * Keys turned into sources.
+	 *
+	 * @param array<string, string> $keys Meta key => label.
+	 * @return array<string, string>
+	 */
+	private static function prefixed( array $keys ) {
+		$out = array();
+		foreach ( $keys as $key => $label ) {
+			$out[ 'meta:' . $key ] = $label;
+		}
+		return $out;
+	}
+}

@@ -87,6 +87,11 @@ class WC_Frenet_Labels_Settings {
 			'sender_email'          => '',
 			'sender_document'       => '',
 			'autofill'              => 'no',
+			'map_document'          => '',
+			'map_document_company'  => '',
+			'map_number'            => '',
+			'map_neighborhood'      => '',
+			'map_complement'        => '',
 			'tracking_sync'         => 'no',
 			'tracking_status'       => 'no',
 			'tracking_email'        => 'yes',
@@ -164,6 +169,11 @@ class WC_Frenet_Labels_Settings {
 			$out['auto_create'] = 'no';
 		}
 		$out = array_merge( $out, self::sender_input( $input ) );
+		foreach ( WC_Frenet_Field_Map::ROLES as $role ) {
+			if ( isset( $input[ 'map_' . $role ] ) ) {
+				$out[ 'map_' . $role ] = WC_Frenet_Field_Map::valid_source( sanitize_text_field( (string) $input[ 'map_' . $role ] ) );
+			}
+		}
 		if ( ! empty( $input['clear_token'] ) ) {
 			$out['token'] = '';
 		}

@@ -82,10 +82,10 @@ class WC_Frenet_Labels_Payload {
 	}
 
 	/**
-	 * Recipient: shipping address, or billing when there is none. Brazilian fields (CPF/CNPJ, number, neighborhood)
-	 * come from Brazilian Market ("_billing_cpf"...) or from block-checkout additional fields of any plugin
-	 * ("_wc_other/br-checkout-fields/billing_cpf", "_wc_shipping/<namespace>/billing_number"...). Without a
-	 * neighborhood field, address line 2 is the neighborhood unless it reads like a complement ("Apto 12").
+	 * Recipient: shipping address, or billing when there is none. Brazilian fields (CPF/CNPJ, number, neighborhood,
+	 * complement) come from WC_Frenet_Field_Map: typed on the shipment screen, mapped in Frenet > Settings or found
+	 * under the known names. Address line 2 is the neighborhood only when there is no neighborhood field and it does
+	 * not read like a complement.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array<string, string>
@@ -100,26 +100,27 @@ class WC_Frenet_Labels_Payload {
 			$a = (string) $a;
 			return '' !== trim( $a ) ? $a : (string) $b;
 		};
-		$meta         = self::meta_map( $order );
 		$group        = $has_shipping ? array( 'shipping', 'billing' ) : array( 'billing' );
-		$neighborhood = trim( self::br_field( $meta, 'neighborhood', $group ) );
 		$line2        = trim( $get( 'address_2' ) );
-		$document     = self::br_field( $meta, 'cpf', array( 'billing', 'other', 'shipping' ) );
+		$neighborhood = WC_Frenet_Field_Map::resolve( $order, 'neighborhood', $group );
+		$complement   = WC_Frenet_Field_Map::resolve( $order, 'complement', $group );
 		if ( '' === $neighborhood && '' !== $line2 && ! self::is_complement( $line2 ) ) {
 			$neighborhood = $line2;
-			$line2        = '';
+		}
+		if ( '' === $complement && $line2 !== $neighborhood ) {
+			$complement = $line2;
 		}
 		return array(
 			'name'         => $first( trim( $get( 'first_name' ) . ' ' . $get( 'last_name' ) ), $order->get_formatted_billing_full_name() ),
 			'address_1'    => $get( 'address_1' ),
-			'number'       => self::br_field( $meta, 'number', $group ),
-			'address_2'    => $line2,
+			'number'       => WC_Frenet_Field_Map::resolve( $order, 'number', $group ),
+			'address_2'    => $complement,
 			'neighborhood' => $neighborhood,
 			'city'         => $get( 'city' ),
 			'state'        => $get( 'state' ),
 			'postcode'     => $get( 'postcode' ),
 			'phone'        => (string) $order->get_billing_phone(),
-			'document'     => self::document( $first( $document, self::br_field( $meta, 'cnpj', array( 'billing', 'other', 'shipping' ) ) ) ),
+			'document'     => self::document( WC_Frenet_Field_Map::document( $order ) ),
 		);
 	}
 
@@ -179,7 +180,7 @@ class WC_Frenet_Labels_Payload {
 	 * @param WC_Order $order Order.
 	 * @return array<string, string>
 	 */
-	private static function meta_map( WC_Order $order ) {
+	public static function meta_map( WC_Order $order ) {
 		$out = array();
 		foreach ( $order->get_meta_data() as $m ) {
 			$d = $m->get_data();
