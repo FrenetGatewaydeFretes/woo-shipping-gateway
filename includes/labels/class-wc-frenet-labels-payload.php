@@ -84,7 +84,8 @@ class WC_Frenet_Labels_Payload {
 	/**
 	 * Recipient: shipping address, or billing when there is none. Brazilian fields (CPF/CNPJ, number, neighborhood)
 	 * come from Brazilian Market ("_billing_cpf"...) or from block-checkout additional fields of any plugin
-	 * ("_wc_other/br-checkout-fields/billing_cpf", "_wc_shipping/<namespace>/billing_number"...).
+	 * ("_wc_other/br-checkout-fields/billing_cpf", "_wc_shipping/<namespace>/billing_number"...). Without a
+	 * neighborhood field, address line 2 is the neighborhood unless it reads like a complement ("Apto 12").
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array<string, string>
@@ -102,19 +103,49 @@ class WC_Frenet_Labels_Payload {
 		$meta         = self::meta_map( $order );
 		$group        = $has_shipping ? array( 'shipping', 'billing' ) : array( 'billing' );
 		$neighborhood = trim( self::br_field( $meta, 'neighborhood', $group ) );
+		$line2        = trim( $get( 'address_2' ) );
 		$document     = self::br_field( $meta, 'cpf', array( 'billing', 'other', 'shipping' ) );
+		if ( '' === $neighborhood && '' !== $line2 && ! self::is_complement( $line2 ) ) {
+			$neighborhood = $line2;
+			$line2        = '';
+		}
 		return array(
 			'name'         => $first( trim( $get( 'first_name' ) . ' ' . $get( 'last_name' ) ), $order->get_formatted_billing_full_name() ),
 			'address_1'    => $get( 'address_1' ),
 			'number'       => self::br_field( $meta, 'number', $group ),
-			'address_2'    => $neighborhood ? $get( 'address_2' ) : '',
-			'neighborhood' => $neighborhood ? $neighborhood : $get( 'address_2' ),
+			'address_2'    => $line2,
+			'neighborhood' => $neighborhood,
 			'city'         => $get( 'city' ),
 			'state'        => $get( 'state' ),
 			'postcode'     => $get( 'postcode' ),
 			'phone'        => (string) $order->get_billing_phone(),
 			'document'     => self::document( $first( $document, self::br_field( $meta, 'cnpj', array( 'billing', 'other', 'shipping' ) ) ) ),
 		);
+	}
+
+	/**
+	 * Whether an address line reads like a complement and not a neighborhood: a complement word followed by a number
+	 * or a letter ("Apto 12", "Bloco B", "Casa 2", but not "Casa Verde"), a floor ("3º andar"), "Fundos" or a bare
+	 * number ("12", "12B"). Pure.
+	 *
+	 * @param string $text Address line.
+	 * @return bool
+	 */
+	public static function is_complement( $text ) {
+		$text     = trim( (string) $text );
+		$words    = self::COMPLEMENT_WORDS . '|unidade|su[ií]te';
+		$patterns = array(
+			'/^(?:' . $words . ')\.?\s*(?:n[º°o.]?\s*)?(?:\d|[a-z](?![\p{L}]))/iu',
+			'/^\d+\s*[º°ª]?\s*(?:andar|piso|pavimento)(?!\p{L})/iu',
+			'/^(?:fundos|frente|cobertura|t[ée]rreo)$/iu',
+			'/^\d+\s*[a-z]?$/i',
+		);
+		foreach ( $patterns as $pattern ) {
+			if ( preg_match( $pattern, $text ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
