@@ -339,6 +339,14 @@
 
 	/* ---------------------------------------------------------------- Configurações: automação */
 
+	document.querySelectorAll( '[data-frenet-map]' ).forEach( function ( select ) {
+		select.addEventListener( 'change', function () {
+			var option = select.options[ select.selectedIndex ];
+			var cell = select.closest( 'tr' ).querySelector( '[data-frenet-map-sample]' );
+			cell.textContent = ( option && option.getAttribute( 'data-sample' ) ) || '—';
+		} );
+	} );
+
 	var autoOn = document.querySelector( '[data-frenet-auto-on]' );
 	var autoConsent = document.querySelector( '[data-frenet-auto-consent]' );
 	var autoDialog = document.querySelector( '[data-frenet-auto-dialog]' );

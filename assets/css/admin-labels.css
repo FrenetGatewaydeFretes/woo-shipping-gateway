@@ -275,6 +275,9 @@
 .frenet-nfe-cell input { width: 100%; min-width: 200px; margin: 6px 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .frenet-nfe-cell summary { color: var(--fl-violet-dark); font-weight: 500; cursor: pointer; }
 .frenet-field-msg { display: block; margin-top: 4px; font-size: 12px; }
+.frenet-grid > #frenet-fields-settings { grid-column: 1 / -1; height: auto; }
+.frenet-map select { width: 100%; min-width: 260px; max-width: 520px; }
+.frenet-map td[data-frenet-map-sample] { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Tables: flat surfaces behind data. Dense enough to fit the screen without a horizontal scroll. */
 .frenet-table-wrap { overflow-x: auto; border: 1px solid var(--fl-line); border-radius: 12px; background: #fff; }
