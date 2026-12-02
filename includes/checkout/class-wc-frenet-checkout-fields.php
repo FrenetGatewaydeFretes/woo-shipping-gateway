@@ -116,11 +116,9 @@ class WC_Frenet_Checkout_Fields {
 			'number'       => 'meta:_wc_{group}/frenet/number',
 			'neighborhood' => 'meta:_wc_{group}/frenet/neighborhood',
 		);
-		return array_values(
-			array_merge(
-				array_intersect_key( $classic, array_flip( self::active_classic() ) ),
-				array_intersect_key( $block, array_flip( self::active_block() ) )
-			)
+		return array_merge(
+			array_values( array_intersect_key( $classic, array_flip( self::active_classic() ) ) ),
+			array_values( array_intersect_key( $block, array_flip( self::active_block() ) ) )
 		);
 	}
 
