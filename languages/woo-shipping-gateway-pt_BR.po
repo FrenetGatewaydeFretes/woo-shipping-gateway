@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: WooCommerce Shipping Gatewayt\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-shipping-"
 "gateway\n"
-"POT-Creation-Date: 2026-12-02T13:39:02+00:00\n"
+"POT-Creation-Date: 2026-12-02T14:30:41+00:00\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -41,52 +41,52 @@ msgstr "Rafael Mancini"
 msgid "https://www.frenet.com.br"
 msgstr "https://www.frenet.com.br"
 
-#: includes/checkout/class-wc-frenet-checkout-fields.php:227
-#: includes/checkout/class-wc-frenet-checkout-fields.php:281
+#: includes/checkout/class-wc-frenet-checkout-fields.php:248
+#: includes/checkout/class-wc-frenet-checkout-fields.php:302
 #: includes/labels/views/recipient.php:12
 msgid "CPF or CNPJ"
 msgstr "CPF ou CNPJ"
 
-#: includes/checkout/class-wc-frenet-checkout-fields.php:235
-#: includes/checkout/class-wc-frenet-checkout-fields.php:293
-#: includes/checkout/class-wc-frenet-field-map.php:58
+#: includes/checkout/class-wc-frenet-checkout-fields.php:256
+#: includes/checkout/class-wc-frenet-checkout-fields.php:314
+#: includes/checkout/class-wc-frenet-field-map.php:59
 #: includes/labels/views/recipient.php:13
 #: includes/labels/views/settings.php:123 includes/labels/views/setup.php:131
 msgid "Number"
 msgstr "Número"
 
-#: includes/checkout/class-wc-frenet-checkout-fields.php:236
+#: includes/checkout/class-wc-frenet-checkout-fields.php:257
 msgid "S/N if there is none"
 msgstr "S/N se não houver"
 
-#: includes/checkout/class-wc-frenet-checkout-fields.php:242
-#: includes/checkout/class-wc-frenet-checkout-fields.php:300
-#: includes/checkout/class-wc-frenet-field-map.php:59
+#: includes/checkout/class-wc-frenet-checkout-fields.php:263
+#: includes/checkout/class-wc-frenet-checkout-fields.php:321
+#: includes/checkout/class-wc-frenet-field-map.php:60
 #: includes/labels/views/recipient.php:14
 #: includes/labels/views/settings.php:125 includes/labels/views/setup.php:133
 msgid "Neighborhood"
 msgstr "Bairro"
 
-#: includes/checkout/class-wc-frenet-checkout-fields.php:341
+#: includes/checkout/class-wc-frenet-checkout-fields.php:362
 #: includes/labels/class-wc-frenet-labels-admin.php:561
 msgid "Enter a valid CPF or CNPJ."
 msgstr "Informe um CPF ou CNPJ válido."
 
-#: includes/checkout/class-wc-frenet-field-map.php:56
+#: includes/checkout/class-wc-frenet-field-map.php:57
 msgid "CPF or CPF/CNPJ"
 msgstr "CPF ou CPF/CNPJ"
 
-#: includes/checkout/class-wc-frenet-field-map.php:57
+#: includes/checkout/class-wc-frenet-field-map.php:58
 msgid "CNPJ (separate field)"
 msgstr "CNPJ (campo separado)"
 
-#: includes/checkout/class-wc-frenet-field-map.php:60
+#: includes/checkout/class-wc-frenet-field-map.php:61
 #: includes/labels/views/recipient.php:15
 #: includes/labels/views/settings.php:124
 msgid "Complement"
 msgstr "Complemento"
 
-#: includes/checkout/class-wc-frenet-field-map.php:216
+#: includes/checkout/class-wc-frenet-field-map.php:217
 msgid "Address line 2 (WooCommerce)"
 msgstr "Linha 2 do endereço (WooCommerce)"
 
@@ -442,7 +442,7 @@ msgstr "Impressão de etiqueta"
 
 #: includes/labels/class-wc-frenet-labels-admin.php:60
 #: includes/labels/views/order-tracking.php:15
-#: includes/labels/views/settings.php:285 includes/labels/views/setup.php:199
+#: includes/labels/views/settings.php:281 includes/labels/views/setup.php:199
 msgid "Tracking"
 msgstr "Rastreios"
 
@@ -2277,7 +2277,7 @@ msgid "Unsaved changes:"
 msgstr "Alterações sem salvar:"
 
 #: includes/labels/views/products.php:142
-#: includes/labels/views/settings.php:301
+#: includes/labels/views/settings.php:297
 msgid "Save changes"
 msgstr "Salvar alterações"
 
@@ -2608,6 +2608,10 @@ msgid "Add the missing fields to the checkout"
 msgstr "Adicionar ao checkout os campos que faltam"
 
 #: includes/labels/views/settings.php:207
+msgid "Turned off: Frenet adds no field to the checkout."
+msgstr "Desligado: a Frenet não adiciona nenhum campo ao checkout."
+
+#: includes/labels/views/settings.php:209
 msgid ""
 "A Brazilian checkout plugin is active and asks for these fields, so Frenet "
 "adds none."
@@ -2615,7 +2619,7 @@ msgstr ""
 "Um plugin de checkout brasileiro está ativo e já pede esses campos, então a "
 "Frenet não adiciona nenhum."
 
-#: includes/labels/views/settings.php:209
+#: includes/labels/views/settings.php:211
 msgid ""
 "Only while Frenet labels are enabled. Frenet adds CPF or CNPJ (required), "
 "number (required) and neighborhood, only those the checkout does not have "
@@ -2626,40 +2630,40 @@ msgstr ""
 "ainda não tem, no checkout clássico, no checkout em blocos e em Minha conta."
 
 #. translators: %s: list of fields, e.g. "CPF or CNPJ, Number"
-#: includes/labels/views/settings.php:212
+#: includes/labels/views/settings.php:214
 #, php-format
 msgid "Frenet is adding to the checkout: %s."
 msgstr "A Frenet está adicionando ao checkout: %s."
 
-#: includes/labels/views/settings.php:214
+#: includes/labels/views/settings.php:216
 msgid "The checkout already has these fields, so Frenet adds none."
 msgstr "O checkout já tem esses campos, então a Frenet não adiciona nenhum."
 
-#: includes/labels/views/settings.php:221
+#: includes/labels/views/settings.php:223
 msgid "On the label"
 msgstr "Na etiqueta"
 
-#: includes/labels/views/settings.php:222
+#: includes/labels/views/settings.php:224
 msgid "Checkout field"
 msgstr "Campo do checkout"
 
-#: includes/labels/views/settings.php:223
+#: includes/labels/views/settings.php:225
 msgid "Last order"
 msgstr "Último pedido"
 
-#: includes/labels/views/settings.php:245
+#: includes/labels/views/settings.php:241
 msgid "Automatic (address line 2)"
 msgstr "Automático (linha 2 do endereço)"
 
-#: includes/labels/views/settings.php:245
+#: includes/labels/views/settings.php:241
 msgid "Automatic (usual names)"
 msgstr "Automático (nomes comuns)"
 
-#: includes/labels/views/settings.php:262
+#: includes/labels/views/settings.php:258
 msgid "suggested"
 msgstr "sugerido"
 
-#: includes/labels/views/settings.php:279
+#: includes/labels/views/settings.php:275
 msgid ""
 "The fields marked \"suggested\" were recognized by their names. Check the "
 "last order column and save to confirm them."
@@ -2667,7 +2671,7 @@ msgstr ""
 "Os campos marcados como \"sugerido\" foram reconhecidos pelo nome. Confira a "
 "coluna Último pedido e salve para confirmar."
 
-#: includes/labels/views/settings.php:281
+#: includes/labels/views/settings.php:277
 msgid ""
 "Automatic tries the names used by Brazilian Market and the most common "
 "plugins (cpf, cnpj, cpf_cnpj, taxvat, number, numero, neighborhood, bairro). "
@@ -2681,11 +2685,11 @@ msgstr ""
 "como bairro, a não ser que pareça um complemento (\"Apto 12\", \"Bloco B\"). "
 "Na tela Criar envio você ainda pode completar o destinatário de cada pedido."
 
-#: includes/labels/views/settings.php:286
+#: includes/labels/views/settings.php:282
 msgid "Check the tracking automatically every hour"
 msgstr "Consultar o rastreio automaticamente a cada hora"
 
-#: includes/labels/views/settings.php:287
+#: includes/labels/views/settings.php:283
 msgid ""
 "Orders with a tracking code (bought here or added by hand) are checked with "
 "Frenet until they are delivered."
@@ -2693,11 +2697,11 @@ msgstr ""
 "Pedidos com código de rastreio (comprados aqui ou adicionados manualmente) "
 "são consultados na Frenet até serem entregues."
 
-#: includes/labels/views/settings.php:288
+#: includes/labels/views/settings.php:284
 msgid "Change the order status with the tracking"
 msgstr "Mudar o status do pedido conforme o rastreio"
 
-#: includes/labels/views/settings.php:289
+#: includes/labels/views/settings.php:285
 msgid ""
 "Adds the statuses In transit, Awaiting pickup, Delivered and Returning, and "
 "moves the order according to the latest event. Cancelled, refunded and "
@@ -2707,11 +2711,11 @@ msgstr ""
 "devolução, e muda o pedido conforme o último evento. Pedidos cancelados, "
 "reembolsados e concluídos nunca são alterados."
 
-#: includes/labels/views/settings.php:290
+#: includes/labels/views/settings.php:286
 msgid "E-mail the tracking code to the customer"
 msgstr "Enviar o código de rastreio ao cliente por e-mail"
 
-#: includes/labels/views/settings.php:292
+#: includes/labels/views/settings.php:288
 msgid ""
 "Status e-mails (in transit, awaiting pickup, delivered, returning) are "
 "turned on or off one by one, and every text is edited, in"
@@ -2720,23 +2724,23 @@ msgstr ""
 "devolução) são ligados ou desligados um a um, e todos os textos são "
 "editados, em"
 
-#: includes/labels/views/settings.php:293
+#: includes/labels/views/settings.php:289
 msgid "WooCommerce > Settings > Emails"
 msgstr "WooCommerce > Configurações > E-mails"
 
-#: includes/labels/views/settings.php:299
+#: includes/labels/views/settings.php:295
 msgid "Changes apply to the next labels and quotes."
 msgstr "As alterações valem para as próximas etiquetas e cotações."
 
-#: includes/labels/views/settings.php:307
+#: includes/labels/views/settings.php:303
 msgid "Turn on automatic shipments?"
 msgstr "Ligar os envios automáticos?"
 
-#: includes/labels/views/settings.php:309
+#: includes/labels/views/settings.php:305
 msgid "The store will spend your Frenet balance on its own."
 msgstr "A loja vai gastar seu saldo Frenet sozinha."
 
-#: includes/labels/views/settings.php:310
+#: includes/labels/views/settings.php:306
 msgid ""
 "A minute after each paid order with delivery in Brazil, it quotes the "
 "freight, creates the shipment and pays it with the wallet, without asking "
@@ -2746,11 +2750,11 @@ msgstr ""
 "frete, cria o envio e paga com a carteira, sem perguntar a ninguém. Cada "
 "etiqueta é cobrada exatamente como uma criada à mão."
 
-#: includes/labels/views/settings.php:313
+#: includes/labels/views/settings.php:309
 msgid "Service:"
 msgstr "Serviço:"
 
-#: includes/labels/views/settings.php:314
+#: includes/labels/views/settings.php:310
 msgid ""
 "Orders without an NF-e key only go with carriers that accept the DC-e; when "
 "none does, nothing is created and the reason stays in Notes."
@@ -2758,7 +2762,7 @@ msgstr ""
 "Pedidos sem chave NF-e só vão com transportadoras que aceitam DC-e; quando "
 "nenhuma aceita, nada é criado e o motivo fica em Observações."
 
-#: includes/labels/views/settings.php:315
+#: includes/labels/views/settings.php:311
 msgid ""
 "A label that should not go out: cancel it in Labels and Frenet returns the "
 "amount to the wallet."
@@ -2766,15 +2770,15 @@ msgstr ""
 "Uma etiqueta que não deveria sair: cancele em Etiquetas e a Frenet devolve o "
 "valor à carteira."
 
-#: includes/labels/views/settings.php:316
+#: includes/labels/views/settings.php:312
 msgid "You can turn it off here at any time."
 msgstr "Você pode desligar aqui a qualquer momento."
 
-#: includes/labels/views/settings.php:319
+#: includes/labels/views/settings.php:315
 msgid "Not now"
 msgstr "Agora não"
 
-#: includes/labels/views/settings.php:320
+#: includes/labels/views/settings.php:316
 msgid "I understand, turn it on"
 msgstr "Entendi, ligar"
 
