@@ -158,7 +158,8 @@ class WC_Frenet_Labels_Payload {
 
 	/**
 	 * Neighborhood and complement written together in address line 2: "Jardim Paulista apto 5", "Ap 12 - Centro",
-	 * "Próximo ao mercado" (a direction, so a complement). Pure: unit tested.
+	 * "Centro (perto do mercado)", "Bairro: Centro", "Próximo ao mercado" (a direction, so a complement). Pure: unit
+	 * tested.
 	 *
 	 * @param string $line Address line 2.
 	 * @return array{0: string, 1: string} Neighborhood and complement.
@@ -166,12 +167,13 @@ class WC_Frenet_Labels_Payload {
 	public static function line2_parts( $line ) {
 		$quarter = array();
 		$more    = array();
-		foreach ( (array) preg_split( '/\s+-\s+|\s*;\s*/u', trim( (string) $line ) ) as $part ) {
-			$part = trim( (string) $part, " \t," );
+		$line = (string) preg_replace( '/\s*\(([^)]*)\)/u', ' - $1', trim( wp_strip_all_tags( (string) $line ) ) );
+		foreach ( (array) preg_split( '/\s+[-\/]\s+|\s*;\s*/u', $line ) as $part ) {
+			$part = trim( (string) preg_replace( '/^(?:bairro|b\.)\s*:?\s+(?=\p{L})/iu', '', trim( (string) $part, " \t," ) ) );
 			if ( '' === $part ) {
 				continue;
 			}
-			if ( self::is_complement( $part ) || preg_match( '/^(?:' . self::REFERENCE_WORDS . ')(?!\p{L})/iu', $part ) ) {
+			if ( self::is_complement( $part ) || preg_match( '/^(?:' . self::REFERENCE_WORDS . ')(?!\p{L})/iu', $part ) || preg_match( '/^(?:' . self::COMPLEMENT_WORDS . ')\.?$/iu', $part ) ) {
 				$more[] = $part;
 			} elseif ( preg_match( '/^(.*?\p{L}.*?)[\s,]+((?:' . self::COMPLEMENT_WORDS . ')\.?\s*(?:n[º°o.]?\s*)?(?:\d|[a-z](?!\p{L})).*)$/iu', $part, $m ) ) {
 				$quarter[] = trim( $m[1], ' ,' );
