@@ -14,14 +14,16 @@ defined( 'ABSPATH' ) || exit;
 /**
  * CPF/CNPJ, house number, neighborhood and complement are not WooCommerce fields: each Brazilian checkout plugin
  * stores them under its own name. The merchant maps them in Frenet > Settings (a source per role), the shipment
- * screen can override them per order, and without either the known names are tried.
+ * screen can override them per order, and without either the known names are tried. A CPF or CNPJ only counts when
+ * its check digits are valid.
  *
  * A source is "core:address_2" or "meta:<order meta key>", where "{group}" in the key stands for billing or shipping.
  */
 class WC_Frenet_Field_Map {
 
-	const ROLES    = array( 'document', 'document_company', 'number', 'neighborhood', 'complement' );
-	const OVERRIDE = '_frenet_to_';
+	const ROLES     = array( 'document', 'document_company', 'number', 'neighborhood', 'complement' );
+	const DOCUMENTS = array( 'document', 'document_company' );
+	const OVERRIDE  = '_frenet_to_';
 	const CORE     = array( 'first_name', 'last_name', 'company', 'country', 'address_1', 'address_2', 'city', 'state', 'postcode', 'phone', 'email' );
 
 	/**
@@ -130,14 +132,15 @@ class WC_Frenet_Field_Map {
 	 * @param WC_Order           $order  Order.
 	 * @param string             $source Source.
 	 * @param array<int, string> $groups billing, shipping and/or other, in order of preference.
+	 * @param string             $role   Role the value must suit ('' = any non-empty value).
 	 * @return string
 	 */
-	public static function value( WC_Order $order, $source, array $groups ) {
+	public static function value( WC_Order $order, $source, array $groups, $role = '' ) {
 		$source = self::valid_source( $source );
 		if ( 'core:address_2' === $source ) {
 			foreach ( array_intersect( $groups, array( 'shipping', 'billing' ) ) as $group ) {
 				$value = trim( (string) call_user_func( array( $order, "get_{$group}_address_2" ) ) );
-				if ( '' !== $value ) {
+				if ( self::accepts( $role, $value ) ) {
 					return $value;
 				}
 			}
@@ -148,15 +151,31 @@ class WC_Frenet_Field_Map {
 		}
 		$key = substr( $source, 5 );
 		if ( false === strpos( $key, '{group}' ) ) {
-			return trim( (string) $order->get_meta( $key ) );
+			$value = trim( (string) $order->get_meta( $key ) );
+			return self::accepts( $role, $value ) ? $value : '';
 		}
 		foreach ( array_intersect( $groups, array( 'shipping', 'billing' ) ) as $group ) {
 			$value = trim( (string) $order->get_meta( str_replace( '{group}', $group, $key ) ) );
-			if ( '' !== $value ) {
+			if ( self::accepts( $role, $value ) ) {
 				return $value;
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Whether a value can fill a role: not empty, and a CPF or CNPJ with valid check digits for a document. Pure.
+	 *
+	 * @param string $role  Role ('' = any).
+	 * @param string $value Value.
+	 * @return bool
+	 */
+	public static function accepts( $role, $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return false;
+		}
+		return ! in_array( $role, self::DOCUMENTS, true ) || WC_Frenet_Br_Document::is_valid( $value );
 	}
 
 	/**
@@ -171,20 +190,23 @@ class WC_Frenet_Field_Map {
 	public static function resolve( WC_Order $order, $role, array $groups, $override = true ) {
 		if ( $override && 'document_company' !== $role ) {
 			$typed = trim( (string) $order->get_meta( self::OVERRIDE . $role ) );
-			if ( '' !== $typed ) {
+			if ( self::accepts( $role, $typed ) ) {
 				return $typed;
 			}
 		}
 		$mapped = self::mapped( $role );
 		if ( '' !== $mapped ) {
-			$value = self::value( $order, $mapped, $groups );
+			$value = self::value( $order, $mapped, $groups, $role );
 			if ( '' !== $value ) {
 				return $value;
 			}
 		}
-		$meta = WC_Frenet_Labels_Payload::meta_map( $order );
+		$meta   = WC_Frenet_Labels_Payload::meta_map( $order );
+		$accept = static function ( $value ) use ( $role ) {
+			return self::accepts( $role, $value );
+		};
 		foreach ( self::NAMES[ $role ] ?? array() as $name ) {
-			$value = WC_Frenet_Labels_Payload::br_field( $meta, $name, $groups );
+			$value = WC_Frenet_Labels_Payload::br_field( $meta, $name, $groups, $accept );
 			if ( '' !== $value ) {
 				return $value;
 			}

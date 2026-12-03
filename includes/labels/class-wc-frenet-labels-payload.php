@@ -194,21 +194,26 @@ class WC_Frenet_Labels_Payload {
 	/**
 	 * First non-empty Brazilian field, trying each group in order: Brazilian Market keys ("_shipping_number") and then
 	 * block-checkout additional fields ("_wc_shipping/<namespace>/shipping_number" or ".../billing_number",
-	 * "_wc_other/<namespace>/billing_cpf"). Pure: unit tested.
+	 * "_wc_other/<namespace>/billing_cpf"). A value $accept refuses is skipped. Pure: unit tested.
 	 *
 	 * @param array<string, string> $meta   Order meta (key => value).
 	 * @param string                $name   cpf, cnpj, number or neighborhood.
 	 * @param array<int, string>    $groups billing, shipping and/or other, in order of preference.
+	 * @param callable|null         $accept Whether a trimmed value can be used (null = any).
 	 * @return string
 	 */
-	public static function br_field( array $meta, $name, array $groups ) {
+	public static function br_field( array $meta, $name, array $groups, $accept = null ) {
+		$usable = static function ( $value ) use ( $accept ) {
+			$value = trim( (string) $value );
+			return '' !== $value && ( null === $accept || $accept( $value ) );
+		};
 		foreach ( $groups as $g ) {
 			$key = "_{$g}_{$name}";
-			if ( isset( $meta[ $key ] ) && '' !== trim( $meta[ $key ] ) ) {
+			if ( isset( $meta[ $key ] ) && $usable( $meta[ $key ] ) ) {
 				return trim( $meta[ $key ] );
 			}
 			foreach ( $meta as $key => $value ) {
-				if ( '' !== trim( $value ) && preg_match( '#^_wc_' . preg_quote( $g, '#' ) . '/[^/]+/(?:(?:billing|shipping)_)?' . preg_quote( $name, '#' ) . '$#', $key ) ) {
+				if ( $usable( $value ) && preg_match( '#^_wc_' . preg_quote( $g, '#' ) . '/[^/]+/(?:(?:billing|shipping)_)?' . preg_quote( $name, '#' ) . '$#', $key ) ) {
 					return trim( $value );
 				}
 			}
