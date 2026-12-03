@@ -30,8 +30,9 @@ class WC_Frenet_Checkout_Fields {
 	 * @return void
 	 */
 	public static function init() {
-		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'billing' ), 100 );
-		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100 );
+		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'billing' ), 100, 2 );
+		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100, 2 );
+		add_filter( 'woocommerce_get_script_data', array( __CLASS__, 'script_data' ), 10, 2 );
 		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'drop_covered' ), 100000 );
 		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'drop_covered_billing' ), 100000 );
 		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'drop_covered_shipping' ), 100000 );
@@ -231,33 +232,91 @@ class WC_Frenet_Checkout_Fields {
 	/**
 	 * Billing fields of the classic checkout and My Account.
 	 *
-	 * @param array<string, array<string, mixed>> $fields Fields.
+	 * @param array<string, array<string, mixed>> $fields  Fields.
+	 * @param string                              $country Country of the address.
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function billing( $fields ) {
-		return self::add_classic( (array) $fields, 'billing', self::ROLES );
+	public static function billing( $fields, $country = '' ) {
+		return self::add_classic( (array) $fields, 'billing', self::ROLES, (string) $country );
 	}
 
 	/**
 	 * Shipping fields of the classic checkout and My Account.
 	 *
-	 * @param array<string, array<string, mixed>> $fields Fields.
+	 * @param array<string, array<string, mixed>> $fields  Fields.
+	 * @param string                              $country Country of the address.
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function shipping( $fields ) {
-		return self::add_classic( (array) $fields, 'shipping', array( 'number', 'neighborhood' ) );
+	public static function shipping( $fields, $country = '' ) {
+		return self::add_classic( (array) $fields, 'shipping', array( 'number', 'neighborhood' ), (string) $country );
+	}
+
+	/**
+	 * Whether an address country takes the Brazilian fields: Brazil, or not chosen yet. Pure.
+	 *
+	 * @param string $country Country code.
+	 * @return bool
+	 */
+	public static function brazilian( $country ) {
+		return in_array( (string) $country, array( '', 'BR' ), true );
+	}
+
+	/**
+	 * Classic checkout and My Account: shows the fields Frenet adds only while Brazil is the chosen country, through the
+	 * country settings WooCommerce hands to its address script. Only that script reads them, so neither the Store API
+	 * nor the plugins that rewrite the country settings are affected.
+	 *
+	 * @param array<string, mixed> $params Script data.
+	 * @param string               $handle Script handle.
+	 * @return array<string, mixed>
+	 */
+	public static function script_data( $params, $handle ) {
+		if ( 'wc-address-i18n' !== $handle || ! is_array( $params ) || ! self::enabled() ) {
+			return $params;
+		}
+		$locale    = json_decode( (string) ( $params['locale'] ?? '' ), true );
+		$selectors = json_decode( (string) ( $params['locale_fields'] ?? '' ), true );
+		if ( ! is_array( $locale ) || ! is_array( $selectors ) ) {
+			return $params;
+		}
+		$locale['default'] = array_merge( (array) ( $locale['default'] ?? array() ), self::locale_fields( false ) );
+		$locale['BR']      = array_merge( (array) ( $locale['BR'] ?? array() ), self::locale_fields( true ) );
+		foreach ( self::ROLES as $role ) {
+			$selectors[ "frenet_{$role}" ] = ".frenet-{$role}";
+		}
+		$params['locale']        = wp_json_encode( $locale, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES );
+		$params['locale_fields'] = wp_json_encode( $selectors, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES );
+		return $params;
+	}
+
+	/**
+	 * Locale settings of the fields Frenet adds.
+	 *
+	 * @param bool $brazil Settings for Brazil, or for the other countries.
+	 * @return array<string, array<string, bool>>
+	 */
+	private static function locale_fields( $brazil ) {
+		$out = array();
+		foreach ( self::ROLES as $role ) {
+			$out[ "frenet_{$role}" ] = array(
+				'required' => $brazil && self::classic_field( $role )['required'],
+				'hidden'   => ! $brazil,
+			);
+		}
+		return $out;
 	}
 
 	/**
 	 * Adds the missing fields to a classic address form. With the checkout block, My Account already shows the
 	 * block's fields, so the classic ones are left out there.
 	 *
-	 * @param array<string, array<string, mixed>> $fields Fields.
-	 * @param string                              $group  billing or shipping.
-	 * @param array<int, string>                  $roles  Roles that apply to the form.
+	 * @param array<string, array<string, mixed>> $fields  Fields.
+	 * @param string                              $group   billing or shipping.
+	 * @param array<int, string>                  $roles   Roles that apply to the form.
+	 * @param string                              $country Country of the address.
 	 * @return array<string, array<string, mixed>>
 	 */
-	private static function add_classic( array $fields, $group, array $roles ) {
+	private static function add_classic( array $fields, $group, array $roles, $country = '' ) {
 		if ( function_exists( 'is_account_page' ) && is_account_page() && WC_Frenet_Field_Map::checkout_uses_blocks() ) {
 			return $fields;
 		}
@@ -273,7 +332,10 @@ class WC_Frenet_Checkout_Fields {
 			"{$group}_neighborhood" => 'neighborhood',
 		);
 		foreach ( self::missing( self::covered( $labels ), $roles, self::present( array_keys( $labels ), 'classic', $group ) ) as $role ) {
-			$fields[ array_search( $role, $own, true ) ] = self::classic_field( $role ) + array( 'frenet' => $role );
+			$field             = self::classic_field( $role ) + array( 'frenet' => $role );
+			$field['class'][]  = "frenet-{$role}";
+			$field['required'] = $field['required'] && self::brazilian( $country );
+			$fields[ array_search( $role, $own, true ) ] = $field;
 			if ( 'billing' === $group ) {
 				self::$added[ $role ] = true;
 			}
