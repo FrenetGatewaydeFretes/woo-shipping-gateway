@@ -1026,8 +1026,8 @@ class WC_Frenet_Labels_Service {
 	 * @return string
 	 */
 	public static function recipient_problem( array $to ) {
-		if ( ! WC_Frenet_Labels_Payload::valid_document( WC_Frenet_Labels_Payload::document( (string) ( $to['document'] ?? '' ) ) ) ) {
-			return __( 'The order has no CPF or CNPJ, and Frenet requires it on the label. Click the recipient under the destination and complete it. If the checkout asks for it under another name, choose that field in Frenet > Settings > Checkout fields. Nothing was charged.', 'woo-shipping-gateway' );
+		if ( ! WC_Frenet_Br_Document::is_valid( (string) ( $to['document'] ?? '' ) ) ) {
+			return __( 'The order has no valid CPF or CNPJ, and Frenet requires it on the label. Click the recipient under the destination and complete it. If the checkout asks for it under another name, choose that field in Frenet > Settings > Checkout fields. Nothing was charged.', 'woo-shipping-gateway' );
 		}
 		list( , $number ) = WC_Frenet_Labels_Payload::street_parts( (string) ( $to['address_1'] ?? '' ), (string) ( $to['number'] ?? '' ), (string) ( $to['neighborhood'] ?? '' ) );
 		if ( '' === $number ) {
