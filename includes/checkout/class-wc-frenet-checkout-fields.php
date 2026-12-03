@@ -32,6 +32,7 @@ class WC_Frenet_Checkout_Fields {
 	public static function init() {
 		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'billing' ), 100 );
 		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100 );
+		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'drop_covered' ), 100000 );
 		add_action( 'woocommerce_after_checkout_validation', array( __CLASS__, 'validate_classic' ), 10, 2 );
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'mirror_classic' ) );
 		add_action( 'woocommerce_checkout_order_processed', array( 'WC_Frenet_Field_Map', 'remember_classic_fields' ) );
@@ -243,9 +244,46 @@ class WC_Frenet_Checkout_Fields {
 			"{$group}_neighborhood" => 'neighborhood',
 		);
 		foreach ( self::missing( self::covered( $labels ), $roles, self::present( array_keys( $labels ), 'classic', $group ) ) as $role ) {
-			$fields[ array_search( $role, $own, true ) ] = self::classic_field( $role );
+			$fields[ array_search( $role, $own, true ) ] = self::classic_field( $role ) + array( 'frenet' => $role );
 			if ( 'billing' === $group ) {
 				self::$added[ $role ] = true;
+			}
+		}
+		return $fields;
+	}
+
+	/**
+	 * Takes back the classic fields Frenet added when a plugin that adds its own fields later in the checkout (such
+	 * as Checkout Manager, at priority 999) asks for the same data, so the customer is not asked twice. In the admin,
+	 * where such plugins register nothing, the fields of the last storefront checkout count.
+	 *
+	 * @param array<string, array<string, array<string, mixed>>> $fields Checkout fields by group.
+	 * @return array<string, array<string, array<string, mixed>>>
+	 */
+	public static function drop_covered( $fields ) {
+		$fields = (array) $fields;
+		foreach ( array( 'billing', 'shipping' ) as $group ) {
+			$labels = array();
+			foreach ( (array) ( $fields[ $group ] ?? array() ) as $key => $field ) {
+				if ( empty( $field['frenet'] ) && ! in_array( substr( (string) $key, strlen( $group ) + 1 ), WC_Frenet_Field_Map::CORE, true ) ) {
+					$labels[ (string) $key ] = (string) ( $field['label'] ?? '' );
+				}
+			}
+			if ( is_admin() ) {
+				foreach ( WC_Frenet_Field_Map::remembered_classic_fields() as $source => $label ) {
+					if ( false !== strpos( $source, "_{$group}_" ) || false !== strpos( $source, '{group}' ) ) {
+						$labels[ $source ] = $label;
+					}
+				}
+			}
+			$covered = self::covered( $labels );
+			foreach ( (array) ( $fields[ $group ] ?? array() ) as $key => $field ) {
+				if ( ! empty( $field['frenet'] ) && in_array( $field['frenet'], $covered, true ) ) {
+					unset( $fields[ $group ][ $key ] );
+					if ( 'billing' === $group ) {
+						unset( self::$added[ $field['frenet'] ] );
+					}
+				}
 			}
 		}
 		return $fields;
