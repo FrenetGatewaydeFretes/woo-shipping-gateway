@@ -1026,12 +1026,12 @@ class WC_Frenet_Labels_Service {
 	 * @return string
 	 */
 	public static function recipient_problem( array $to ) {
-		if ( ! WC_Frenet_Labels_Payload::valid_document( WC_Frenet_Labels_Payload::document( (string) ( $to['document'] ?? '' ) ) ) ) {
-			return __( 'The customer did not give a CPF or CNPJ, and Frenet requires it on the label. Add a CPF field to the checkout (for example with the Brazilian Market plugin) so new orders bring it; for this order, add the custom field _billing_cpf with the CPF. Nothing was charged.', 'woo-shipping-gateway' );
+		if ( ! WC_Frenet_Br_Document::is_valid( (string) ( $to['document'] ?? '' ) ) ) {
+			return __( 'The order has no valid CPF or CNPJ, and Frenet requires it on the label. Click the recipient under the destination and complete it. If the checkout asks for it under another name, choose that field in Frenet > Settings > Checkout fields. Nothing was charged.', 'woo-shipping-gateway' );
 		}
 		list( , $number ) = WC_Frenet_Labels_Payload::street_parts( (string) ( $to['address_1'] ?? '' ), (string) ( $to['number'] ?? '' ), (string) ( $to['neighborhood'] ?? '' ) );
 		if ( '' === $number ) {
-			return __( 'The shipping address has no house number, and Frenet requires it. Edit the address of the order and put the number after the street (for example "Rua Augusta, 100"), or "S/N" when there is none. Nothing was charged.', 'woo-shipping-gateway' );
+			return __( 'The shipping address has no house number, and Frenet requires it. Click the recipient under the destination and complete it ("S/N" when there is none). Nothing was charged.', 'woo-shipping-gateway' );
 		}
 		return '';
 	}

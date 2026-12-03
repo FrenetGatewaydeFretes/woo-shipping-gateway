@@ -275,6 +275,18 @@
 .frenet-nfe-cell input { width: 100%; min-width: 200px; margin: 6px 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .frenet-nfe-cell summary { color: var(--fl-violet-dark); font-weight: 500; cursor: pointer; }
 .frenet-field-msg { display: block; margin-top: 4px; font-size: 12px; }
+.frenet-to { margin-top: 6px; }
+.frenet-to summary { cursor: pointer; font-size: 12px; color: var(--fl-muted); }
+.frenet-to__action { margin-left: 4px; color: var(--fl-violet-dark); font-weight: 500; }
+.frenet-to.is-missing summary { color: var(--fl-bad); }
+.frenet-to__fields { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 6px 8px; margin: 8px 0; }
+.frenet-to__fields label { display: grid; gap: 2px; font-size: 12px; color: var(--fl-muted); }
+.frenet-to__fields input { width: 100%; }
+.frenet-to__fields label:first-child { grid-column: 1 / -1; }
+.frenet-to [aria-invalid="true"] { border-color: var(--fl-bad); box-shadow: 0 0 0 1px var(--fl-bad); }
+.frenet-grid > #frenet-fields-settings { grid-column: 1 / -1; height: auto; }
+.frenet-map select { width: 100%; min-width: 260px; max-width: 520px; }
+.frenet-map td[data-frenet-map-sample] { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Tables: flat surfaces behind data. Dense enough to fit the screen without a horizontal scroll. */
 .frenet-table-wrap { overflow-x: auto; border: 1px solid var(--fl-line); border-radius: 12px; background: #fff; }

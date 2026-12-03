@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Frenet Shipping Gateway for WooCommerce 3.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/html\n"
+"Project-Id-Version: Frenet Shipping Gateway for WooCommerce 3.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-shipping-gateway\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-17T16:15:48+00:00\n"
+"POT-Creation-Date: 2026-12-02T14:30:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-shipping-gateway\n"
@@ -36,12 +36,77 @@ msgstr ""
 
 #. Author URI of the plugin
 #: woo-shipping-gateway.php
-msgid "http://www.frenet.com.br"
+msgid "https://www.frenet.com.br"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-checkout-fields.php:248
+#: includes/checkout/class-wc-frenet-checkout-fields.php:302
+#: includes/labels/views/recipient.php:12
+msgid "CPF or CNPJ"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-checkout-fields.php:256
+#: includes/checkout/class-wc-frenet-checkout-fields.php:314
+#: includes/checkout/class-wc-frenet-field-map.php:59
+#: includes/labels/views/recipient.php:13
+#: includes/labels/views/settings.php:123
+#: includes/labels/views/setup.php:131
+msgid "Number"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-checkout-fields.php:257
+msgid "S/N if there is none"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-checkout-fields.php:263
+#: includes/checkout/class-wc-frenet-checkout-fields.php:321
+#: includes/checkout/class-wc-frenet-field-map.php:60
+#: includes/labels/views/recipient.php:14
+#: includes/labels/views/settings.php:125
+#: includes/labels/views/setup.php:133
+msgid "Neighborhood"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-checkout-fields.php:362
+#: includes/labels/class-wc-frenet-labels-admin.php:561
+msgid "Enter a valid CPF or CNPJ."
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:572
+msgid ""
+"Enter the house number, or S/N when there is none. A phone or CEP is not a "
+"house number."
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:573
+msgid "Enter the name of the neighborhood."
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:574
+msgid "The complement cannot hold a phone or a document."
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-field-map.php:57
+msgid "CPF or CPF/CNPJ"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-field-map.php:58
+msgid "CNPJ (separate field)"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-field-map.php:61
+#: includes/labels/views/recipient.php:15
+#: includes/labels/views/settings.php:124
+msgid "Complement"
+msgstr ""
+
+#: includes/checkout/class-wc-frenet-field-map.php:217
+msgid "Address line 2 (WooCommerce)"
 msgstr ""
 
 #. translators: %d: number of working days until delivery
 #: includes/class-wc-frenet-shipping-simulator.php:38
-#: includes/class-wc-frenet.php:650
+#: includes/class-wc-frenet.php:637
 #, php-format
 msgid "Delivery in %d working day"
 msgid_plural "Delivery in %d working days"
@@ -201,7 +266,7 @@ msgid "Name of the fee shown to the customer in the cart, checkout and order."
 msgstr ""
 
 #: includes/class-wc-frenet.php:306
-#: includes/class-wc-frenet.php:588
+#: includes/class-wc-frenet.php:575
 msgid "Order processing fee"
 msgstr ""
 
@@ -272,20 +337,20 @@ msgid "Frenet is a brazilian delivery method."
 msgstr ""
 
 #. translators: 1: shipping service, 2: virtual products fee name, 3: virtual products fee amount
-#: includes/class-wc-frenet.php:604
+#: includes/class-wc-frenet.php:591
 #, php-format
 msgid "%1$s + %2$s (%3$s)"
 msgstr ""
 
-#: includes/class-wc-frenet.php:845
+#: includes/class-wc-frenet.php:832
 msgid "Any Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:846
+#: includes/class-wc-frenet.php:833
 msgid "No Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:1048
+#: includes/class-wc-frenet.php:1035
 msgid "Frenet shipping quote is currently unavailable. Refresh the page or re-enter the zip code to try again, or select another shipping method."
 msgstr ""
 
@@ -300,13 +365,13 @@ msgid "Frenet settings"
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-admin.php:56
-#: includes/labels/views/create.php:141
+#: includes/labels/views/create.php:143
 #: includes/labels/views/order-box.php:50
 msgid "Create shipment"
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-admin.php:57
-#: includes/labels/views/create.php:153
+#: includes/labels/views/create.php:155
 msgid "Labels"
 msgstr ""
 
@@ -327,14 +392,14 @@ msgid "Printing"
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-admin.php:59
-#: includes/labels/class-wc-frenet-labels-admin.php:619
-#: includes/labels/class-wc-frenet-labels-admin.php:637
+#: includes/labels/class-wc-frenet-labels-admin.php:704
+#: includes/labels/class-wc-frenet-labels-admin.php:721
 msgid "Label printing"
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-admin.php:60
 #: includes/labels/views/order-tracking.php:15
-#: includes/labels/views/settings.php:186
+#: includes/labels/views/settings.php:281
 #: includes/labels/views/setup.php:199
 msgid "Tracking"
 msgstr ""
@@ -358,62 +423,77 @@ msgid "First steps"
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-admin.php:114
-#: includes/labels/class-wc-frenet-labels-admin.php:299
-#: includes/labels/class-wc-frenet-labels-admin.php:315
-#: includes/labels/class-wc-frenet-labels-admin.php:609
-#: includes/labels/class-wc-frenet-labels-products.php:185
+#: includes/labels/class-wc-frenet-labels-admin.php:330
+#: includes/labels/class-wc-frenet-labels-admin.php:346
+#: includes/labels/class-wc-frenet-labels-admin.php:694
+#: includes/labels/class-wc-frenet-labels-products.php:207
 #: includes/labels/class-wc-frenet-labels-setup.php:285
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:205
+#: includes/labels/class-wc-frenet-labels-admin.php:164
+msgid "no CPF/CNPJ"
+msgstr ""
+
+#. translators: %s: house number
+#: includes/labels/class-wc-frenet-labels-admin.php:166
+#, php-format
+msgid "no. %s"
+msgstr ""
+
+#. translators: %s: house number
+#: includes/labels/class-wc-frenet-labels-admin.php:166
+msgid "no number"
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:234
 msgid "Calculating freight…"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:206
+#: includes/labels/class-wc-frenet-labels-admin.php:235
 #: includes/tracking/class-wc-frenet-autofill.php:63
 msgid "Looking up the CEP…"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:207
+#: includes/labels/class-wc-frenet-labels-admin.php:236
 msgid "Address filled from the CEP. Check it."
 msgstr ""
 
 #. translators: %s: amount, e.g. R$ 50,00
-#: includes/labels/class-wc-frenet-labels-admin.php:209
+#: includes/labels/class-wc-frenet-labels-admin.php:238
 #, php-format
 msgid "Pay %s at Mercado Pago"
 msgstr ""
 
 #. translators: %s: minimum amount, e.g. R$ 5,00
-#: includes/labels/class-wc-frenet-labels-admin.php:211
+#: includes/labels/class-wc-frenet-labels-admin.php:240
 #, php-format
 msgid "Type at least %s."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:212
+#: includes/labels/class-wc-frenet-labels-admin.php:241
 msgid "Opening Mercado Pago…"
 msgstr ""
 
 #. translators: %s: maximum amount, e.g. R$ 11.800,00
-#: includes/labels/class-wc-frenet-labels-admin.php:214
-#: includes/labels/class-wc-frenet-labels-service.php:1101
+#: includes/labels/class-wc-frenet-labels-admin.php:243
+#: includes/labels/class-wc-frenet-labels-service.php:1127
 #, php-format
 msgid "Your Frenet wallet takes up to %s more right now."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:215
-#: includes/labels/views/create.php:136
-#: includes/labels/views/create.php:161
+#: includes/labels/class-wc-frenet-labels-admin.php:244
+#: includes/labels/views/create.php:138
+#: includes/labels/views/create.php:163
 #: includes/labels/views/statement.php:46
 msgid "Balance after"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:216
+#: includes/labels/class-wc-frenet-labels-admin.php:245
 msgid "Select at least one order."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:217
+#: includes/labels/class-wc-frenet-labels-admin.php:246
 #: includes/labels/class-wc-frenet-labels-auto.php:148
 #: includes/labels/class-wc-frenet-labels-auto.php:161
 #: includes/labels/views/create.php:56
@@ -421,7 +501,7 @@ msgstr ""
 msgid "Best price"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:218
+#: includes/labels/class-wc-frenet-labels-admin.php:247
 #: includes/labels/class-wc-frenet-labels-auto.php:149
 #: includes/labels/class-wc-frenet-labels-auto.php:162
 #: includes/labels/views/create.php:57
@@ -429,34 +509,34 @@ msgstr ""
 msgid "Fastest"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:219
+#: includes/labels/class-wc-frenet-labels-admin.php:248
 msgid "Customer choice"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:221
+#: includes/labels/class-wc-frenet-labels-admin.php:250
 msgid "Select"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:222
+#: includes/labels/class-wc-frenet-labels-admin.php:251
 msgid "Selected"
 msgstr ""
 
 #. translators: %s: carrier name, "Best price" or "Fastest"
-#: includes/labels/class-wc-frenet-labels-admin.php:224
+#: includes/labels/class-wc-frenet-labels-admin.php:253
 #, php-format
 msgid "Use %s in every selected order"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:225
+#: includes/labels/class-wc-frenet-labels-admin.php:254
 msgid "Best price (any carrier)"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:226
+#: includes/labels/class-wc-frenet-labels-admin.php:255
 msgid "Fastest (any carrier)"
 msgstr ""
 
 #. translators: 1: carrier name or option, 2: number of orders
-#: includes/labels/class-wc-frenet-labels-admin.php:228
+#: includes/labels/class-wc-frenet-labels-admin.php:257
 #, php-format
 msgid "%1$s selected in %2$d order."
 msgid_plural "%1$s selected in %2$d orders."
@@ -464,7 +544,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders where the carrier is not available
-#: includes/labels/class-wc-frenet-labels-admin.php:230
+#: includes/labels/class-wc-frenet-labels-admin.php:259
 #, php-format
 msgid "Not available in %d order, which kept its carrier."
 msgid_plural "Not available in %d orders, which kept their carrier."
@@ -472,7 +552,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: business days
-#: includes/labels/class-wc-frenet-labels-admin.php:232
+#: includes/labels/class-wc-frenet-labels-admin.php:261
 #, php-format
 msgid "up to %d business day"
 msgid_plural "up to %d business days"
@@ -480,7 +560,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: business days
-#: includes/labels/class-wc-frenet-labels-admin.php:234
+#: includes/labels/class-wc-frenet-labels-admin.php:263
 #, php-format
 msgid "%d business day"
 msgid_plural "%d business days"
@@ -488,7 +568,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of labels, 2: total amount
-#: includes/labels/class-wc-frenet-labels-admin.php:236
+#: includes/labels/class-wc-frenet-labels-admin.php:265
 #, php-format
 msgid "Buy %1$d label · %2$s"
 msgid_plural "Buy %1$d labels · %2$s"
@@ -496,42 +576,42 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of shipments
-#: includes/labels/class-wc-frenet-labels-admin.php:238
+#: includes/labels/class-wc-frenet-labels-admin.php:267
 #, php-format
 msgid "Create %d shipment (pay later in Labels)"
 msgid_plural "Create %d shipments (pay later in Labels)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:240
-#: includes/labels/views/create.php:114
+#: includes/labels/class-wc-frenet-labels-admin.php:269
+#: includes/labels/views/create.php:116
 msgid "optional"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:241
+#: includes/labels/class-wc-frenet-labels-admin.php:270
 msgid "This order has no NF-e key: Frenet will generate a DC-e for it."
 msgstr ""
 
 #. translators: %d: number of orders
-#: includes/labels/class-wc-frenet-labels-admin.php:243
+#: includes/labels/class-wc-frenet-labels-admin.php:272
 #, php-format
 msgid "None of the %d orders has an NF-e key: Frenet will generate a DC-e for each one."
 msgstr ""
 
 #. translators: 1: orders without NF-e key, 2: selected orders
-#: includes/labels/class-wc-frenet-labels-admin.php:245
+#: includes/labels/class-wc-frenet-labels-admin.php:274
 #, php-format
 msgid "%1$d of the %2$d orders has no NF-e key: Frenet will generate a DC-e for it."
 msgid_plural "%1$d of the %2$d orders have no NF-e key: Frenet will generate a DC-e for them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:247
+#: includes/labels/class-wc-frenet-labels-admin.php:276
 msgid "requires NF-e"
 msgstr ""
 
 #. translators: %d: number of orders
-#: includes/labels/class-wc-frenet-labels-admin.php:249
+#: includes/labels/class-wc-frenet-labels-admin.php:278
 #, php-format
 msgid "%d order has no NF-e key and this carrier requires one: add the key or choose another carrier."
 msgid_plural "%d orders have no NF-e key and this carrier requires one: add the keys or choose another carrier."
@@ -539,28 +619,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of orders, 2: carrier names
-#: includes/labels/class-wc-frenet-labels-admin.php:251
+#: includes/labels/class-wc-frenet-labels-admin.php:280
 #, php-format
 msgid "%1$d order has no NF-e key and goes with %2$s, which requires one: Frenet will refuse it. Go back, add the key or choose another carrier."
 msgid_plural "%1$d orders have no NF-e key and go with %2$s, which requires one: Frenet will refuse them. Go back, add the keys or choose another carrier."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:252
+#: includes/labels/class-wc-frenet-labels-admin.php:281
 msgid "Working… do not close this page."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:253
+#: includes/labels/class-wc-frenet-labels-admin.php:282
 #: includes/labels/views/setup.php:65
 msgid "Done"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:254
+#: includes/labels/class-wc-frenet-labels-admin.php:283
 msgid "Not created"
 msgstr ""
 
 #. translators: %d: number of shipments created
-#: includes/labels/class-wc-frenet-labels-admin.php:257
+#: includes/labels/class-wc-frenet-labels-admin.php:286
 #, php-format
 msgid "Done: %d shipment created."
 msgid_plural "Done: %d shipments created."
@@ -568,33 +648,33 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of orders with an error
-#: includes/labels/class-wc-frenet-labels-admin.php:259
+#: includes/labels/class-wc-frenet-labels-admin.php:288
 #, php-format
 msgid "%d order with an error: see the Notes column of the red row."
 msgid_plural "%d orders with an error: see the Notes column of the red rows."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:260
+#: includes/labels/class-wc-frenet-labels-admin.php:289
 msgid "Your balance does not cover this total. Add balance at the top of this screen or select fewer orders."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:261
+#: includes/labels/class-wc-frenet-labels-admin.php:290
 msgid "Not enough balance"
 msgstr ""
 
 #. translators: %s: amount
-#: includes/labels/class-wc-frenet-labels-admin.php:263
+#: includes/labels/class-wc-frenet-labels-admin.php:292
 #, php-format
 msgid "Missing %s"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:264
+#: includes/labels/class-wc-frenet-labels-admin.php:293
 msgid "Cancel this Frenet label? If it was paid, Frenet returns the amount to the wallet (usually overnight)."
 msgstr ""
 
 #. translators: 1: number of labels, 2: total amount
-#: includes/labels/class-wc-frenet-labels-admin.php:266
+#: includes/labels/class-wc-frenet-labels-admin.php:295
 #, php-format
 msgid "Pay %1$d label with the Frenet wallet (%2$s)?"
 msgid_plural "Pay %1$d labels with the Frenet wallet (%2$s)?"
@@ -602,23 +682,33 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of labels, 2: total amount
-#: includes/labels/class-wc-frenet-labels-admin.php:268
+#: includes/labels/class-wc-frenet-labels-admin.php:297
 #, php-format
 msgid "Pay %1$d label · %2$s"
 msgid_plural "Pay %1$d labels · %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:269
+#: includes/labels/class-wc-frenet-labels-admin.php:298
 msgid "Saved"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:271
+#: includes/labels/class-wc-frenet-labels-admin.php:299
+#: includes/labels/views/recipient.php:21
+msgid "Complete"
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:300
+#: includes/labels/views/recipient.php:21
+msgid "Edit"
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:302
 msgid "No default point"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:272
-#: includes/labels/views/create.php:116
+#: includes/labels/class-wc-frenet-labels-admin.php:303
+#: includes/labels/views/create.php:118
 #: includes/labels/views/dropoff.php:50
 #: includes/labels/views/setup.php:213
 #: includes/labels/views/setup.php:214
@@ -626,30 +716,30 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:273
+#: includes/labels/class-wc-frenet-labels-admin.php:304
 msgid "Choose"
 msgstr ""
 
 #. translators: %s: carrier name
-#: includes/labels/class-wc-frenet-labels-admin.php:275
+#: includes/labels/class-wc-frenet-labels-admin.php:306
 #, php-format
 msgid "Drop-off point for %s"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:276
+#: includes/labels/class-wc-frenet-labels-admin.php:307
 msgid "Current:"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:277
+#: includes/labels/class-wc-frenet-labels-admin.php:308
 msgid "Searching drop-off points…"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:278
+#: includes/labels/class-wc-frenet-labels-admin.php:309
 msgid "This carrier has no drop-off points to choose near this CEP."
 msgstr ""
 
 #. translators: %d: number of drop-off points
-#: includes/labels/class-wc-frenet-labels-admin.php:280
+#: includes/labels/class-wc-frenet-labels-admin.php:311
 #, php-format
 msgid "%d point found."
 msgid_plural "%d points found. Type to filter."
@@ -657,15 +747,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: points shown, 2: points found
-#: includes/labels/class-wc-frenet-labels-admin.php:282
+#: includes/labels/class-wc-frenet-labels-admin.php:313
 #, php-format
 msgid "%1$d of %2$d point"
 msgid_plural "%1$d of %2$d points"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:283
-#: includes/labels/class-wc-frenet-labels-admin.php:743
+#: includes/labels/class-wc-frenet-labels-admin.php:314
+#: includes/labels/class-wc-frenet-labels-admin.php:827
 #: includes/labels/views/dropoff.php:26
 #: includes/labels/views/order-box.php:42
 #: includes/labels/views/setup.php:104
@@ -673,66 +763,66 @@ msgstr[1] ""
 msgid "Open the Frenet panel"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:284
+#: includes/labels/class-wc-frenet-labels-admin.php:315
 msgid "Updating…"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:285
+#: includes/labels/class-wc-frenet-labels-admin.php:316
 msgid "Balance updated"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:286
+#: includes/labels/class-wc-frenet-labels-admin.php:317
 msgid "Something went wrong. Reload the page and try again."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:370
+#: includes/labels/class-wc-frenet-labels-admin.php:419
 #: includes/labels/class-wc-frenet-labels-setup.php:437
 #: includes/tracking/class-wc-frenet-tracking-admin.php:97
 msgid "Your session expired. Reload the page."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:376
+#: includes/labels/class-wc-frenet-labels-admin.php:425
 msgid "Frenet labels are not configured. Open Frenet > Settings."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:388
+#: includes/labels/class-wc-frenet-labels-admin.php:437
 #: includes/tracking/class-wc-frenet-tracking-admin.php:112
 msgid "Order not found."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:450
+#: includes/labels/class-wc-frenet-labels-admin.php:499
 msgid "Select at least one unpaid label."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:468
+#: includes/labels/class-wc-frenet-labels-admin.php:517
 msgid "Label cancelled. Frenet returns the amount to the wallet, usually overnight."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:469
+#: includes/labels/class-wc-frenet-labels-admin.php:518
 msgid "Unpaid shipment deleted."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:513
+#: includes/labels/class-wc-frenet-labels-admin.php:598
 msgid "No movement yet. Events appear once the carrier scans the package."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:581
+#: includes/labels/class-wc-frenet-labels-admin.php:666
 msgid "Default drop-off point saved. Frenet uses it for the next labels of this carrier."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:618
+#: includes/labels/class-wc-frenet-labels-admin.php:703
 msgid "Select at least one paid label to print."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:686
+#: includes/labels/class-wc-frenet-labels-admin.php:770
 msgid "Create Frenet shipment"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:721
+#: includes/labels/class-wc-frenet-labels-admin.php:805
 msgid "Frenet shipment"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-admin.php:742
+#: includes/labels/class-wc-frenet-labels-admin.php:826
 msgid "Frenet labels are turned off. Turn them on in Frenet > Settings, or buy the label in the Frenet panel and paste the tracking code above."
 msgstr ""
 
@@ -741,26 +831,25 @@ msgstr ""
 msgid "Frenet labels need the store token. Check the Frenet settings."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-api.php:100
-#: includes/labels/class-wc-frenet-labels-api.php:151
+#: includes/labels/class-wc-frenet-labels-api.php:172
 #: includes/tracking/class-wc-frenet-tracking-admin.php:100
 msgid "Frenet token not configured in the Frenet shipping method."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-api.php:194
+#: includes/labels/class-wc-frenet-labels-api.php:240
 msgid "Frenet refused the partner token. Check it in the Frenet settings. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-api.php:199
+#: includes/labels/class-wc-frenet-labels-api.php:245
 msgid "Frenet refused the store token. Check the client token in Frenet > Settings. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-api.php:200
+#: includes/labels/class-wc-frenet-labels-api.php:246
 msgid "Frenet refused the store token. Check the token of the Frenet shipping method. Nothing was charged."
 msgstr ""
 
 #. translators: %d: HTTP status
-#: includes/labels/class-wc-frenet-labels-api.php:271
+#: includes/labels/class-wc-frenet-labels-api.php:320
 #, php-format
 msgid "Frenet answered HTTP %d."
 msgstr ""
@@ -877,11 +966,11 @@ msgstr ""
 msgid "NF %1$s, series %2$s"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-products.php:228
+#: includes/labels/class-wc-frenet-labels-products.php:250
 msgid "Automatic Frenet shipment with"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-products.php:231
+#: includes/labels/class-wc-frenet-labels-products.php:253
 msgid "Carrier of the automatic shipment when this product is in the order. Empty: the general rule of Frenet > Settings > Automation. Also editable in Frenet > Products."
 msgstr ""
 
@@ -893,226 +982,226 @@ msgstr ""
 msgid "No carrier delivers this package to this CEP right now. Check the weight, the size and the address."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:265
-#: includes/labels/class-wc-frenet-labels-service.php:271
+#: includes/labels/class-wc-frenet-labels-service.php:291
+#: includes/labels/class-wc-frenet-labels-service.php:297
 msgid "This order already has a Frenet shipment. Cancel it first."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:275
+#: includes/labels/class-wc-frenet-labels-service.php:301
 msgid "Frenet did not answer the last attempt of this order and the store is still checking whether it created the shipment. Wait a few minutes before creating it again."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:278
+#: includes/labels/class-wc-frenet-labels-service.php:304
 msgid "Fill in the sender address (street, city and CEP) in Frenet > Settings > Sender: Frenet requires it. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:292
+#: includes/labels/class-wc-frenet-labels-service.php:318
 msgid "This carrier service is no longer available for this order. Calculate the freight again and choose another one."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:320
+#: includes/labels/class-wc-frenet-labels-service.php:346
 msgid "Frenet did not answer in time and nothing has been charged yet. If Frenet created the shipment anyway, the store finds it within a few minutes and goes on as usual: do not create it again."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:332
+#: includes/labels/class-wc-frenet-labels-service.php:358
 msgid "Frenet did not accept the NF-e key of this order. Check that it is the invoice of this order. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:333
+#: includes/labels/class-wc-frenet-labels-service.php:359
 msgid "This carrier requires an invoice. Paste the NF-e key of the order and try again, or choose another carrier. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:342
+#: includes/labels/class-wc-frenet-labels-service.php:368
 msgid "Frenet did not return a shipment. Nothing was charged."
 msgstr ""
 
 #. translators: 1: shipment id, 2: carrier service
-#: includes/labels/class-wc-frenet-labels-service.php:368
+#: includes/labels/class-wc-frenet-labels-service.php:394
 #, php-format
 msgid "Frenet shipment %1$s (%2$s) sent to the Frenet panel, waiting for payment there."
 msgstr ""
 
 #. translators: 1: shipment id, 2: carrier service
-#: includes/labels/class-wc-frenet-labels-service.php:370
+#: includes/labels/class-wc-frenet-labels-service.php:396
 #, php-format
 msgid "Frenet shipment %1$s (%2$s) created, not paid yet."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:405
+#: includes/labels/class-wc-frenet-labels-service.php:431
 msgid "Another wallet payment is running right now, so this one was not sent. Nothing was charged: try again in a moment in Labels."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:436
+#: includes/labels/class-wc-frenet-labels-service.php:462
 msgid "These labels are already paid or cancelled at Frenet. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:443
+#: includes/labels/class-wc-frenet-labels-service.php:469
 msgid "Not enough balance in the Frenet wallet. The shipments stay unpaid: add balance and pay them in Labels."
 msgstr ""
 
 #. translators: 1: shipment id, 2: amount
-#: includes/labels/class-wc-frenet-labels-service.php:477
+#: includes/labels/class-wc-frenet-labels-service.php:503
 #, php-format
 msgid "Frenet label %1$s paid (%2$s)."
 msgstr ""
 
 #. translators: %s: error
-#: includes/labels/class-wc-frenet-labels-service.php:493
+#: includes/labels/class-wc-frenet-labels-service.php:519
 #, php-format
 msgid "The payment did not answer (%s). The store checks again every minute; do not pay twice."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:498
+#: includes/labels/class-wc-frenet-labels-service.php:524
 msgid "The label was not paid."
 msgstr ""
 
 #. translators: %d: number of labels
-#: includes/labels/class-wc-frenet-labels-service.php:502
+#: includes/labels/class-wc-frenet-labels-service.php:528
 #, php-format
 msgid "%d label did not fit in the wallet balance and stays unpaid: add balance and pay it in Labels."
 msgid_plural "%d labels did not fit in the wallet balance and stay unpaid: add balance and pay them in Labels."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:750
+#: includes/labels/class-wc-frenet-labels-service.php:776
 msgid "Frenet label ready to print."
 msgstr ""
 
 #. translators: %s: tracking code
-#: includes/labels/class-wc-frenet-labels-service.php:754
+#: includes/labels/class-wc-frenet-labels-service.php:780
 #: includes/tracking/class-wc-frenet-tracking.php:228
 #, php-format
 msgid "Tracking code added: %s"
 msgstr ""
 
 #. translators: %s: tracking code
-#: includes/labels/class-wc-frenet-labels-service.php:792
+#: includes/labels/class-wc-frenet-labels-service.php:818
 #, php-format
 msgid "Tracking code %s removed: its Frenet label was cancelled."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:902
+#: includes/labels/class-wc-frenet-labels-service.php:928
 msgid "The Frenet label was not paid: Frenet did not charge it. Check the wallet balance and pay it in Labels."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:907
+#: includes/labels/class-wc-frenet-labels-service.php:933
 msgid "Frenet has not released the label after 10 minutes. Check the shipment in the Frenet panel."
 msgstr ""
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:980
+#: includes/labels/class-wc-frenet-labels-service.php:1006
 #, php-format
 msgid "Frenet created shipment %s although it did not answer at the time."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:985
+#: includes/labels/class-wc-frenet-labels-service.php:1011
 msgid "Frenet did not create the shipment that went unanswered. Nothing was charged; the label can be created again."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1004
-msgid "The customer did not give a CPF or CNPJ, and Frenet requires it on the label. Add a CPF field to the checkout (for example with the Brazilian Market plugin) so new orders bring it; for this order, add the custom field _billing_cpf with the CPF. Nothing was charged."
+#: includes/labels/class-wc-frenet-labels-service.php:1030
+msgid "The order has no valid CPF or CNPJ, and Frenet requires it on the label. Click the recipient under the destination and complete it. If the checkout asks for it under another name, choose that field in Frenet > Settings > Checkout fields. Nothing was charged."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1008
-msgid "The shipping address has no house number, and Frenet requires it. Edit the address of the order and put the number after the street (for example \"Rua Augusta, 100\"), or \"S/N\" when there is none. Nothing was charged."
+#: includes/labels/class-wc-frenet-labels-service.php:1034
+msgid "The shipping address has no house number, and Frenet requires it. Click the recipient under the destination and complete it (\"S/N\" when there is none). Nothing was charged."
 msgstr ""
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1047
+#: includes/labels/class-wc-frenet-labels-service.php:1073
 #, php-format
 msgid "Frenet did not confirm whether shipment %s was cancelled. Nothing changed in the store: try again in a moment."
 msgstr ""
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1051
+#: includes/labels/class-wc-frenet-labels-service.php:1077
 #, php-format
 msgid "Frenet holds the wallet balance for shipment %s, whose payment did not go through, and it cannot be cancelled or deleted now. Pay it in Labels after adding balance, or contact Frenet support to release it."
 msgstr ""
 
 #. translators: 1: shipment id, 2: status name
-#: includes/labels/class-wc-frenet-labels-service.php:1055
+#: includes/labels/class-wc-frenet-labels-service.php:1081
 #, php-format
 msgid "Frenet did not cancel shipment %1$s (%2$s). Cancel it in the Frenet panel."
 msgstr ""
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1070
+#: includes/labels/class-wc-frenet-labels-service.php:1096
 #, php-format
 msgid "Frenet label %s cancelled. Frenet returns the amount to the wallet (usually overnight)."
 msgstr ""
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1072
+#: includes/labels/class-wc-frenet-labels-service.php:1098
 #, php-format
 msgid "Unpaid Frenet shipment %s deleted."
 msgstr ""
 
 #. translators: %s: minimum amount, e.g. R$ 5,00
-#: includes/labels/class-wc-frenet-labels-service.php:1095
+#: includes/labels/class-wc-frenet-labels-service.php:1121
 #, php-format
 msgid "Type an amount of at least %s."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1129
+#: includes/labels/class-wc-frenet-labels-service.php:1155
 #: includes/labels/views/deposit-notice.php:16
 msgid "Frenet did not start the payment. Nothing was charged; try again or add balance in the Frenet panel."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1200
+#: includes/labels/class-wc-frenet-labels-service.php:1226
 msgid "Frenet did not return the wallet balance."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1265
+#: includes/labels/class-wc-frenet-labels-service.php:1291
 msgid "Frenet did not return the wallet statement."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1344
+#: includes/labels/class-wc-frenet-labels-service.php:1370
 msgid "Select at least one paid label."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1358
+#: includes/labels/class-wc-frenet-labels-service.php:1384
 msgid "Frenet did not generate the PDF. Only paid labels can be printed; try again in a minute."
 msgstr ""
 
 #. translators: %d: status number
-#: includes/labels/class-wc-frenet-labels-service.php:1392
+#: includes/labels/class-wc-frenet-labels-service.php:1418
 #, php-format
 msgid "Status %d"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1402
+#: includes/labels/class-wc-frenet-labels-service.php:1428
 msgid "Created"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1403
+#: includes/labels/class-wc-frenet-labels-service.php:1429
 msgid "Awaiting payment"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1404
+#: includes/labels/class-wc-frenet-labels-service.php:1430
 msgid "Payment not completed"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1405
+#: includes/labels/class-wc-frenet-labels-service.php:1431
 msgid "Paid"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1406
+#: includes/labels/class-wc-frenet-labels-service.php:1432
 msgid "Posted"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1407
+#: includes/labels/class-wc-frenet-labels-service.php:1433
 msgid "Cancellation scheduled"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1408
+#: includes/labels/class-wc-frenet-labels-service.php:1434
 msgid "Cancelled"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1409
+#: includes/labels/class-wc-frenet-labels-service.php:1435
 msgid "Deleted"
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels-service.php:1410
+#: includes/labels/class-wc-frenet-labels-service.php:1436
 msgid "Delivered at the drop-off point"
 msgstr ""
 
@@ -1224,7 +1313,7 @@ msgstr ""
 msgid "Sender confirmed. It goes on every label."
 msgstr ""
 
-#: includes/labels/class-wc-frenet-labels.php:46
+#: includes/labels/class-wc-frenet-labels.php:50
 msgid "Invalid deposit notification key."
 msgstr ""
 
@@ -1258,7 +1347,7 @@ msgstr ""
 
 #: includes/labels/views/create.php:54
 #: includes/labels/views/create.php:86
-#: includes/labels/views/create.php:152
+#: includes/labels/views/create.php:154
 #: includes/labels/views/dropoff.php:37
 msgid "Carrier"
 msgstr ""
@@ -1333,80 +1422,81 @@ msgid "Select order %s"
 msgstr ""
 
 #. translators: %d: items
-#: includes/labels/views/create.php:108
+#: includes/labels/views/create.php:110
 #, php-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/labels/views/create.php:112
+#: includes/labels/views/create.php:114
 msgid "What the products ask for the automatic shipment"
 msgstr ""
 
 #. translators: %s: products and what they ask
-#: includes/labels/views/create.php:112
+#: includes/labels/views/create.php:114
 #, php-format
 msgid "Products ask: %s"
 msgstr ""
 
-#: includes/labels/views/create.php:116
+#: includes/labels/views/create.php:118
 msgid "Add NF-e key"
 msgstr ""
 
-#: includes/labels/views/create.php:117
+#: includes/labels/views/create.php:119
 msgid "44 characters from the DANFE"
 msgstr ""
 
-#: includes/labels/views/create.php:117
+#: includes/labels/views/create.php:119
 msgid "NF-e access key"
 msgstr ""
 
-#: includes/labels/views/create.php:118
+#: includes/labels/views/create.php:120
+#: includes/labels/views/recipient.php:31
 msgid "Save"
 msgstr ""
 
-#: includes/labels/views/create.php:122
+#: includes/labels/views/create.php:124
 msgid "Calculate the freight"
 msgstr ""
 
-#: includes/labels/views/create.php:134
+#: includes/labels/views/create.php:136
 msgid "Selected orders"
 msgstr ""
 
-#: includes/labels/views/create.php:135
+#: includes/labels/views/create.php:137
 msgid "Freight total"
 msgstr ""
 
-#: includes/labels/views/create.php:139
+#: includes/labels/views/create.php:141
 msgid "Clear quotes"
 msgstr ""
 
-#: includes/labels/views/create.php:140
+#: includes/labels/views/create.php:142
 msgid "Calculate freight"
 msgstr ""
 
-#: includes/labels/views/create.php:149
+#: includes/labels/views/create.php:151
 msgid "Review before creating"
 msgstr ""
 
-#: includes/labels/views/create.php:154
+#: includes/labels/views/create.php:156
 msgid "Subtotal"
 msgstr ""
 
-#: includes/labels/views/create.php:157
+#: includes/labels/views/create.php:159
 msgid "Total"
 msgstr ""
 
-#: includes/labels/views/create.php:160
+#: includes/labels/views/create.php:162
 msgid "Balance now"
 msgstr ""
 
-#: includes/labels/views/create.php:167
+#: includes/labels/views/create.php:169
 msgid "Frenet generates the content declaration (DC-e) for every order without an NF-e key. If your store is required to issue an NF-e (it depends on its state registration), it cannot use the DC-e: go back and add the NF-e key of those orders."
 msgstr ""
 
-#: includes/labels/views/create.php:171
+#: includes/labels/views/create.php:173
 #: includes/labels/views/setup.php:176
 msgid "Back"
 msgstr ""
@@ -1869,7 +1959,7 @@ msgid "Unsaved changes:"
 msgstr ""
 
 #: includes/labels/views/products.php:142
-#: includes/labels/views/settings.php:202
+#: includes/labels/views/settings.php:297
 msgid "Save changes"
 msgstr ""
 
@@ -2018,20 +2108,6 @@ msgstr ""
 msgid "Street"
 msgstr ""
 
-#: includes/labels/views/settings.php:123
-#: includes/labels/views/setup.php:131
-msgid "Number"
-msgstr ""
-
-#: includes/labels/views/settings.php:124
-msgid "Complement"
-msgstr ""
-
-#: includes/labels/views/settings.php:125
-#: includes/labels/views/setup.php:133
-msgid "Neighborhood"
-msgstr ""
-
 #: includes/labels/views/settings.php:126
 #: includes/labels/views/setup.php:134
 msgid "City"
@@ -2115,71 +2191,153 @@ msgstr ""
 msgid "Infixs Checkout Fields already fills the address from the CEP at checkout and in My Account, so the Frenet one stays off on those pages and works only in the cart."
 msgstr ""
 
-#: includes/labels/views/settings.php:187
-msgid "Check the tracking automatically every hour"
-msgstr ""
-
-#: includes/labels/views/settings.php:188
-msgid "Orders with a tracking code (bought here or added by hand) are checked with Frenet until they are delivered."
-msgstr ""
-
-#: includes/labels/views/settings.php:189
-msgid "Change the order status with the tracking"
-msgstr ""
-
-#: includes/labels/views/settings.php:190
-msgid "Adds the statuses In transit, Awaiting pickup, Delivered and Returning, and moves the order according to the latest event. Cancelled, refunded and completed orders are never changed."
-msgstr ""
-
-#: includes/labels/views/settings.php:191
-msgid "E-mail the tracking code to the customer"
+#: includes/labels/views/settings.php:192
+msgid "WooCommerce"
 msgstr ""
 
 #: includes/labels/views/settings.php:193
-msgid "Status e-mails (in transit, awaiting pickup, delivered, returning) are turned on or off one by one, and every text is edited, in"
+msgid "Classic checkout"
 msgstr ""
 
 #: includes/labels/views/settings.php:194
-msgid "WooCommerce > Settings > Emails"
+msgid "Checkout block"
+msgstr ""
+
+#: includes/labels/views/settings.php:195
+msgid "Found on recent orders"
 msgstr ""
 
 #: includes/labels/views/settings.php:200
-msgid "Changes apply to the next labels and quotes."
+msgid "Checkout fields"
 msgstr ""
 
-#: includes/labels/views/settings.php:208
-msgid "Turn on automatic shipments?"
+#: includes/labels/views/settings.php:201
+msgid "CPF/CNPJ, number, neighborhood and complement are not WooCommerce fields: each Brazilian checkout plugin saves them under its own name. Tell Frenet which field holds each one, so the labels get them right."
 msgstr ""
 
-#: includes/labels/views/settings.php:210
-msgid "The store will spend your Frenet balance on its own."
+#: includes/labels/views/settings.php:203
+msgid "Add the missing fields to the checkout"
+msgstr ""
+
+#: includes/labels/views/settings.php:207
+msgid "Turned off: Frenet adds no field to the checkout."
+msgstr ""
+
+#: includes/labels/views/settings.php:209
+msgid "A Brazilian checkout plugin is active and asks for these fields, so Frenet adds none."
 msgstr ""
 
 #: includes/labels/views/settings.php:211
-msgid "A minute after each paid order with delivery in Brazil, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand."
+msgid "Only while Frenet labels are enabled. Frenet adds CPF or CNPJ (required), number (required) and neighborhood, only those the checkout does not have yet, in the classic checkout, the checkout block and My Account."
 msgstr ""
 
+#. translators: %s: list of fields, e.g. "CPF or CNPJ, Number"
 #: includes/labels/views/settings.php:214
-msgid "Service:"
-msgstr ""
-
-#: includes/labels/views/settings.php:215
-msgid "Orders without an NF-e key only go with carriers that accept the DC-e; when none does, nothing is created and the reason stays in Notes."
+#, php-format
+msgid "Frenet is adding to the checkout: %s."
 msgstr ""
 
 #: includes/labels/views/settings.php:216
+msgid "The checkout already has these fields, so Frenet adds none."
+msgstr ""
+
+#: includes/labels/views/settings.php:223
+msgid "On the label"
+msgstr ""
+
+#: includes/labels/views/settings.php:224
+msgid "Checkout field"
+msgstr ""
+
+#: includes/labels/views/settings.php:225
+msgid "Last order"
+msgstr ""
+
+#: includes/labels/views/settings.php:241
+msgid "Automatic (address line 2)"
+msgstr ""
+
+#: includes/labels/views/settings.php:241
+msgid "Automatic (usual names)"
+msgstr ""
+
+#: includes/labels/views/settings.php:258
+msgid "suggested"
+msgstr ""
+
+#: includes/labels/views/settings.php:275
+msgid "The fields marked \"suggested\" were recognized by their names. Check the last order column and save to confirm them."
+msgstr ""
+
+#: includes/labels/views/settings.php:277
+msgid "Automatic tries the names used by Brazilian Market and the most common plugins (cpf, cnpj, cpf_cnpj, taxvat, number, numero, neighborhood, bairro). Without a neighborhood field, address line 2 is the neighborhood unless it reads like a complement (\"Apto 12\", \"Bloco B\"). On the Create shipment screen you can still complete the recipient of each order."
+msgstr ""
+
+#: includes/labels/views/settings.php:282
+msgid "Check the tracking automatically every hour"
+msgstr ""
+
+#: includes/labels/views/settings.php:283
+msgid "Orders with a tracking code (bought here or added by hand) are checked with Frenet until they are delivered."
+msgstr ""
+
+#: includes/labels/views/settings.php:284
+msgid "Change the order status with the tracking"
+msgstr ""
+
+#: includes/labels/views/settings.php:285
+msgid "Adds the statuses In transit, Awaiting pickup, Delivered and Returning, and moves the order according to the latest event. Cancelled, refunded and completed orders are never changed."
+msgstr ""
+
+#: includes/labels/views/settings.php:286
+msgid "E-mail the tracking code to the customer"
+msgstr ""
+
+#: includes/labels/views/settings.php:288
+msgid "Status e-mails (in transit, awaiting pickup, delivered, returning) are turned on or off one by one, and every text is edited, in"
+msgstr ""
+
+#: includes/labels/views/settings.php:289
+msgid "WooCommerce > Settings > Emails"
+msgstr ""
+
+#: includes/labels/views/settings.php:295
+msgid "Changes apply to the next labels and quotes."
+msgstr ""
+
+#: includes/labels/views/settings.php:303
+msgid "Turn on automatic shipments?"
+msgstr ""
+
+#: includes/labels/views/settings.php:305
+msgid "The store will spend your Frenet balance on its own."
+msgstr ""
+
+#: includes/labels/views/settings.php:306
+msgid "A minute after each paid order with delivery in Brazil, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand."
+msgstr ""
+
+#: includes/labels/views/settings.php:309
+msgid "Service:"
+msgstr ""
+
+#: includes/labels/views/settings.php:310
+msgid "Orders without an NF-e key only go with carriers that accept the DC-e; when none does, nothing is created and the reason stays in Notes."
+msgstr ""
+
+#: includes/labels/views/settings.php:311
 msgid "A label that should not go out: cancel it in Labels and Frenet returns the amount to the wallet."
 msgstr ""
 
-#: includes/labels/views/settings.php:217
+#: includes/labels/views/settings.php:312
 msgid "You can turn it off here at any time."
 msgstr ""
 
-#: includes/labels/views/settings.php:220
+#: includes/labels/views/settings.php:315
 msgid "Not now"
 msgstr ""
 
-#: includes/labels/views/settings.php:221
+#: includes/labels/views/settings.php:316
 msgid "I understand, turn it on"
 msgstr ""
 
@@ -2846,14 +3004,10 @@ msgstr ""
 msgid "Please wait..."
 msgstr ""
 
-#: woo-shipping-gateway.php:221
+#: woo-shipping-gateway.php:219
 msgid "Unable to confirm the Frenet shipping quote. Refresh the page or re-enter the zip code, or choose another shipping method before placing the order."
 msgstr ""
 
-#: woo-shipping-gateway.php:256
-msgid "FRENET: Enable the SimpleXML PHP extension."
-msgstr ""
-
-#: woo-shipping-gateway.php:264
+#: woo-shipping-gateway.php:254
 msgid "FRENET: Install WooCommerce to use this extension."
 msgstr ""
