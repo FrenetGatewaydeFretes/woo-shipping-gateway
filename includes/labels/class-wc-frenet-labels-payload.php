@@ -184,15 +184,19 @@ class WC_Frenet_Labels_Payload {
 	}
 
 	/**
-	 * House number as the label takes it, and a complement typed after it: "nº 123" is 123, "sem número" and "0"
-	 * are S/N, "123 apto 4" is 123 with "apto 4", a whole address yields its number, and a phone or CEP (8 digits or
-	 * more) is no number at all. Pure: unit tested.
+	 * House number as the label takes it, and a complement typed after it: "nº 123" is 123, "1.500" is 1500, "sem
+	 * número" and "0" are S/N, "123 apto 4" is 123 with "apto 4", a whole address yields its number, a complement
+	 * alone ("Apto 12", "Lote 5 Quadra 2") is no number but a complement, and a phone or CEP (8 digits or more) is no
+	 * number at all. Pure: unit tested.
 	 *
 	 * @param string $number Number field.
 	 * @return array{0: string, 1: string} Number and complement.
 	 */
 	public static function house_number( $number ) {
-		$number = trim( (string) preg_replace( '/^(?:n[º°o.]?|nro\.?|num\.?|n[uú]mero)\s*:?\s*(?=\d)/iu', '', trim( (string) $number ) ) );
+		$number = trim( (string) preg_replace( '/^(?:nro\.?|nr\.?|num\.?|n[uú]mero|n\.?\s*[º°o]?\.?)\s*:?\s*(?=\d)/iu', '', trim( wp_strip_all_tags( (string) $number ) ) ) );
+		if ( preg_match( '/^\d{1,3}(?:\.\d{3})+$/', $number ) ) {
+			$number = str_replace( '.', '', $number );
+		}
 		if ( '' === $number || strlen( (string) preg_replace( '/\D/', '', $number ) ) >= 8 ) {
 			return array( '', '' );
 		}
@@ -207,6 +211,9 @@ class WC_Frenet_Labels_Payload {
 			if ( '' !== $found ) {
 				return array( $found, $more );
 			}
+		}
+		if ( ! preg_match( '/^\d/', $number ) && ( self::is_complement( $number ) || preg_match( '/^(?:' . self::COMPLEMENT_WORDS . ')\.?(?!\p{L})/iu', $number ) ) ) {
+			return array( '', $number );
 		}
 		return array( $number, '' );
 	}
@@ -294,15 +301,22 @@ class WC_Frenet_Labels_Payload {
 	 * @return array{0: string, 1: string, 2: string}
 	 */
 	public static function street_number( $street, $number ) {
-		$street                  = trim( (string) $street );
+		$street                  = trim( wp_strip_all_tags( (string) $street ) );
 		list( $number, $typed )  = self::house_number( $number );
 		$complement              = '';
+		if ( '' !== $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?' . preg_quote( $number, '/' ) . '\s*$/iu', $street, $m ) && ! preg_match( '/^(?:' . self::STREET_TYPES . ')\.?$/iu', rtrim( $m[1], ' ,' ) ) ) {
+			$street = rtrim( $m[1], ' ,' );
+		}
 		if ( '' === $number && preg_match( '/^(.*?(?:\d+[A-Za-z]?|\bs\/?n))[\s,]*(?:-\s*)?((?:\d+\s*[º°ª]\s*)?(?:' . self::COMPLEMENT_WORDS . ')(?!\p{L}).*?)((?:\s+-\s+[^-]+)?)$/iu', $street, $m ) ) {
 			$street     = $m[1] . $m[3];
 			$complement = trim( $m[2], ' ,-' );
 		}
-		if ( '' === $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?((?:km\.?\s*)?\d+[A-Za-z]?|s\/?n)\s*$/iu', $street, $m ) && ! preg_match( '/^(?:' . self::STREET_TYPES . ')\.?$/iu', rtrim( $m[1], ' ,' ) ) ) {
-			return array( rtrim( $m[1], ' ,' ), preg_match( '/^s\/?n$/i', $m[2] ) ? 'S/N' : $m[2], trim( $complement . ' ' . $typed ) );
+		if ( '' === $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?((?:km\.?\s*)?\d{1,3}(?:\.\d{3})+|(?:km\.?\s*)?\d+(?:-?[A-Za-z])?|s\/?n)\s*$/iu', $street, $m ) && ! preg_match( '/^(?:' . self::STREET_TYPES . ')\.?$/iu', rtrim( $m[1], ' ,' ) ) ) {
+			$found = preg_match( '/^s\/?n$/i', $m[2] ) ? 'S/N' : ( preg_match( '/^\d{1,3}(?:\.\d{3})+$/', $m[2] ) ? str_replace( '.', '', $m[2] ) : $m[2] );
+			return array( rtrim( $m[1], ' ,' ), $found, trim( $complement . ' ' . $typed ) );
+		}
+		if ( '' === $number && '' !== $typed ) {
+			$number = 'S/N';
 		}
 		return array( $street, $number, trim( $complement . ' ' . $typed ) );
 	}
