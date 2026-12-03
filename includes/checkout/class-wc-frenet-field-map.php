@@ -250,22 +250,38 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * First valid CPF or CNPJ in a checkout field named like a document ("_billing_cpf_cliente",
-	 * "_wc_other/<namespace>/doc_comprador", the namespace left out), trying each group in order; '' for other
-	 * roles. Pure.
+	 * First usable value in a field named for the role, whatever plugin wrote it ("_billing_cpf_cliente",
+	 * "_billing_rsbcf_number", "_wc_other/<namespace>/doc_comprador", the namespace left out), trying each group in
+	 * order. A document is then looked for under any other key named like one ("cpf", "_meta_cpf",
+	 * "_rm_pagbank_customer_document"), a number or neighborhood only under "_meta_" keys. Pure.
 	 *
 	 * @param array<string, string> $meta   Order meta (key => value).
-	 * @param string                $role   document or document_company.
+	 * @param string                $role   Role.
 	 * @param array<int, string>    $groups billing, shipping and/or other, in order of preference.
 	 * @return string
 	 */
 	public static function scan( array $meta, $role, array $groups ) {
-		if ( ! in_array( $role, self::DOCUMENTS, true ) ) {
+		if ( ! in_array( $role, array( 'document', 'document_company', 'number', 'neighborhood' ), true ) ) {
 			return '';
 		}
-		foreach ( $groups as $group ) {
+		$document = in_array( $role, self::DOCUMENTS, true );
+		foreach ( array_merge( $groups, array( '' ) ) as $group ) {
 			foreach ( $meta as $key => $value ) {
-				if ( preg_match( '#^_(?:wc_)?' . preg_quote( $group, '#' ) . '[_/](?:.*/)?([^/]+)$#', (string) $key, $m ) && self::guess_role( $m[1], '' ) === $role && self::accepts( $role, $value ) ) {
+				$key = (string) $key;
+				if ( 0 === strpos( $key, '_frenet' ) ) {
+					continue;
+				}
+				if ( '' !== $group ) {
+					if ( ! preg_match( '#^_?(?:wc_)?' . preg_quote( $group, '#' ) . '[_/](?:.*/)?([^/]+)$#', $key, $m ) ) {
+						continue;
+					}
+					$name = $m[1];
+				} elseif ( preg_match( '#^_?(?:wc_)?(?:billing|shipping|other)[_/]#', $key ) || ( ! $document && 0 !== strpos( $key, '_meta_' ) ) ) {
+					continue;
+				} else {
+					$name = (string) preg_replace( '#^.*/#', '', $key );
+				}
+				if ( self::guess_role( $name, '' ) === $role && self::accepts( $role, $value ) ) {
 					return trim( (string) $value );
 				}
 			}
