@@ -1085,7 +1085,7 @@ msgid "Frenet did not create the shipment that went unanswered. Nothing was char
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-service.php:1030
-msgid "The order has no CPF or CNPJ, and Frenet requires it on the label. Click the recipient under the destination and complete it. If the checkout asks for it under another name, choose that field in Frenet > Settings > Checkout fields. Nothing was charged."
+msgid "The order has no valid CPF or CNPJ, and Frenet requires it on the label. Click the recipient under the destination and complete it. If the checkout asks for it under another name, choose that field in Frenet > Settings > Checkout fields. Nothing was charged."
 msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-service.php:1034

@@ -1302,14 +1302,14 @@ msgstr ""
 
 #: includes/labels/class-wc-frenet-labels-service.php:1030
 msgid ""
-"The order has no CPF or CNPJ, and Frenet requires it on the label. Click the "
-"recipient under the destination and complete it. If the checkout asks for it "
-"under another name, choose that field in Frenet > Settings > Checkout "
-"fields. Nothing was charged."
+"The order has no valid CPF or CNPJ, and Frenet requires it on the label. "
+"Click the recipient under the destination and complete it. If the checkout "
+"asks for it under another name, choose that field in Frenet > Settings > "
+"Checkout fields. Nothing was charged."
 msgstr ""
-"O pedido não tem CPF ou CNPJ, e a Frenet exige o documento na etiqueta. "
-"Clique no destinatário, abaixo do destino, e complete os dados. Se o "
-"checkout pede o documento com outro nome, escolha esse campo em Frenet > "
+"O pedido não tem CPF ou CNPJ válido, e a Frenet exige o documento na "
+"etiqueta. Clique no destinatário, abaixo do destino, e complete os dados. Se "
+"o checkout pede o documento com outro nome, escolha esse campo em Frenet > "
 "Configurações > Campos do checkout. Nada foi cobrado."
 
 #: includes/labels/class-wc-frenet-labels-service.php:1034
