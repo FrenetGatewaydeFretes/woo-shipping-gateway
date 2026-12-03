@@ -290,16 +290,78 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * CPF or CNPJ of the order (a separate CNPJ field counts when the CPF one is empty).
+	 * CPF or CNPJ of the order: the one typed on the shipment screen, else the CPF field and then the CNPJ one (the
+	 * CNPJ first when the order says the buyer is a company), else a document written in the company field.
 	 *
 	 * @param WC_Order $order    Order.
 	 * @param bool     $override Whether the value typed on the shipment screen counts.
 	 * @return string
 	 */
 	public static function document( WC_Order $order, $override = true ) {
-		$groups   = array( 'billing', 'other', 'shipping' );
-		$document = self::resolve( $order, 'document', $groups, $override );
-		return '' !== $document ? $document : self::resolve( $order, 'document_company', $groups, $override );
+		if ( $override ) {
+			$typed = (string) $order->get_meta( self::OVERRIDE . 'document' );
+			if ( self::accepts( 'document', $typed ) ) {
+				return self::clean( 'document', $typed );
+			}
+		}
+		$groups = array( 'billing', 'other', 'shipping' );
+		$roles  = self::is_company( WC_Frenet_Labels_Payload::meta_map( $order ) ) ? array( 'document_company', 'document' ) : self::DOCUMENTS;
+		foreach ( $roles as $role ) {
+			$document = self::resolve( $order, $role, $groups, false );
+			if ( '' !== $document ) {
+				return $document;
+			}
+		}
+		foreach ( array( 'billing', 'shipping' ) as $group ) {
+			$document = WC_Frenet_Br_Document::normalize( (string) call_user_func( array( $order, "get_{$group}_company" ) ) );
+			if ( '' !== $document ) {
+				return $document;
+			}
+		}
+		return self::customer_document( (int) $order->get_customer_id() );
+	}
+
+	/**
+	 * CPF or CNPJ saved on the customer's account, for payment plugins that keep it there and not on the order
+	 * (Mercado Pago's "billing_document"); '' for a guest.
+	 *
+	 * @param int $customer_id Customer id.
+	 * @return string
+	 */
+	private static function customer_document( $customer_id ) {
+		if ( $customer_id <= 0 ) {
+			return '';
+		}
+		$meta = array();
+		foreach ( (array) get_user_meta( $customer_id ) as $key => $values ) {
+			$value = is_array( $values ) ? reset( $values ) : $values;
+			if ( is_scalar( $value ) ) {
+				$meta[ (string) $key ] = (string) $value;
+			}
+		}
+		foreach ( self::is_company( $meta ) ? array( 'document_company', 'document' ) : self::DOCUMENTS as $role ) {
+			$document = self::scan( $meta, $role, array( 'billing', 'other', 'shipping' ) );
+			if ( '' !== $document ) {
+				return WC_Frenet_Br_Document::normalize( $document );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Whether the order says the buyer is a company: a person type field ("persontype", "tipo_pessoa") set to 2, PJ,
+	 * "jurídica", "company" or "legal". Pure.
+	 *
+	 * @param array<string, string> $meta Order meta (key => value).
+	 * @return bool
+	 */
+	public static function is_company( array $meta ) {
+		foreach ( $meta as $key => $value ) {
+			if ( preg_match( '#(?:^|[_/-])(?:person[_-]?type|tipo[_-]?(?:de[_-]?)?pessoa)$#i', (string) $key ) && preg_match( '/^(?:2|pj|.*jur[ií]dica.*|company|legal|empresa|cnpj)$/iu', trim( (string) $value ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
