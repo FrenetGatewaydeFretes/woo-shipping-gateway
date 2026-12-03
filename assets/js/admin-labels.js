@@ -1240,9 +1240,9 @@
 				save.disabled = false;
 				if ( ! res.success ) {
 					msg.textContent = ( res.data && res.data.message ) || t.error;
-					var doc = box.querySelector( '[data-frenet-to-field="document"]' );
-					doc.setAttribute( 'aria-invalid', 'true' );
-					doc.focus();
+					var bad = box.querySelector( '[data-frenet-to-field="' + ( ( res.data && res.data.field ) || 'document' ) + '"]' );
+					bad.setAttribute( 'aria-invalid', 'true' );
+					bad.focus();
 					return;
 				}
 				box.querySelectorAll( '[data-frenet-to-field]' ).forEach( function ( input ) {

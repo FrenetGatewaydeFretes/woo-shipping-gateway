@@ -558,10 +558,28 @@ class WC_Frenet_Labels_Admin {
 			if ( 'document' === $role ) {
 				$value = WC_Frenet_Labels_Payload::document( $value );
 				if ( '' !== $value && ! WC_Frenet_Br_Document::is_valid( $value ) ) {
-					wp_send_json_error( array( 'message' => __( 'Enter a valid CPF or CNPJ.', 'woo-shipping-gateway' ) ) );
+					wp_send_json_error(
+						array(
+							'message' => __( 'Enter a valid CPF or CNPJ.', 'woo-shipping-gateway' ),
+							'field'   => $role,
+						)
+					);
 				}
 			}
 			$value = trim( $value );
+			if ( 'document' !== $role && '' !== $value && ! WC_Frenet_Field_Map::accepts( $role, $value ) ) {
+				$messages = array(
+					'number'       => __( 'Enter the house number, or S/N when there is none. A phone or CEP is not a house number.', 'woo-shipping-gateway' ),
+					'neighborhood' => __( 'Enter the name of the neighborhood.', 'woo-shipping-gateway' ),
+					'complement'   => __( 'The complement cannot hold a phone or a document.', 'woo-shipping-gateway' ),
+				);
+				wp_send_json_error(
+					array(
+						'message' => $messages[ $role ],
+						'field'   => $role,
+					)
+				);
+			}
 			if ( $value === $current[ $role ] ) {
 				continue;
 			}
