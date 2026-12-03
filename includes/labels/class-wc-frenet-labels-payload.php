@@ -254,9 +254,10 @@ class WC_Frenet_Labels_Payload {
 	}
 
 	/**
-	 * First non-empty Brazilian field, trying each group in order: Brazilian Market keys ("_shipping_number") and then
-	 * block-checkout additional fields ("_wc_shipping/<namespace>/shipping_number" or ".../billing_number",
-	 * "_wc_other/<namespace>/billing_cpf"). A value $accept refuses is skipped. Pure: unit tested.
+	 * First non-empty Brazilian field, trying each group in order: block-checkout additional fields
+	 * ("_wc_shipping/<namespace>/shipping_number" or ".../billing_number", "_wc_other/<namespace>/billing_cpf"), which
+	 * WooCommerce keeps per group, and then Brazilian Market keys ("_shipping_number"), which some block plugins copy
+	 * from the wrong group. A value $accept refuses is skipped. Pure: unit tested.
 	 *
 	 * @param array<string, string> $meta   Order meta (key => value).
 	 * @param string                $name   cpf, cnpj, number or neighborhood.
@@ -270,14 +271,14 @@ class WC_Frenet_Labels_Payload {
 			return '' !== $value && ( null === $accept || $accept( $value ) );
 		};
 		foreach ( $groups as $g ) {
-			$key = "_{$g}_{$name}";
-			if ( isset( $meta[ $key ] ) && $usable( $meta[ $key ] ) ) {
-				return trim( $meta[ $key ] );
-			}
 			foreach ( $meta as $key => $value ) {
 				if ( $usable( $value ) && preg_match( '#^_wc_' . preg_quote( $g, '#' ) . '/[^/]+/(?:(?:billing|shipping)_)?' . preg_quote( $name, '#' ) . '$#', $key ) ) {
 					return trim( $value );
 				}
+			}
+			$key = "_{$g}_{$name}";
+			if ( isset( $meta[ $key ] ) && $usable( $meta[ $key ] ) ) {
+				return trim( $meta[ $key ] );
 			}
 		}
 		return '';
