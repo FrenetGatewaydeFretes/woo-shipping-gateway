@@ -67,6 +67,29 @@ class WC_Frenet_Checkout_Fields {
 	}
 
 	/**
+	 * Roles a plugin asks for in the checkout block through its own scripts, which the block's field registry does not
+	 * list: Campos Checkout Brasileiro (Link Nacional), as its settings switch each field on.
+	 *
+	 * @return array<int, string>
+	 */
+	public static function script_roles() {
+		if ( ! defined( 'WC_BETTER_SHIPPING_CALCULATOR_FOR_BRAZIL_VERSION' ) ) {
+			return array();
+		}
+		$roles = array();
+		if ( 'none' !== get_option( 'woo_better_calc_person_type_select', 'none' ) ) {
+			$roles[] = 'document';
+		}
+		if ( 'yes' === get_option( 'woo_better_calc_number_required', 'no' ) ) {
+			$roles[] = 'number';
+			if ( 'yes' === get_option( 'woo_better_calc_enable_neighborhood_field', 'no' ) ) {
+				$roles[] = 'neighborhood';
+			}
+		}
+		return $roles;
+	}
+
+	/**
 	 * Roles Frenet is adding to the checkout the store uses now (classic checkout or checkout block).
 	 *
 	 * @return array<int, string>
@@ -387,7 +410,7 @@ class WC_Frenet_Checkout_Fields {
 				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
 			),
 		);
-		foreach ( self::missing( self::covered( $labels ), self::ROLES, self::present( array_keys( $labels ), 'block' ) ) as $role ) {
+		foreach ( self::missing( array_merge( self::covered( $labels ), self::script_roles() ), self::ROLES, self::present( array_keys( $labels ), 'block' ) ) as $role ) {
 			woocommerce_register_additional_checkout_field( $fields[ $role ] );
 		}
 	}
