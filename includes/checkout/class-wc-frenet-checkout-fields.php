@@ -67,12 +67,12 @@ class WC_Frenet_Checkout_Fields {
 	}
 
 	/**
-	 * Roles Frenet is adding to the checkout now (classic checkout or checkout block).
+	 * Roles Frenet is adding to the checkout the store uses now (classic checkout or checkout block).
 	 *
 	 * @return array<int, string>
 	 */
 	public static function active() {
-		return array_values( array_intersect( self::ROLES, array_merge( self::active_classic(), self::active_block() ) ) );
+		return array_values( array_intersect( self::ROLES, WC_Frenet_Field_Map::checkout_uses_blocks() ? self::active_block() : self::active_classic() ) );
 	}
 
 	/**
