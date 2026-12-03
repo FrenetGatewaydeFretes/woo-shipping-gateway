@@ -33,6 +33,7 @@ class WC_Frenet_Checkout_Fields {
 		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'billing' ), 100, 2 );
 		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100, 2 );
 		add_filter( 'woocommerce_get_script_data', array( __CLASS__, 'script_data' ), 10, 2 );
+		add_filter( 'woocommerce_address_to_edit', array( __CLASS__, 'account_address' ), 20, 2 );
 		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'drop_covered' ), 100000 );
 		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'drop_covered_billing' ), 100000 );
 		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'drop_covered_shipping' ), 100000 );
@@ -290,6 +291,49 @@ class WC_Frenet_Checkout_Fields {
 	}
 
 	/**
+	 * My Account with the checkout block: keeps the block's number and neighborhood in the address form whatever the
+	 * saved country, so the address script shows them while Brazil is chosen, as in the classic forms. WooCommerce leaves
+	 * out the ones hidden for the saved country and does not bring them back when the customer picks Brazil.
+	 *
+	 * @param array<string, array<string, mixed>> $address      Address fields.
+	 * @param string                              $address_type billing or shipping.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function account_address( $address, $address_type ) {
+		if ( ! is_array( $address ) || ! self::rules_supported() ) {
+			return $address;
+		}
+		$registered = WC_Frenet_Field_Map::registered_block_fields();
+		foreach ( array( 'number', 'neighborhood' ) as $role ) {
+			$id  = "frenet/{$role}";
+			$key = "_wc_{$address_type}/{$id}";
+			if ( ! isset( $registered[ $id ] ) ) {
+				continue;
+			}
+			if ( ! isset( $address[ $key ] ) ) {
+				$address[ $key ] = array(
+					'id'       => $id,
+					'type'     => 'text',
+					'label'    => (string) ( $registered[ $id ]['label'] ?? '' ),
+					'required' => false,
+					'value'    => (string) get_user_meta( get_current_user_id(), $key, true ),
+				);
+			}
+			$address[ $key ]['class'] = array_merge( (array) ( $address[ $key ]['class'] ?? array() ), array( "frenet-{$role}" ) );
+		}
+		return $address;
+	}
+
+	/**
+	 * Whether WooCommerce reads rules for when a checkout block field is required or hidden (9.9 or later).
+	 *
+	 * @return bool
+	 */
+	public static function rules_supported() {
+		return function_exists( 'WC' ) && version_compare( WC()->version, '9.9.0', '>=' );
+	}
+
+	/**
 	 * Locale settings of the fields Frenet adds.
 	 *
 	 * @param bool $brazil Settings for Brazil, or for the other countries.
@@ -522,7 +566,7 @@ class WC_Frenet_Checkout_Fields {
 	 * @return array<string, mixed>
 	 */
 	public static function block_rules( $required, $address ) {
-		if ( ! function_exists( 'WC' ) || version_compare( WC()->version, '9.9.0', '<' ) ) {
+		if ( ! self::rules_supported() ) {
 			return array( 'required' => $required );
 		}
 		$country = static function ( array $rule, $strict ) use ( $address ) {
