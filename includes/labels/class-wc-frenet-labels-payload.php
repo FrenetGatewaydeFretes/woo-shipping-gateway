@@ -476,6 +476,10 @@ class WC_Frenet_Labels_Payload {
 		}
 		$address  = static function ( array $a ) {
 			list( $street, $number, $quarter, $complement ) = self::street_parts( $a['address_1'], $a['number'], $a['neighborhood'] );
+			if ( '' === $quarter && class_exists( 'WC_Frenet_Autofill' ) ) {
+				$found   = WC_Frenet_Autofill::lookup( $a['postcode'] );
+				$quarter = is_wp_error( $found ) ? '' : $found['district'];
+			}
 			return array(
 				'ZipCode'           => preg_replace( '/\D/', '', $a['postcode'] ),
 				'City'              => $a['city'],
