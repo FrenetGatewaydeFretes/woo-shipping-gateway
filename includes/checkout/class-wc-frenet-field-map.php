@@ -164,8 +164,8 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * Whether a value can fill a role: not empty, and for a document a CPF or CNPJ with valid check digits, even one
-	 * that lost its leading zero or is written among other text. Pure.
+	 * Whether a value can fill a role: not empty; for a document, a valid CPF or CNPJ; for a house number, not a
+	 * phone, CEP or document (8 digits or more). Pure.
 	 *
 	 * @param string $role  Role ('' = any).
 	 * @param string $value Value.
@@ -179,7 +179,7 @@ class WC_Frenet_Field_Map {
 		if ( in_array( $role, self::DOCUMENTS, true ) ) {
 			return '' !== WC_Frenet_Br_Document::normalize( $value );
 		}
-		return true;
+		return 'number' !== $role || strlen( (string) preg_replace( '/\D/', '', $value ) ) < 8;
 	}
 
 	/**
