@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * CPF/CNPJ, house number, neighborhood and complement are not WooCommerce fields: each Brazilian checkout plugin
  * stores them under its own name. The merchant maps them in Frenet > Settings (a source per role), the shipment
  * screen can override them per order, and without either the known names are tried. A CPF or CNPJ only counts when
- * its check digits are valid.
+ * its check digits are valid; without one under the known names, any checkout field named like a document is tried.
  *
  * A source is "core:address_2" or "meta:<order meta key>", where "{group}" in the key stands for billing or shipping.
  */
@@ -179,7 +179,8 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * Value of a role on an order: the one typed on the shipment screen, else the mapped source, else the known names.
+	 * Value of a role on an order: the one typed on the shipment screen, else the mapped source, else the known names,
+	 * else, for a document, any checkout field named like one.
 	 *
 	 * @param WC_Order           $order    Order.
 	 * @param string             $role     Role.
@@ -209,6 +210,30 @@ class WC_Frenet_Field_Map {
 			$value = WC_Frenet_Labels_Payload::br_field( $meta, $name, $groups, $accept );
 			if ( '' !== $value ) {
 				return $value;
+			}
+		}
+		return self::scan( $meta, $role, $groups );
+	}
+
+	/**
+	 * First valid CPF or CNPJ in a checkout field named like a document ("_billing_cpf_cliente",
+	 * "_wc_other/<namespace>/doc_comprador", the namespace left out), trying each group in order; '' for other
+	 * roles. Pure.
+	 *
+	 * @param array<string, string> $meta   Order meta (key => value).
+	 * @param string                $role   document or document_company.
+	 * @param array<int, string>    $groups billing, shipping and/or other, in order of preference.
+	 * @return string
+	 */
+	public static function scan( array $meta, $role, array $groups ) {
+		if ( ! in_array( $role, self::DOCUMENTS, true ) ) {
+			return '';
+		}
+		foreach ( $groups as $group ) {
+			foreach ( $meta as $key => $value ) {
+				if ( preg_match( '#^_(?:wc_)?' . preg_quote( $group, '#' ) . '[_/](?:.*/)?([^/]+)$#', (string) $key, $m ) && self::guess_role( $m[1], '' ) === $role && self::accepts( $role, $value ) ) {
+					return trim( (string) $value );
+				}
 			}
 		}
 		return '';
