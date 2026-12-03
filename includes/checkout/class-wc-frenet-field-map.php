@@ -164,7 +164,8 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * Whether a value can fill a role: not empty, and a CPF or CNPJ with valid check digits for a document. Pure.
+	 * Whether a value can fill a role: not empty, and for a document a CPF or CNPJ with valid check digits, even one
+	 * that lost its leading zero or is written among other text. Pure.
 	 *
 	 * @param string $role  Role ('' = any).
 	 * @param string $value Value.
@@ -175,12 +176,26 @@ class WC_Frenet_Field_Map {
 		if ( '' === $value ) {
 			return false;
 		}
-		return ! in_array( $role, self::DOCUMENTS, true ) || WC_Frenet_Br_Document::is_valid( $value );
+		if ( in_array( $role, self::DOCUMENTS, true ) ) {
+			return '' !== WC_Frenet_Br_Document::normalize( $value );
+		}
+		return true;
+	}
+
+	/**
+	 * Value as it goes on the label: a document as Frenet takes it ("52998224725"), anything else trimmed. Pure.
+	 *
+	 * @param string $role  Role.
+	 * @param string $value Accepted value.
+	 * @return string
+	 */
+	public static function clean( $role, $value ) {
+		return in_array( $role, self::DOCUMENTS, true ) ? WC_Frenet_Br_Document::normalize( $value ) : trim( (string) $value );
 	}
 
 	/**
 	 * Value of a role on an order: the one typed on the shipment screen, else the mapped source, else the known names,
-	 * else, for a document, any checkout field named like one.
+	 * else, for a document, any field named like one.
 	 *
 	 * @param WC_Order           $order    Order.
 	 * @param string             $role     Role.
@@ -189,6 +204,19 @@ class WC_Frenet_Field_Map {
 	 * @return string
 	 */
 	public static function resolve( WC_Order $order, $role, array $groups, $override = true ) {
+		return self::clean( $role, self::find( $order, $role, $groups, $override ) );
+	}
+
+	/**
+	 * Raw value of a role on an order, as resolve() describes.
+	 *
+	 * @param WC_Order           $order    Order.
+	 * @param string             $role     Role.
+	 * @param array<int, string> $groups   billing, shipping and/or other, in order of preference.
+	 * @param bool               $override Whether the value typed on the shipment screen counts.
+	 * @return string
+	 */
+	private static function find( WC_Order $order, $role, array $groups, $override ) {
 		if ( $override && 'document_company' !== $role ) {
 			$typed = trim( (string) $order->get_meta( self::OVERRIDE . $role ) );
 			if ( self::accepts( $role, $typed ) ) {

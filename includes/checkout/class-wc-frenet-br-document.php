@@ -30,6 +30,31 @@ class WC_Frenet_Br_Document {
 	}
 
 	/**
+	 * The valid CPF or CNPJ a stored value holds, as Frenet takes it, or '': the value itself, the value with the
+	 * leading zero a numeric field dropped ("1234567890"), or the one valid document written among other text
+	 * ("CPF: 529.982.247-25"). Pure.
+	 *
+	 * @param string $raw Stored value.
+	 * @return string
+	 */
+	public static function normalize( $raw ) {
+		$raw      = trim( (string) $raw );
+		$document = WC_Frenet_Labels_Payload::document( $raw );
+		if ( self::is_valid( $document ) ) {
+			return $document;
+		}
+		if ( preg_match( '/^[\d\s.\/\-]+$/', $raw ) ) {
+			$digits = (string) preg_replace( '/\D/', '', $raw );
+			if ( in_array( strlen( $digits ), array( 10, 13 ), true ) && self::is_valid( '0' . $digits ) ) {
+				return '0' . $digits;
+			}
+		}
+		preg_match_all( '/(?<![0-9A-Za-z])(\d{3}\.?\d{3}\.?\d{3}-?\d{2}|[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}\/?[0-9A-Z]{4}-?\d{2})(?![0-9A-Za-z])/', strtoupper( $raw ), $found );
+		$valid = array_values( array_unique( array_filter( array_map( array( WC_Frenet_Labels_Payload::class, 'document' ), $found[1] ), array( self::class, 'is_valid' ) ) ) );
+		return 1 === count( $valid ) ? $valid[0] : '';
+	}
+
+	/**
 	 * Whether the typed value has the size of a CNPJ.
 	 *
 	 * @param string $raw Typed document.
