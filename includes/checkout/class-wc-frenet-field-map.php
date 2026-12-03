@@ -24,7 +24,12 @@ class WC_Frenet_Field_Map {
 	const ROLES     = array( 'document', 'document_company', 'number', 'neighborhood', 'complement' );
 	const DOCUMENTS = array( 'document', 'document_company' );
 	const OVERRIDE  = '_frenet_to_';
-	const CORE     = array( 'first_name', 'last_name', 'company', 'country', 'address_1', 'address_2', 'city', 'state', 'postcode', 'phone', 'email' );
+	const CORE      = array( 'first_name', 'last_name', 'company', 'country', 'address_1', 'address_2', 'city', 'state', 'postcode', 'phone', 'email' );
+
+	/**
+	 * Words of a field name that say its number is not the house number.
+	 */
+	const NOT_HOUSE_NUMBER = array( 'phone', 'telefone', 'fone', 'celular', 'cellphone', 'mobile', 'whatsapp', 'contato', 'card', 'cartao', 'pedido', 'order', 'nf', 'nfe', 'nota', 'fiscal', 'cupom', 'coupon', 'serie', 'protocolo', 'matricula', 'registro', 'pis', 'nis', 'cns', 'sus', 'cpf', 'cnpj', 'documento', 'document', 'invoice', 'fatura', 'tracking', 'rastreio', 'rastreamento', 'transaction', 'transacao', 'parcelas', 'installments', 'sequential', 'sku' );
 
 	/**
 	 * Field names tried, in this order, when a role is not mapped.
@@ -77,10 +82,11 @@ class WC_Frenet_Field_Map {
 		$has   = static function ( array $list ) use ( $words ) {
 			return (bool) array_intersect( $list, $words );
 		};
-		if ( $has( array( 'cnpj' ) ) && ! $has( array( 'cpf', 'cpfcnpj', 'taxvat' ) ) ) {
+		$other_document = $has( array( 'rg', 'cnh', 'ie', 'inscricao', 'passaporte', 'passport', 'rne', 'estrangeiro', 'foreign', 'titulo' ) );
+		if ( $has( array( 'cnpj' ) ) && ! $has( array( 'cpf', 'cpfcnpj', 'taxvat' ) ) && ! $other_document ) {
 			return 'document_company';
 		}
-		if ( $has( array( 'cpf', 'cpfcnpj', 'taxvat', 'vat', 'document', 'documento', 'doc' ) ) ) {
+		if ( $has( array( 'cpf', 'cpfcnpj', 'taxvat', 'vat', 'document', 'documento', 'doc' ) ) && ! $other_document ) {
 			return 'document';
 		}
 		if ( $has( array( 'bairro', 'neighborhood', 'neighbourhood', 'district' ) ) ) {
@@ -89,7 +95,7 @@ class WC_Frenet_Field_Map {
 		if ( $has( array( 'complemento', 'complement' ) ) ) {
 			return 'complement';
 		}
-		if ( $has( array( 'numero', 'number', 'nro', 'num' ) ) && ! $has( array( 'phone', 'telefone', 'celular', 'cellphone', 'card', 'cartao' ) ) ) {
+		if ( $has( array( 'numero', 'number', 'nro', 'num' ) ) && ! $has( self::NOT_HOUSE_NUMBER ) && ! $other_document ) {
 			return 'number';
 		}
 		return '';
