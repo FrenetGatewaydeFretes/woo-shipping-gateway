@@ -26,6 +26,9 @@ class WC_Frenet_Labels_Payload {
 	/** Street types: what is left of "Rua 10" or "Avenida 3" when the 10 or the 3 is taken as the house number. */
 	const STREET_TYPES = 'rua|r|avenida|av|travessa|tv|alameda|al|estrada|est|rodovia|rod|pra[çc]a|p[çc]a|quadra|qd|via|beco|largo|viela|setor|ladeira|servid[ãa]o|marginal';
 
+	/** Directions written in an address line instead of a neighborhood ("Próximo ao mercado"). */
+	const REFERENCE_WORDS = 'pr[óo]x(?:imo|\\.)?|perto|ao\\s+lado|em\\s+frente|frente\\s+(?:ao|a|à)|ref(?:er[êe]ncia)?\\.?|esquina|atr[áa]s|entre';
+
 	/**
 	 * Sender as the store is configured: WooCommerce > Settings > General, the origin CEP of the Frenet
 	 * shipping method and the admin e-mail. It fills the Sender fields of the settings.
@@ -103,15 +106,16 @@ class WC_Frenet_Labels_Payload {
 			$a = (string) $a;
 			return '' !== trim( $a ) ? $a : (string) $b;
 		};
-		$group        = $has_shipping ? array( 'shipping', 'billing' ) : array( 'billing' );
-		$line2        = trim( $get( 'address_2' ) );
-		$neighborhood = WC_Frenet_Field_Map::resolve( $order, 'neighborhood', $group );
-		$complement   = WC_Frenet_Field_Map::resolve( $order, 'complement', $group );
-		if ( '' === $neighborhood && '' !== $line2 && ! self::is_complement( $line2 ) ) {
-			$neighborhood = $line2;
+		$group                     = $has_shipping ? array( 'shipping', 'billing' ) : array( 'billing' );
+		$line2                     = trim( $get( 'address_2' ) );
+		$neighborhood              = WC_Frenet_Field_Map::resolve( $order, 'neighborhood', $group );
+		$complement                = WC_Frenet_Field_Map::resolve( $order, 'complement', $group );
+		list( $quarter2, $more2 )  = self::line2_parts( $line2 );
+		if ( '' === $neighborhood ) {
+			$neighborhood = $quarter2;
 		}
-		if ( '' === $complement && $line2 !== $neighborhood ) {
-			$complement = $line2;
+		if ( '' === $complement ) {
+			$complement = '' !== $quarter2 && $quarter2 === $neighborhood ? $more2 : $line2;
 		}
 		return array(
 			'name'         => $first( trim( $get( 'first_name' ) . ' ' . $get( 'last_name' ) ), $order->get_formatted_billing_full_name() ),
@@ -150,6 +154,33 @@ class WC_Frenet_Labels_Payload {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Neighborhood and complement written together in address line 2: "Jardim Paulista apto 5", "Ap 12 - Centro",
+	 * "Próximo ao mercado" (a direction, so a complement). Pure: unit tested.
+	 *
+	 * @param string $line Address line 2.
+	 * @return array{0: string, 1: string} Neighborhood and complement.
+	 */
+	public static function line2_parts( $line ) {
+		$quarter = array();
+		$more    = array();
+		foreach ( (array) preg_split( '/\s+-\s+|\s*;\s*/u', trim( (string) $line ) ) as $part ) {
+			$part = trim( (string) $part, " \t," );
+			if ( '' === $part ) {
+				continue;
+			}
+			if ( self::is_complement( $part ) || preg_match( '/^(?:' . self::REFERENCE_WORDS . ')(?!\p{L})/iu', $part ) ) {
+				$more[] = $part;
+			} elseif ( preg_match( '/^(.*?\p{L}.*?)[\s,]+((?:' . self::COMPLEMENT_WORDS . ')\.?\s*(?:n[º°o.]?\s*)?(?:\d|[a-z](?!\p{L})).*)$/iu', $part, $m ) ) {
+				$quarter[] = trim( $m[1], ' ,' );
+				$more[]    = trim( $m[2] );
+			} else {
+				$quarter[] = $part;
+			}
+		}
+		return array( implode( ' - ', $quarter ), implode( ', ', $more ) );
 	}
 
 	/**
