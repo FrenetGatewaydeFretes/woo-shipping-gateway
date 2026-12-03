@@ -594,7 +594,8 @@ class WC_Frenet_Checkout_Fields {
 
 	/**
 	 * Copies the fields Frenet added to the keys Brazilian Market uses, without overwriting a filled one: a CNPJ goes
-	 * to "_billing_cnpj" with the person type 2, a CPF stays in "_billing_cpf" with the person type 1.
+	 * to "_billing_cnpj" with the person type 2, a CPF stays in "_billing_cpf" with the person type 1. Only Brazilian
+	 * addresses are copied.
 	 *
 	 * @param mixed $order Order.
 	 * @return void
@@ -611,11 +612,14 @@ class WC_Frenet_Checkout_Fields {
 			}
 		};
 		foreach ( array( 'billing', 'shipping' ) as $group ) {
-			$set( "_{$group}_number", trim( (string) $order->get_meta( "_wc_{$group}/frenet/number" ) ) );
-			$set( "_{$group}_neighborhood", trim( (string) $order->get_meta( "_wc_{$group}/frenet/neighborhood" ) ) );
+			if ( self::brazilian( (string) $order->{"get_{$group}_country"}() ) ) {
+				$set( "_{$group}_number", trim( (string) $order->get_meta( "_wc_{$group}/frenet/number" ) ) );
+				$set( "_{$group}_neighborhood", trim( (string) $order->get_meta( "_wc_{$group}/frenet/neighborhood" ) ) );
+			}
 		}
 		$block    = trim( (string) $order->get_meta( '_wc_other/frenet/cpf' ) );
 		$document = '' !== $block ? $block : trim( (string) $order->get_meta( '_billing_cpf' ) );
+		$document = self::brazilian( $order->get_billing_country() ) ? $document : '';
 		if ( '' !== $document && '' === trim( (string) $order->get_meta( '_billing_persontype' ) ) ) {
 			$company = WC_Frenet_Br_Document::is_company( $document );
 			if ( $company && $document === trim( (string) $order->get_meta( '_billing_cpf' ) ) ) {
