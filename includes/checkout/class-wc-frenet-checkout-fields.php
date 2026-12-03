@@ -247,7 +247,8 @@ class WC_Frenet_Checkout_Fields {
 	}
 
 	/**
-	 * Adds the missing fields to a classic address form.
+	 * Adds the missing fields to a classic address form. With the checkout block, My Account already shows the
+	 * block's fields, so the classic ones are left out there.
 	 *
 	 * @param array<string, array<string, mixed>> $fields Fields.
 	 * @param string                              $group  billing or shipping.
@@ -255,6 +256,9 @@ class WC_Frenet_Checkout_Fields {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private static function add_classic( array $fields, $group, array $roles ) {
+		if ( function_exists( 'is_account_page' ) && is_account_page() && WC_Frenet_Field_Map::checkout_uses_blocks() ) {
+			return $fields;
+		}
 		$labels = array();
 		foreach ( $fields as $key => $field ) {
 			if ( ! in_array( substr( (string) $key, strlen( $group ) + 1 ), WC_Frenet_Field_Map::CORE, true ) ) {
@@ -370,12 +374,13 @@ class WC_Frenet_Checkout_Fields {
 	}
 
 	/**
-	 * Checkout block: adds the missing fields (after the other plugins, which register theirs on woocommerce_init).
+	 * Checkout block: adds the missing fields (after the other plugins, which register theirs on woocommerce_init), only
+	 * while the store uses the checkout block, since My Account shows these fields too.
 	 *
 	 * @return void
 	 */
 	public static function register_blocks() {
-		if ( ! function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+		if ( ! function_exists( 'woocommerce_register_additional_checkout_field' ) || ! WC_Frenet_Field_Map::checkout_uses_blocks() ) {
 			return;
 		}
 		$labels = array();
