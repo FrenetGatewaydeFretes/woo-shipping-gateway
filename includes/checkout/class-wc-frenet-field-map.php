@@ -88,17 +88,21 @@ class WC_Frenet_Field_Map {
 		$has   = static function ( array $list ) use ( $words ) {
 			return (bool) array_intersect( $list, $words );
 		};
-		$other_document = $has( self::OTHER_PEOPLE ) || $has( array( 'rg', 'cnh', 'ie', 'inscricao', 'passaporte', 'passport', 'rne', 'estrangeiro', 'foreign', 'titulo' ) );
+		$brazilian      = $has( array( 'cpf', 'cnpj', 'cpfcnpj' ) );
+		$other_document = $has( self::OTHER_PEOPLE ) || ( ! $brazilian && $has( array( 'rg', 'cnh', 'ie', 'inscricao', 'passaporte', 'passport', 'rne', 'estrangeiro', 'foreign', 'titulo' ) ) );
 		if ( $has( array( 'cnpj' ) ) && ! $has( array( 'cpf', 'cpfcnpj', 'taxvat' ) ) && ! $other_document ) {
 			return 'document_company';
 		}
 		if ( $has( array( 'cpf', 'cpfcnpj', 'taxvat', 'vat', 'document', 'documento', 'doc' ) ) && ! $other_document ) {
 			return 'document';
 		}
+		if ( $brazilian ) {
+			return '';
+		}
 		if ( $has( array( 'bairro', 'neighborhood', 'neighbourhood', 'district' ) ) ) {
 			return 'neighborhood';
 		}
-		if ( $has( array( 'complemento', 'complement' ) ) ) {
+		if ( $has( array( 'complemento', 'complement' ) ) || ( $has( array( 'numero', 'number', 'nro', 'num' ) ) && $has( array( 'apartamento', 'apto', 'ap', 'apt', 'bloco', 'sala', 'andar', 'unidade', 'conjunto' ) ) ) ) {
 			return 'complement';
 		}
 		if ( $has( array( 'numero', 'number', 'nro', 'num' ) ) && ! $has( self::NOT_HOUSE_NUMBER ) && ! $other_document ) {
