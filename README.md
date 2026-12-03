@@ -499,6 +499,9 @@ Notes:
 * Corrigido: telefone, CEP, RG, inscrição estadual, número de pedido ou de nota fiscal não são mais enviados como documento ou número da casa. "123 apto 4" no campo número vira número 123 e complemento "apto 4", "sem número" vira S/N e ruas como "Rua 10" mantêm o nome.
 * Corrigido: bairro e complemento escritos juntos no endereço 2 são separados, e o bairro que faltar é preenchido pela consulta do CEP ao criar o envio.
 * Corrigido: com um plugin que pede o CPF por conta própria, como o Checkout Manager, o checkout não pede mais o CPF duas vezes.
+* Corrigido: em Minha conta, cada campo brasileiro aparece uma vez só, e o checkout em blocos não repete os campos do Campos Checkout Brasileiro (Link Nacional).
+* Corrigido: documentos do vendedor, do titular do cartão ou do remetente nunca são usados como CPF do cliente. "1.500", "nº 123" e "Apto 12" no campo número e "Bairro: Centro" no endereço 2 passam a ser lidos do jeito certo.
+* Novo: na tela Criar envio, o editor do destinatário recusa telefone ou CEP no número, CEP no bairro e documento ou telefone no complemento.
 * Corrigido: o complemento do endereço (por exemplo "Apto 12") não é mais enviado como bairro.
 
 = 3.0.4 - 01/12/2026 =
