@@ -34,6 +34,7 @@ class WC_Frenet_Checkout_Fields {
 		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100 );
 		add_action( 'woocommerce_after_checkout_validation', array( __CLASS__, 'validate_classic' ), 10, 2 );
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'mirror_classic' ) );
+		add_action( 'woocommerce_checkout_order_processed', array( 'WC_Frenet_Field_Map', 'remember_classic_fields' ) );
 		add_action( 'woocommerce_init', array( __CLASS__, 'register_blocks' ), 100 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'mirror' ) );
 	}

@@ -24,6 +24,7 @@ class WC_Frenet_Field_Map {
 	const ROLES     = array( 'document', 'document_company', 'number', 'neighborhood', 'complement' );
 	const DOCUMENTS = array( 'document', 'document_company' );
 	const OVERRIDE  = '_frenet_to_';
+	const SEEN      = 'woocommerce_frenet_checkout_fields_seen';
 	const CORE      = array( 'first_name', 'last_name', 'company', 'country', 'address_1', 'address_2', 'city', 'state', 'postcode', 'phone', 'email' );
 
 	/**
@@ -200,8 +201,8 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * Value of a role on an order: the one typed on the shipment screen, else the mapped source, else the known names,
-	 * else, for a document, any field named like one.
+	 * Value of a role on an order: the one typed on the shipment screen, else the mapped source, else the checkout
+	 * fields recognized by name or label, else the known names, else, for a document, any field named like one.
 	 *
 	 * @param WC_Order           $order    Order.
 	 * @param string             $role     Role.
@@ -232,6 +233,12 @@ class WC_Frenet_Field_Map {
 		$mapped = self::mapped( $role );
 		if ( '' !== $mapped ) {
 			$value = self::value( $order, $mapped, $groups, $role );
+			if ( '' !== $value ) {
+				return $value;
+			}
+		}
+		foreach ( self::detected( $role ) as $source ) {
+			$value = self::value( $order, $source, $groups, $role );
 			if ( '' !== $value ) {
 				return $value;
 			}
@@ -407,6 +414,25 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
+	 * Checkout fields of other plugins recognized as a role by their name or label, the checkout the store uses
+	 * first, read once per request: an unmapped role still finds a field named "billing_wooccm7" labelled "CPF".
+	 *
+	 * @param string $role Role.
+	 * @return array<int, string> Sources.
+	 */
+	private static function detected( $role ) {
+		static $by_role = null;
+		if ( null === $by_role ) {
+			$by_role = array();
+			$fields  = self::checkout_uses_blocks() ? self::block_fields() + self::classic_fields() : self::classic_fields() + self::block_fields();
+			foreach ( array_diff_key( $fields, array_flip( self::OWN ) ) as $source => $label ) {
+				$by_role[ self::guess_role( $source, $label ) ][] = $source;
+			}
+		}
+		return $by_role[ $role ] ?? array();
+	}
+
+	/**
 	 * Field suggested for a role: the first one recognized by its name, looking first at the checkout the store uses
 	 * (block or classic), then the other one, then the keys found on the orders.
 	 *
@@ -450,11 +476,43 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * Extra fields of the classic checkout (WooCommerce's own address fields left out).
+	 * Extra fields of the classic checkout: the ones registered now, and the ones the last classic checkout had, since
+	 * some plugins register theirs only on the storefront and never in the admin.
 	 *
 	 * @return array<string, string> Source => label.
 	 */
 	private static function classic_fields() {
+		return self::live_classic_fields() + self::remembered_classic_fields();
+	}
+
+	/**
+	 * Extra fields of the last storefront classic checkout that are not Frenet's.
+	 *
+	 * @return array<string, string> Source => label.
+	 */
+	public static function remembered_classic_fields() {
+		return array_diff_key( array_filter( (array) get_option( self::SEEN, array() ), 'is_string' ), array_flip( self::OWN ) );
+	}
+
+	/**
+	 * Keeps the extra fields of the classic checkout as the customer saw them, for the admin screens.
+	 *
+	 * @return void
+	 */
+	public static function remember_classic_fields() {
+		$fields = self::live_classic_fields( true );
+		if ( get_option( self::SEEN ) !== $fields ) {
+			update_option( self::SEEN, $fields, false );
+		}
+	}
+
+	/**
+	 * Extra fields of the classic checkout registered in this request (WooCommerce's own address fields left out).
+	 *
+	 * @param bool $others_only Whether to leave out the fields Frenet adds.
+	 * @return array<string, string> Source => label.
+	 */
+	private static function live_classic_fields( $others_only = false ) {
 		if ( ! function_exists( 'WC' ) || ! WC()->checkout() ) {
 			return array();
 		}
@@ -463,7 +521,7 @@ class WC_Frenet_Field_Map {
 		foreach ( array( 'billing', 'shipping' ) as $group ) {
 			foreach ( (array) ( $fields[ $group ] ?? array() ) as $key => $field ) {
 				$name = substr( (string) $key, strlen( $group ) + 1 );
-				if ( 0 !== strpos( (string) $key, $group . '_' ) || in_array( $name, self::CORE, true ) ) {
+				if ( 0 !== strpos( (string) $key, $group . '_' ) || in_array( $name, self::CORE, true ) || ( $others_only && ! empty( $field['frenet'] ) ) ) {
 					continue;
 				}
 				$names[ $name ][ $group ] = wp_strip_all_tags( (string) ( $field['label'] ?? $name ) );
