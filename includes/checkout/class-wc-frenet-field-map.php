@@ -28,6 +28,11 @@ class WC_Frenet_Field_Map {
 	const CORE      = array( 'first_name', 'last_name', 'company', 'country', 'address_1', 'address_2', 'city', 'state', 'postcode', 'phone', 'email' );
 
 	/**
+	 * Words of a field name that say its document is someone else's: the seller, the card holder, the sender.
+	 */
+	const OTHER_PEOPLE = array( 'vendor', 'vendedor', 'seller', 'lojista', 'holder', 'cartao', 'card', 'remetente', 'sender', 'emitente', 'afiliado', 'affiliate', 'indicador', 'representante', 'motorista', 'entregador', 'driver', 'courier', 'transportadora', 'carrier' );
+
+	/**
 	 * Words of a field name that say its number is not the house number.
 	 */
 	const NOT_HOUSE_NUMBER = array( 'phone', 'telefone', 'fone', 'celular', 'cellphone', 'mobile', 'whatsapp', 'contato', 'card', 'cartao', 'pedido', 'order', 'nf', 'nfe', 'nota', 'fiscal', 'cupom', 'coupon', 'serie', 'protocolo', 'matricula', 'registro', 'pis', 'nis', 'cns', 'sus', 'cpf', 'cnpj', 'documento', 'document', 'invoice', 'fatura', 'tracking', 'rastreio', 'rastreamento', 'transaction', 'transacao', 'parcelas', 'installments', 'sequential', 'sku' );
@@ -83,7 +88,7 @@ class WC_Frenet_Field_Map {
 		$has   = static function ( array $list ) use ( $words ) {
 			return (bool) array_intersect( $list, $words );
 		};
-		$other_document = $has( array( 'rg', 'cnh', 'ie', 'inscricao', 'passaporte', 'passport', 'rne', 'estrangeiro', 'foreign', 'titulo' ) );
+		$other_document = $has( self::OTHER_PEOPLE ) || $has( array( 'rg', 'cnh', 'ie', 'inscricao', 'passaporte', 'passport', 'rne', 'estrangeiro', 'foreign', 'titulo' ) );
 		if ( $has( array( 'cnpj' ) ) && ! $has( array( 'cpf', 'cpfcnpj', 'taxvat' ) ) && ! $other_document ) {
 			return 'document_company';
 		}
