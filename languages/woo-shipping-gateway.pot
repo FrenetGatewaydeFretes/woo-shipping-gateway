@@ -72,6 +72,20 @@ msgstr ""
 msgid "Enter a valid CPF or CNPJ."
 msgstr ""
 
+#: includes/labels/class-wc-frenet-labels-admin.php:572
+msgid ""
+"Enter the house number, or S/N when there is none. A phone or CEP is not a "
+"house number."
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:573
+msgid "Enter the name of the neighborhood."
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-admin.php:574
+msgid "The complement cannot hold a phone or a document."
+msgstr ""
+
 #: includes/checkout/class-wc-frenet-field-map.php:57
 msgid "CPF or CPF/CNPJ"
 msgstr ""
