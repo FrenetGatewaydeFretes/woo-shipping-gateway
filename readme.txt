@@ -494,6 +494,11 @@ Notes:
 * Atenção: lojas com as etiquetas Frenet ativadas e sem um plugin que peça esses dados passam a ver os novos campos no checkout logo após a atualização. Para desligar, desmarque "Adicionar ao checkout os campos que faltam" em Frenet > Configurações > Campos do checkout.
 * Novo: na tela Criar envio, cada pedido mostra o CPF/CNPJ, o número e o bairro que vão para a etiqueta e permite completá-los antes de criar o envio.
 * Novo: na etiqueta só vai CPF ou CNPJ com dígitos válidos. Se o campo do checkout tiver um documento inválido, a Frenet procura em outros campos com nome de documento (CPF, CNPJ, documento) e, sem nenhum válido, pede para completar na tela Criar envio, antes de chamar a Frenet.
+* Novo: CPF/CNPJ, número e bairro são encontrados sem configurar nada em mais plugins de checkout e de pagamento (Checkout Field Editor, Flexible Checkout Fields, Checkout Manager, Checkout Fields for Blocks, PagBank, Mercado Pago e outros), inclusive em campos com nomes próprios, reconhecidos pelo rótulo.
+* Novo: CPF sem o zero inicial, CPF escrito junto de outro texto e CNPJ digitado no campo Empresa passam a ser aproveitados. Pedidos de pessoa jurídica usam o CNPJ.
+* Corrigido: telefone, CEP, RG, inscrição estadual, número de pedido ou de nota fiscal não são mais enviados como documento ou número da casa. "123 apto 4" no campo número vira número 123 e complemento "apto 4", "sem número" vira S/N e ruas como "Rua 10" mantêm o nome.
+* Corrigido: bairro e complemento escritos juntos no endereço 2 são separados, e o bairro que faltar é preenchido pela consulta do CEP ao criar o envio.
+* Corrigido: com um plugin que pede o CPF por conta própria, como o Checkout Manager, o checkout não pede mais o CPF duas vezes.
 * Corrigido: o complemento do endereço (por exemplo "Apto 12") não é mais enviado como bairro.
 
 = 3.0.4 - 01/12/2026 =
