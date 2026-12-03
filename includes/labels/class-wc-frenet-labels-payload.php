@@ -21,7 +21,10 @@ class WC_Frenet_Labels_Payload {
 	const SENDER_FIELDS = array( 'name', 'postcode', 'address_1', 'number', 'address_2', 'neighborhood', 'city', 'state', 'email', 'document' );
 
 	/** Words that start an address complement after the house number (regex alternation, case-insensitive). */
-	const COMPLEMENT_WORDS = 'apartamento|apto|apt|ap|casa|bloco|bl|sala|sl|andar|lote|lt|quadra|qd|conjunto|cj|fundos|loja';
+	const COMPLEMENT_WORDS = 'apartamento|apto|apt|ap|casa|bloco|bl|sala|sl|andar|lote|lt|quadra|qd|conjunto|conj|cj|torre|fundos|loja';
+
+	/** Street types: what is left of "Rua 10" or "Avenida 3" when the 10 or the 3 is taken as the house number. */
+	const STREET_TYPES = 'rua|r|avenida|av|travessa|tv|alameda|al|estrada|est|rodovia|rod|pra[çc]a|p[çc]a|quadra|qd|via|beco|largo|viela|setor|ladeira|servid[ãa]o|marginal';
 
 	/**
 	 * Sender as the store is configured: WooCommerce > Settings > General, the origin CEP of the Frenet
@@ -150,6 +153,34 @@ class WC_Frenet_Labels_Payload {
 	}
 
 	/**
+	 * House number as the label takes it, and a complement typed after it: "nº 123" is 123, "sem número" and "0"
+	 * are S/N, "123 apto 4" is 123 with "apto 4", a whole address yields its number, and a phone or CEP (8 digits or
+	 * more) is no number at all. Pure: unit tested.
+	 *
+	 * @param string $number Number field.
+	 * @return array{0: string, 1: string} Number and complement.
+	 */
+	public static function house_number( $number ) {
+		$number = trim( (string) preg_replace( '/^(?:n[º°o.]?|nro\.?|num\.?|n[uú]mero)\s*:?\s*(?=\d)/iu', '', trim( (string) $number ) ) );
+		if ( '' === $number || strlen( (string) preg_replace( '/\D/', '', $number ) ) >= 8 ) {
+			return array( '', '' );
+		}
+		if ( preg_match( '/^(?:s\.?\s*\/?\s*n\.?[º°o]?|sem\s+n(?:[uú]mero|[º°o.])?|0+|-+|x)$/iu', $number ) ) {
+			return array( 'S/N', '' );
+		}
+		if ( preg_match( '/^(\d+[A-Za-z]?)(?![\p{L}\d])[\s,]*(?:-\s*)?(.+)$/u', $number, $m ) && self::is_complement( $m[2] ) ) {
+			return array( $m[1], trim( $m[2], ' ,-' ) );
+		}
+		if ( preg_match( '/^(?:' . self::STREET_TYPES . ')\.?\s/iu', $number ) ) {
+			list( , $found, $more ) = self::street_number( $number, '' );
+			if ( '' !== $found ) {
+				return array( $found, $more );
+			}
+		}
+		return array( $number, '' );
+	}
+
+	/**
 	 * CPF or CNPJ as Frenet takes it: only digits, or upper-case letters and digits for an alphanumeric CNPJ. Pure.
 	 *
 	 * @param string $raw Typed document.
@@ -231,17 +262,17 @@ class WC_Frenet_Labels_Payload {
 	 * @return array{0: string, 1: string, 2: string}
 	 */
 	public static function street_number( $street, $number ) {
-		$street     = trim( (string) $street );
-		$number     = trim( (string) $number );
-		$complement = '';
+		$street                  = trim( (string) $street );
+		list( $number, $typed )  = self::house_number( $number );
+		$complement              = '';
 		if ( '' === $number && preg_match( '/^(.*?(?:\d+[A-Za-z]?|\bs\/?n))[\s,]*(?:-\s*)?((?:\d+\s*[º°ª]\s*)?(?:' . self::COMPLEMENT_WORDS . ')(?!\p{L}).*?)((?:\s+-\s+[^-]+)?)$/iu', $street, $m ) ) {
 			$street     = $m[1] . $m[3];
 			$complement = trim( $m[2], ' ,-' );
 		}
-		if ( '' === $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?(\d+[A-Za-z]?|s\/?n)\s*$/iu', $street, $m ) ) {
-			return array( rtrim( $m[1], ' ,' ), $m[2], $complement );
+		if ( '' === $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?((?:km\.?\s*)?\d+[A-Za-z]?|s\/?n)\s*$/iu', $street, $m ) && ! preg_match( '/^(?:' . self::STREET_TYPES . ')\.?$/iu', rtrim( $m[1], ' ,' ) ) ) {
+			return array( rtrim( $m[1], ' ,' ), preg_match( '/^s\/?n$/i', $m[2] ) ? 'S/N' : $m[2], trim( $complement . ' ' . $typed ) );
 		}
-		return array( $street, $number, $complement );
+		return array( $street, $number, trim( $complement . ' ' . $typed ) );
 	}
 
 	/**
