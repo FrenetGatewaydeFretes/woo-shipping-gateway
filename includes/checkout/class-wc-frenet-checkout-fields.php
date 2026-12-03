@@ -488,7 +488,6 @@ class WC_Frenet_Checkout_Fields {
 				'id'                => 'frenet/cpf',
 				'label'             => __( 'CPF or CNPJ', 'woo-shipping-gateway' ),
 				'location'          => 'contact',
-				'required'          => true,
 				'attributes'        => array(
 					'autocomplete' => 'off',
 					'maxLength'    => 18,
@@ -500,20 +499,52 @@ class WC_Frenet_Checkout_Fields {
 				'id'                => 'frenet/number',
 				'label'             => __( 'Number', 'woo-shipping-gateway' ),
 				'location'          => 'address',
-				'required'          => true,
 				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
 			),
 			'neighborhood' => array(
 				'id'                => 'frenet/neighborhood',
 				'label'             => __( 'Neighborhood', 'woo-shipping-gateway' ),
 				'location'          => 'address',
-				'required'          => false,
 				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
 			),
 		);
 		foreach ( self::missing( array_merge( self::covered( $labels ), self::script_roles() ), self::ROLES, self::present( array_keys( $labels ), 'block' ) ) as $role ) {
-			woocommerce_register_additional_checkout_field( $fields[ $role ] );
+			woocommerce_register_additional_checkout_field( $fields[ $role ] + self::block_rules( 'neighborhood' !== $role, 'contact' === $fields[ $role ]['location'] ? 'billing_address' : 'address' ) );
 		}
+	}
+
+	/**
+	 * Checkout block: required for a Brazilian address and hidden for the others, where WooCommerce reads such rules
+	 * (9.9 or later); before that, required everywhere. Without an address to read, the field stays shown and required.
+	 *
+	 * @param bool   $required Whether a Brazilian address needs the field.
+	 * @param string $address  Address the country comes from: "address" (the form the field is in) or "billing_address".
+	 * @return array<string, mixed>
+	 */
+	public static function block_rules( $required, $address ) {
+		if ( ! function_exists( 'WC' ) || version_compare( WC()->version, '9.9.0', '<' ) ) {
+			return array( 'required' => $required );
+		}
+		$country = static function ( array $rule, $strict ) use ( $address ) {
+			$keys = static function ( $key ) use ( $strict ) {
+				return $strict ? array( 'required' => array( $key ) ) : array();
+			};
+			return array( 'type' => 'object' ) + $keys( 'customer' ) + array(
+				'properties' => array(
+					'customer' => array( 'type' => 'object' ) + $keys( $address ) + array(
+						'properties' => array(
+							$address => array( 'type' => 'object' ) + $keys( 'country' ) + array(
+								'properties' => array( 'country' => $rule ),
+							),
+						),
+					),
+				),
+			);
+		};
+		return array(
+			'required' => $required ? $country( array( 'const' => 'BR' ), false ) : false,
+			'hidden'   => $country( array( 'not' => array( 'enum' => array( '', 'BR' ) ) ), true ),
+		);
 	}
 
 	/**
