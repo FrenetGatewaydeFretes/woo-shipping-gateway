@@ -398,14 +398,14 @@ class WC_Frenet_Field_Map {
 			$out[ $source ] = array(
 				'label'  => $label,
 				'origin' => 'classic',
-				'guess'  => self::guess_role( $source, $label ),
+				'guess'  => self::guess_role( self::field_name( $source ), $label ),
 			);
 		}
 		foreach ( self::block_fields() as $source => $label ) {
 			$out[ $source ] = array(
 				'label'  => $label,
 				'origin' => 'block',
-				'guess'  => self::guess_role( $source, $label ),
+				'guess'  => self::guess_role( self::field_name( $source ), $label ),
 			);
 		}
 		foreach ( self::order_keys() as $key ) {
@@ -415,7 +415,7 @@ class WC_Frenet_Field_Map {
 				$out[ $source ] = array(
 					'label'  => $key,
 					'origin' => 'order',
-					'guess'  => self::guess_role( $key, '' ),
+					'guess'  => self::guess_role( self::field_name( $key ), '' ),
 				);
 			}
 		}
@@ -435,10 +435,21 @@ class WC_Frenet_Field_Map {
 			$by_role = array();
 			$fields  = self::checkout_uses_blocks() ? self::block_fields() + self::classic_fields() : self::classic_fields() + self::block_fields();
 			foreach ( array_diff_key( $fields, array_flip( self::OWN ) ) as $source => $label ) {
-				$by_role[ self::guess_role( $source, $label ) ][] = $source;
+				$by_role[ self::guess_role( self::field_name( $source ), $label ) ][] = $source;
 			}
 		}
 		return $by_role[ $role ] ?? array();
+	}
+
+	/**
+	 * Name of the field a source reads, without the prefixes and the plugin namespace ("meta:_wc_other/br/cpf" is
+	 * "cpf"), so a namespace never decides the role. Pure.
+	 *
+	 * @param string $source Source.
+	 * @return string
+	 */
+	public static function field_name( $source ) {
+		return (string) preg_replace( '#^(?:meta:)?_?(?:wc_)?(?:\{group\}|billing|shipping|other)?[_/]?(?:.*/)?#', '', (string) $source );
 	}
 
 	/**
