@@ -180,8 +180,9 @@ class WC_Frenet_Field_Map {
 	}
 
 	/**
-	 * Whether a value can fill a role: not empty; for a document, a valid CPF or CNPJ; for a house number, not a
-	 * phone, CEP or document (8 digits or more). Pure.
+	 * Whether a value can fill a role: not empty; for a document, a valid CPF or CNPJ; for a house number, a number,
+	 * S/N or a complement, never a phone, CEP or document (8 digits or more); for a neighborhood, words; for a
+	 * complement, no document or phone. Pure.
 	 *
 	 * @param string $role  Role ('' = any).
 	 * @param string $value Value.
@@ -195,18 +196,25 @@ class WC_Frenet_Field_Map {
 		if ( in_array( $role, self::DOCUMENTS, true ) ) {
 			return '' !== WC_Frenet_Br_Document::normalize( $value );
 		}
-		return 'number' !== $role || strlen( (string) preg_replace( '/\D/', '', $value ) ) < 8;
+		$long = strlen( (string) preg_replace( '/\D/', '', $value ) ) >= 8;
+		if ( 'number' === $role ) {
+			return ! $long && ( (bool) preg_match( '/\d/', $value ) || 'S/N' === WC_Frenet_Labels_Payload::house_number( $value )[0] || '' !== WC_Frenet_Labels_Payload::house_number( $value )[1] );
+		}
+		if ( 'neighborhood' === $role ) {
+			return ! $long && (bool) preg_match( '/\p{L}/u', $value );
+		}
+		return 'complement' !== $role || ! $long;
 	}
 
 	/**
-	 * Value as it goes on the label: a document as Frenet takes it ("52998224725"), anything else trimmed. Pure.
+	 * Value as it goes on the label: a document as Frenet takes it ("52998224725"), anything else as plain text. Pure.
 	 *
 	 * @param string $role  Role.
 	 * @param string $value Accepted value.
 	 * @return string
 	 */
 	public static function clean( $role, $value ) {
-		return in_array( $role, self::DOCUMENTS, true ) ? WC_Frenet_Br_Document::normalize( $value ) : trim( (string) $value );
+		return in_array( $role, self::DOCUMENTS, true ) ? WC_Frenet_Br_Document::normalize( $value ) : trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $value ) ) );
 	}
 
 	/**
