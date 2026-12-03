@@ -1,3 +1,6 @@
+/* global frenet_shipping_simulator, shipping_simulator */
+var frenetSimulatorSettings = 'undefined' !== typeof frenet_shipping_simulator ? frenet_shipping_simulator : shipping_simulator;
+
 /**
  * operations helpers for simulator
 */
@@ -109,10 +112,7 @@ var frenetSimulator = {
     }
 };
 
-/* global frenet_shipping_simulator, shipping_simulator */
 jQuery(document).ready(function ($) {
-    var frenetSimulatorSettings = 'undefined' !== typeof frenet_shipping_simulator ? frenet_shipping_simulator : shipping_simulator;
-
     jQuery(document).on('found_variation', '.variations_form', function (event, variation) {
         if (frenetSimulator.isSimulatedProductForm(jQuery(this))) {
             frenetSimulator.setVariation(variation);
