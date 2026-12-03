@@ -21,7 +21,13 @@ class WC_Frenet_Labels_Payload {
 	const SENDER_FIELDS = array( 'name', 'postcode', 'address_1', 'number', 'address_2', 'neighborhood', 'city', 'state', 'email', 'document' );
 
 	/** Words that start an address complement after the house number (regex alternation, case-insensitive). */
-	const COMPLEMENT_WORDS = 'apartamento|apto|apt|ap|casa|bloco|bl|sala|sl|andar|lote|lt|quadra|qd|conjunto|cj|fundos|loja';
+	const COMPLEMENT_WORDS = 'apartamento|apto|apt|ap|casa|bloco|bl|sala|sl|andar|lote|lt|quadra|qd|conjunto|conj|cj|torre|fundos|loja';
+
+	/** Street types: what is left of "Rua 10" or "Avenida 3" when the 10 or the 3 is taken as the house number. */
+	const STREET_TYPES = 'rua|r|avenida|av|travessa|tv|alameda|al|estrada|est|rodovia|rod|pra[çc]a|p[çc]a|quadra|qd|via|beco|largo|viela|setor|ladeira|servid[ãa]o|marginal';
+
+	/** Directions written in an address line instead of a neighborhood ("Próximo ao mercado"). */
+	const REFERENCE_WORDS = 'pr[óo]x(?:imo|\\.)?|perto|ao\\s+lado|em\\s+frente|frente\\s+(?:ao|a|à)|ref(?:er[êe]ncia)?\\.?|esquina|atr[áa]s|entre';
 
 	/**
 	 * Sender as the store is configured: WooCommerce > Settings > General, the origin CEP of the Frenet
@@ -82,9 +88,10 @@ class WC_Frenet_Labels_Payload {
 	}
 
 	/**
-	 * Recipient: shipping address, or billing when there is none. Brazilian fields (CPF/CNPJ, number, neighborhood)
-	 * come from Brazilian Market ("_billing_cpf"...) or from block-checkout additional fields of any plugin
-	 * ("_wc_other/br-checkout-fields/billing_cpf", "_wc_shipping/<namespace>/billing_number"...).
+	 * Recipient: shipping address, or billing when there is none. Brazilian fields (CPF/CNPJ, number, neighborhood,
+	 * complement) come from WC_Frenet_Field_Map: typed on the shipment screen, mapped in Frenet > Settings or found
+	 * under the known names. Address line 2 is the neighborhood only when there is no neighborhood field and it does
+	 * not read like a complement.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array<string, string>
@@ -99,22 +106,118 @@ class WC_Frenet_Labels_Payload {
 			$a = (string) $a;
 			return '' !== trim( $a ) ? $a : (string) $b;
 		};
-		$meta         = self::meta_map( $order );
-		$group        = $has_shipping ? array( 'shipping', 'billing' ) : array( 'billing' );
-		$neighborhood = trim( self::br_field( $meta, 'neighborhood', $group ) );
-		$document     = self::br_field( $meta, 'cpf', array( 'billing', 'other', 'shipping' ) );
+		$group                     = $has_shipping ? array( 'shipping', 'billing' ) : array( 'billing' );
+		$line2                     = trim( $get( 'address_2' ) );
+		$neighborhood              = WC_Frenet_Field_Map::resolve( $order, 'neighborhood', $group );
+		$complement                = WC_Frenet_Field_Map::resolve( $order, 'complement', $group );
+		list( $quarter2, $more2 )  = self::line2_parts( $line2 );
+		if ( '' === $neighborhood ) {
+			$neighborhood = $quarter2;
+		}
+		if ( '' === $complement ) {
+			$complement = '' !== $quarter2 && $quarter2 === $neighborhood ? $more2 : $line2;
+		}
 		return array(
 			'name'         => $first( trim( $get( 'first_name' ) . ' ' . $get( 'last_name' ) ), $order->get_formatted_billing_full_name() ),
 			'address_1'    => $get( 'address_1' ),
-			'number'       => self::br_field( $meta, 'number', $group ),
-			'address_2'    => $neighborhood ? $get( 'address_2' ) : '',
-			'neighborhood' => $neighborhood ? $neighborhood : $get( 'address_2' ),
+			'number'       => WC_Frenet_Field_Map::resolve( $order, 'number', $group ),
+			'address_2'    => $complement,
+			'neighborhood' => $neighborhood,
 			'city'         => $get( 'city' ),
 			'state'        => $get( 'state' ),
 			'postcode'     => $get( 'postcode' ),
 			'phone'        => (string) $order->get_billing_phone(),
-			'document'     => self::document( $first( $document, self::br_field( $meta, 'cnpj', array( 'billing', 'other', 'shipping' ) ) ) ),
+			'document'     => self::document( WC_Frenet_Field_Map::document( $order ) ),
 		);
+	}
+
+	/**
+	 * Whether an address line reads like a complement and not a neighborhood: a complement word followed by a number
+	 * or a letter ("Apto 12", "Bloco B", "Casa 2", but not "Casa Verde"), a floor ("3º andar"), "Fundos" or a bare
+	 * number ("12", "12B"). Pure.
+	 *
+	 * @param string $text Address line.
+	 * @return bool
+	 */
+	public static function is_complement( $text ) {
+		$text     = trim( (string) $text );
+		$words    = self::COMPLEMENT_WORDS . '|unidade|su[ií]te';
+		$patterns = array(
+			'/^(?:' . $words . ')\.?\s*(?:n[º°o.]?\s*)?(?:\d|[a-z](?![\p{L}]))/iu',
+			'/^\d+\s*[º°ª]?\s*(?:andar|piso|pavimento)(?!\p{L})/iu',
+			'/^(?:fundos|frente|cobertura|t[ée]rreo)$/iu',
+			'/^\d+\s*[a-z]?$/i',
+		);
+		foreach ( $patterns as $pattern ) {
+			if ( preg_match( $pattern, $text ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Neighborhood and complement written together in address line 2: "Jardim Paulista apto 5", "Ap 12 - Centro",
+	 * "Centro (perto do mercado)", "Bairro: Centro", "Próximo ao mercado" (a direction, so a complement). Pure: unit
+	 * tested.
+	 *
+	 * @param string $line Address line 2.
+	 * @return array{0: string, 1: string} Neighborhood and complement.
+	 */
+	public static function line2_parts( $line ) {
+		$quarter = array();
+		$more    = array();
+		$line = (string) preg_replace( '/\s*\(([^)]*)\)/u', ' - $1', trim( wp_strip_all_tags( (string) $line ) ) );
+		foreach ( (array) preg_split( '/\s+[-\/]\s+|\s*;\s*/u', $line ) as $part ) {
+			$part = trim( (string) preg_replace( '/^(?:bairro|b\.)\s*:?\s+(?=\p{L})/iu', '', trim( (string) $part, " \t," ) ) );
+			if ( '' === $part ) {
+				continue;
+			}
+			if ( self::is_complement( $part ) || preg_match( '/^(?:' . self::REFERENCE_WORDS . ')(?!\p{L})/iu', $part ) || preg_match( '/^(?:' . self::COMPLEMENT_WORDS . ')\.?$/iu', $part ) ) {
+				$more[] = $part;
+			} elseif ( preg_match( '/^(.*?\p{L}.*?)[\s,]+((?:' . self::COMPLEMENT_WORDS . ')\.?\s*(?:n[º°o.]?\s*)?(?:\d|[a-z](?!\p{L})).*)$/iu', $part, $m ) ) {
+				$quarter[] = trim( $m[1], ' ,' );
+				$more[]    = trim( $m[2] );
+			} else {
+				$quarter[] = $part;
+			}
+		}
+		return array( implode( ' - ', $quarter ), implode( ', ', $more ) );
+	}
+
+	/**
+	 * House number as the label takes it, and a complement typed after it: "nº 123" is 123, "1.500" is 1500, "sem
+	 * número" and "0" are S/N, "123 apto 4" is 123 with "apto 4", a whole address yields its number, a complement
+	 * alone ("Apto 12", "Lote 5 Quadra 2") is no number but a complement, and a phone or CEP (8 digits or more) is no
+	 * number at all. Pure: unit tested.
+	 *
+	 * @param string $number Number field.
+	 * @return array{0: string, 1: string} Number and complement.
+	 */
+	public static function house_number( $number ) {
+		$number = trim( (string) preg_replace( '/^(?:nro\.?|nr\.?|num\.?|n[uú]mero|n\.?\s*[º°o]?\.?)\s*:?\s*(?=\d)/iu', '', trim( wp_strip_all_tags( (string) $number ) ) ) );
+		if ( preg_match( '/^\d{1,3}(?:\.\d{3})+$/', $number ) ) {
+			$number = str_replace( '.', '', $number );
+		}
+		if ( '' === $number || strlen( (string) preg_replace( '/\D/', '', $number ) ) >= 8 ) {
+			return array( '', '' );
+		}
+		if ( preg_match( '/^(?:s\.?\s*\/?\s*n\.?[º°o]?|sem\s+n(?:[uú]mero|[º°o.])?|0+|-+|x)$/iu', $number ) ) {
+			return array( 'S/N', '' );
+		}
+		if ( preg_match( '/^(\d+[A-Za-z]?)(?![\p{L}\d])[\s,]*(?:-\s*)?(.+)$/u', $number, $m ) && self::is_complement( $m[2] ) ) {
+			return array( $m[1], trim( $m[2], ' ,-' ) );
+		}
+		if ( preg_match( '/^(?:' . self::STREET_TYPES . ')\.?\s/iu', $number ) ) {
+			list( , $found, $more ) = self::street_number( $number, '' );
+			if ( '' !== $found ) {
+				return array( $found, $more );
+			}
+		}
+		if ( ! preg_match( '/^\d/', $number ) && ( self::is_complement( $number ) || preg_match( '/^(?:' . self::COMPLEMENT_WORDS . ')\.?(?!\p{L})/iu', $number ) ) ) {
+			return array( '', $number );
+		}
+		return array( $number, '' );
 	}
 
 	/**
@@ -148,7 +251,7 @@ class WC_Frenet_Labels_Payload {
 	 * @param WC_Order $order Order.
 	 * @return array<string, string>
 	 */
-	private static function meta_map( WC_Order $order ) {
+	public static function meta_map( WC_Order $order ) {
 		$out = array();
 		foreach ( $order->get_meta_data() as $m ) {
 			$d = $m->get_data();
@@ -160,25 +263,31 @@ class WC_Frenet_Labels_Payload {
 	}
 
 	/**
-	 * First non-empty Brazilian field, trying each group in order: Brazilian Market keys ("_shipping_number") and then
-	 * block-checkout additional fields ("_wc_shipping/<namespace>/shipping_number" or ".../billing_number",
-	 * "_wc_other/<namespace>/billing_cpf"). Pure: unit tested.
+	 * First non-empty Brazilian field, trying each group in order: block-checkout additional fields
+	 * ("_wc_shipping/<namespace>/shipping_number" or ".../billing_number", "_wc_other/<namespace>/billing_cpf"), which
+	 * WooCommerce keeps per group, and then Brazilian Market keys ("_shipping_number"), which some block plugins copy
+	 * from the wrong group. A value $accept refuses is skipped. Pure: unit tested.
 	 *
 	 * @param array<string, string> $meta   Order meta (key => value).
 	 * @param string                $name   cpf, cnpj, number or neighborhood.
 	 * @param array<int, string>    $groups billing, shipping and/or other, in order of preference.
+	 * @param callable|null         $accept Whether a trimmed value can be used (null = any).
 	 * @return string
 	 */
-	public static function br_field( array $meta, $name, array $groups ) {
+	public static function br_field( array $meta, $name, array $groups, $accept = null ) {
+		$usable = static function ( $value ) use ( $accept ) {
+			$value = trim( (string) $value );
+			return '' !== $value && ( null === $accept || $accept( $value ) );
+		};
 		foreach ( $groups as $g ) {
-			$key = "_{$g}_{$name}";
-			if ( isset( $meta[ $key ] ) && '' !== trim( $meta[ $key ] ) ) {
-				return trim( $meta[ $key ] );
-			}
 			foreach ( $meta as $key => $value ) {
-				if ( '' !== trim( $value ) && preg_match( '#^_wc_' . preg_quote( $g, '#' ) . '/[^/]+/(?:(?:billing|shipping)_)?' . preg_quote( $name, '#' ) . '$#', $key ) ) {
+				if ( $usable( $value ) && preg_match( '#^_wc_' . preg_quote( $g, '#' ) . '/[^/]+/(?:(?:billing|shipping)_)?' . preg_quote( $name, '#' ) . '$#', $key ) ) {
 					return trim( $value );
 				}
+			}
+			$key = "_{$g}_{$name}";
+			if ( isset( $meta[ $key ] ) && $usable( $meta[ $key ] ) ) {
+				return trim( $meta[ $key ] );
 			}
 		}
 		return '';
@@ -194,17 +303,24 @@ class WC_Frenet_Labels_Payload {
 	 * @return array{0: string, 1: string, 2: string}
 	 */
 	public static function street_number( $street, $number ) {
-		$street     = trim( (string) $street );
-		$number     = trim( (string) $number );
-		$complement = '';
+		$street                  = trim( wp_strip_all_tags( (string) $street ) );
+		list( $number, $typed )  = self::house_number( $number );
+		$complement              = '';
+		if ( '' !== $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?' . preg_quote( $number, '/' ) . '\s*$/iu', $street, $m ) && ! preg_match( '/^(?:' . self::STREET_TYPES . ')\.?$/iu', rtrim( $m[1], ' ,' ) ) ) {
+			$street = rtrim( $m[1], ' ,' );
+		}
 		if ( '' === $number && preg_match( '/^(.*?(?:\d+[A-Za-z]?|\bs\/?n))[\s,]*(?:-\s*)?((?:\d+\s*[º°ª]\s*)?(?:' . self::COMPLEMENT_WORDS . ')(?!\p{L}).*?)((?:\s+-\s+[^-]+)?)$/iu', $street, $m ) ) {
 			$street     = $m[1] . $m[3];
 			$complement = trim( $m[2], ' ,-' );
 		}
-		if ( '' === $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?(\d+[A-Za-z]?|s\/?n)\s*$/iu', $street, $m ) ) {
-			return array( rtrim( $m[1], ' ,' ), $m[2], $complement );
+		if ( '' === $number && preg_match( '/^(.+?)[\s,]+(?:n[º°o.]?\s*)?((?:km\.?\s*)?\d{1,3}(?:\.\d{3})+|(?:km\.?\s*)?\d+(?:-?[A-Za-z])?|s\/?n)\s*$/iu', $street, $m ) && ! preg_match( '/^(?:' . self::STREET_TYPES . ')\.?$/iu', rtrim( $m[1], ' ,' ) ) ) {
+			$found = preg_match( '/^s\/?n$/i', $m[2] ) ? 'S/N' : ( preg_match( '/^\d{1,3}(?:\.\d{3})+$/', $m[2] ) ? str_replace( '.', '', $m[2] ) : $m[2] );
+			return array( rtrim( $m[1], ' ,' ), $found, trim( $complement . ' ' . $typed ) );
 		}
-		return array( $street, $number, $complement );
+		if ( '' === $number && '' !== $typed ) {
+			$number = 'S/N';
+		}
+		return array( $street, $number, trim( $complement . ' ' . $typed ) );
 	}
 
 	/**
@@ -376,6 +492,10 @@ class WC_Frenet_Labels_Payload {
 		}
 		$address  = static function ( array $a ) {
 			list( $street, $number, $quarter, $complement ) = self::street_parts( $a['address_1'], $a['number'], $a['neighborhood'] );
+			if ( '' === $quarter && class_exists( 'WC_Frenet_Autofill' ) ) {
+				$found   = WC_Frenet_Autofill::lookup( $a['postcode'] );
+				$quarter = is_wp_error( $found ) ? '' : $found['district'];
+			}
 			return array(
 				'ZipCode'           => preg_replace( '/\D/', '', $a['postcode'] ),
 				'City'              => $a['city'],

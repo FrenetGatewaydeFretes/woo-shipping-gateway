@@ -339,6 +339,14 @@
 
 	/* ---------------------------------------------------------------- Configurações: automação */
 
+	document.querySelectorAll( '[data-frenet-map]' ).forEach( function ( select ) {
+		select.addEventListener( 'change', function () {
+			var option = select.options[ select.selectedIndex ];
+			var cell = select.closest( 'tr' ).querySelector( '[data-frenet-map-sample]' );
+			cell.textContent = ( option && option.getAttribute( 'data-sample' ) ) || '—';
+		} );
+	} );
+
 	var autoOn = document.querySelector( '[data-frenet-auto-on]' );
 	var autoConsent = document.querySelector( '[data-frenet-auto-consent]' );
 	var autoDialog = document.querySelector( '[data-frenet-auto-dialog]' );
@@ -1211,6 +1219,39 @@
 					input.setAttribute( 'aria-invalid', 'true' );
 					input.focus();
 				}
+			} );
+		} );
+		create.addEventListener( 'click', function ( e ) {
+			var save = e.target.closest( '[data-frenet-to-save]' );
+			if ( ! save ) {
+				return;
+			}
+			var row = save.closest( '[data-frenet-row]' );
+			var box = save.closest( '[data-frenet-to]' );
+			var msg = box.querySelector( '[data-frenet-to-msg]' );
+			var data = { order_id: row.getAttribute( 'data-order' ) };
+			box.querySelectorAll( '[data-frenet-to-field]' ).forEach( function ( input ) {
+				data[ input.getAttribute( 'data-frenet-to-field' ) ] = input.value;
+				input.removeAttribute( 'aria-invalid' );
+			} );
+			msg.textContent = '';
+			save.disabled = true;
+			post( 'recipient', data ).then( function ( res ) {
+				save.disabled = false;
+				if ( ! res.success ) {
+					msg.textContent = ( res.data && res.data.message ) || t.error;
+					var bad = box.querySelector( '[data-frenet-to-field="' + ( ( res.data && res.data.field ) || 'document' ) + '"]' );
+					bad.setAttribute( 'aria-invalid', 'true' );
+					bad.focus();
+					return;
+				}
+				box.querySelectorAll( '[data-frenet-to-field]' ).forEach( function ( input ) {
+					input.value = res.data[ input.getAttribute( 'data-frenet-to-field' ) ] || '';
+				} );
+				box.querySelector( '[data-frenet-to-summary]' ).textContent = res.data.summary;
+				box.classList.toggle( 'is-missing', !! res.data.problem );
+				box.querySelector( '.frenet-to__action' ).textContent = res.data.problem ? t.complete : t.edit;
+				msg.textContent = res.data.problem || t.saved;
 			} );
 		} );
 		// The rows come checked from the server: the bar must say so before the first click.

@@ -22,6 +22,7 @@ function wc_frenet_uninstall_site() {
 		'woocommerce_frenet_labels_auto_since',
 		'woocommerce_frenet_tracking_cursor',
 		'woocommerce_frenet_tracking_schedule',
+		'woocommerce_frenet_checkout_fields_seen',
 	);
 	foreach ( $options as $option ) {
 		delete_option( $option );

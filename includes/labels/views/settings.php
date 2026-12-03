@@ -182,6 +182,102 @@ if ( $frenet_left ) :
 		<?php endif; ?>
 	</section>
 
+	<?php
+	$frenet_sources = WC_Frenet_Field_Map::sources();
+	$frenet_samples = WC_Frenet_Field_Map::samples( array_keys( $frenet_sources ) );
+	$frenet_added   = WC_Frenet_Checkout_Fields::active();
+	$frenet_own     = WC_Frenet_Checkout_Fields::own_sources();
+	$frenet_roles   = WC_Frenet_Field_Map::labels();
+	$frenet_origins = array(
+		'core'    => __( 'WooCommerce', 'woo-shipping-gateway' ),
+		'classic' => __( 'Classic checkout', 'woo-shipping-gateway' ),
+		'block'   => __( 'Checkout block', 'woo-shipping-gateway' ),
+		'order'   => __( 'Found on recent orders', 'woo-shipping-gateway' ),
+	);
+	$frenet_suggested = false;
+	?>
+	<section class="frenet-card" id="frenet-fields-settings">
+		<h2><?php esc_html_e( 'Checkout fields', 'woo-shipping-gateway' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'CPF/CNPJ, number, neighborhood and complement are not WooCommerce fields: each Brazilian checkout plugin saves them under its own name. Tell Frenet which field holds each one, so the labels get them right.', 'woo-shipping-gateway' ); ?></p>
+		<input type="hidden" name="frenet_labels[checkout_fields]" value="no">
+		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[checkout_fields]" value="auto" <?php checked( 'no' !== $frenet_s['checkout_fields'] ); ?>> <span><?php esc_html_e( 'Add the missing fields to the checkout', 'woo-shipping-gateway' ); ?></span></label>
+		<p class="description">
+			<?php
+			if ( 'no' === $frenet_s['checkout_fields'] ) {
+				esc_html_e( 'Turned off: Frenet adds no field to the checkout.', 'woo-shipping-gateway' );
+			} elseif ( WC_Frenet_Checkout_Fields::other_plugin() ) {
+				esc_html_e( 'A Brazilian checkout plugin is active and asks for these fields, so Frenet adds none.', 'woo-shipping-gateway' );
+			} elseif ( ! WC_Frenet_Labels_Settings::ready() ) {
+				esc_html_e( 'Only while Frenet labels are enabled. Frenet adds CPF or CNPJ (required), number (required) and neighborhood, only those the checkout does not have yet, in the classic checkout, the checkout block and My Account.', 'woo-shipping-gateway' );
+			} elseif ( $frenet_added ) {
+				/* translators: %s: list of fields, e.g. "CPF or CNPJ, Number" */
+				echo esc_html( sprintf( __( 'Frenet is adding to the checkout: %s.', 'woo-shipping-gateway' ), implode( ', ', array_map( array( 'WC_Frenet_Checkout_Fields', 'name' ), $frenet_added ) ) ) );
+			} else {
+				esc_html_e( 'The checkout already has these fields, so Frenet adds none.', 'woo-shipping-gateway' );
+			}
+			?>
+		</p>
+		<div class="frenet-table-wrap">
+			<table class="frenet-table frenet-map">
+				<thead><tr>
+					<th scope="col"><?php esc_html_e( 'On the label', 'woo-shipping-gateway' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Checkout field', 'woo-shipping-gateway' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Last order', 'woo-shipping-gateway' ); ?></th>
+				</tr></thead>
+				<tbody>
+				<?php
+				foreach ( $frenet_roles as $frenet_role => $frenet_role_label ) :
+					$frenet_current = WC_Frenet_Field_Map::valid_source( $frenet_s[ 'map_' . $frenet_role ] );
+					$frenet_adds    = in_array( 'document_company' === $frenet_role ? 'document' : $frenet_role, $frenet_added, true );
+					$frenet_guess   = $frenet_adds ? '' : WC_Frenet_Field_Map::suggestion( $frenet_sources, $frenet_role, $frenet_own );
+					$frenet_pick = '' !== $frenet_current ? $frenet_current : $frenet_guess;
+					if ( '' === $frenet_current && '' !== $frenet_guess ) {
+						$frenet_suggested = true;
+					}
+					?>
+					<tr>
+						<th scope="row"><label for="frenet-map-<?php echo esc_attr( $frenet_role ); ?>"><?php echo esc_html( $frenet_role_label ); ?></label></th>
+						<td>
+							<select id="frenet-map-<?php echo esc_attr( $frenet_role ); ?>" name="frenet_labels[map_<?php echo esc_attr( $frenet_role ); ?>]" data-frenet-map>
+								<option value="" data-sample=""><?php echo esc_html( 'complement' === $frenet_role ? __( 'Automatic (address line 2)', 'woo-shipping-gateway' ) : __( 'Automatic (usual names)', 'woo-shipping-gateway' ) ); ?></option>
+								<?php
+								foreach ( $frenet_origins as $frenet_origin => $frenet_origin_label ) :
+									$frenet_options = wp_list_filter( $frenet_sources, array( 'origin' => $frenet_origin ) );
+									if ( ! $frenet_options ) {
+										continue;
+									}
+									?>
+									<optgroup label="<?php echo esc_attr( $frenet_origin_label ); ?>">
+										<?php foreach ( $frenet_options as $frenet_source => $frenet_info ) : ?>
+											<option value="<?php echo esc_attr( $frenet_source ); ?>" data-sample="<?php echo esc_attr( $frenet_samples[ $frenet_source ] ?? '' ); ?>" <?php selected( $frenet_pick, $frenet_source ); ?>>
+												<?php
+												$frenet_path = str_replace( '{group}', '…', (string) substr( $frenet_source, 5 ) );
+												$frenet_name = 'order' === $frenet_info['origin'] ? $frenet_info['label'] : $frenet_info['label'] . ' (' . $frenet_path . ')';
+												if ( in_array( $frenet_source, $frenet_own, true ) ) {
+													$frenet_name .= ' · Frenet';
+												} elseif ( $frenet_source === $frenet_guess && '' === $frenet_current ) {
+													$frenet_name .= ' · ' . __( 'suggested', 'woo-shipping-gateway' );
+												}
+												echo esc_html( $frenet_name );
+												?>
+											</option>
+										<?php endforeach; ?>
+									</optgroup>
+								<?php endforeach; ?>
+							</select>
+						</td>
+						<td class="frenet-muted" data-frenet-map-sample><?php echo esc_html( '' !== $frenet_pick ? ( $frenet_samples[ $frenet_pick ] ?? '—' ) : '—' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<?php if ( $frenet_suggested ) : ?>
+			<p class="frenet-note" role="note"><?php esc_html_e( 'The fields marked "suggested" were recognized by their names. Check the last order column and save to confirm them.', 'woo-shipping-gateway' ); ?></p>
+		<?php endif; ?>
+		<p class="description"><?php esc_html_e( 'Automatic tries the names used by Brazilian Market and the most common plugins (cpf, cnpj, cpf_cnpj, taxvat, number, numero, neighborhood, bairro). Without a neighborhood field, address line 2 is the neighborhood unless it reads like a complement ("Apto 12", "Bloco B"). On the Create shipment screen you can still complete the recipient of each order.', 'woo-shipping-gateway' ); ?></p>
+	</section>
+
 	<section class="frenet-card" id="frenet-tracking-settings">
 		<h2><?php esc_html_e( 'Tracking', 'woo-shipping-gateway' ); ?></h2>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_sync]" value="1" <?php checked( 'yes', $frenet_s['tracking_sync'] ); ?>> <span><?php esc_html_e( 'Check the tracking automatically every hour', 'woo-shipping-gateway' ); ?></span></label>

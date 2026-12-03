@@ -104,7 +104,9 @@ endif;
 				<tr<?php echo $frenet_issue ? ' class="is-failed"' : ''; ?> data-frenet-row data-order="<?php echo esc_attr( (string) $frenet_order->get_id() ); ?>">
 					<th scope="row" class="check-column"><input type="checkbox" data-frenet-pick checked aria-label="<?php /* translators: %s: order number */ echo esc_attr( sprintf( __( 'Select order %s', 'woo-shipping-gateway' ), $frenet_order->get_order_number() ) ); ?>"></th>
 					<td><a href="<?php echo esc_url( $frenet_order->get_edit_order_url() ); ?>">#<?php echo esc_html( $frenet_order->get_order_number() ); ?></a><br><span class="frenet-muted"><?php echo esc_html( $frenet_to['name'] ); ?></span></td>
-					<td><?php echo esc_html( trim( $frenet_to['city'] . ' / ' . $frenet_to['state'], ' /' ) ); ?><br><span class="frenet-muted">CEP <?php echo esc_html( $frenet_to['postcode'] ); ?></span></td>
+					<td><?php echo esc_html( trim( $frenet_to['city'] . ' / ' . $frenet_to['state'], ' /' ) ); ?><br><span class="frenet-muted">CEP <?php echo esc_html( $frenet_to['postcode'] ); ?></span>
+						<?php WC_Frenet_Labels_Admin::view( 'recipient', array( 'to' => $frenet_to ) ); ?>
+					</td>
 					<td><?php echo esc_html( wc_format_localized_decimal( (string) round( $frenet_weight, 3 ) ) ); ?> kg<br><span class="frenet-muted"><?php /* translators: %d: items */ echo esc_html( sprintf( _n( '%d item', '%d items', $frenet_count, 'woo-shipping-gateway' ), $frenet_count ) ); ?></span>
 						<?php
 						if ( '' !== $frenet_asks ) :

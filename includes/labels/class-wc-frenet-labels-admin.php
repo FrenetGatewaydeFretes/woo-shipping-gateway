@@ -35,7 +35,7 @@ class WC_Frenet_Labels_Admin {
 		add_action( 'admin_post_frenet_labels_save', array( __CLASS__, 'save_settings' ) );
 		add_action( 'admin_post_frenet_labels_print', array( __CLASS__, 'print_pdf' ) );
 		add_action( 'admin_post_frenet_labels_deposit', array( __CLASS__, 'deposit' ) );
-		foreach ( array( 'quote', 'create', 'pay', 'cancel', 'nfe', 'tracking', 'wallet', 'branches', 'default_branch', 'dropoff_default' ) as $action ) {
+		foreach ( array( 'quote', 'create', 'pay', 'cancel', 'nfe', 'recipient', 'tracking', 'wallet', 'branches', 'default_branch', 'dropoff_default' ) as $action ) {
 			add_action( 'wp_ajax_frenet_labels_' . $action, array( __CLASS__, 'ajax_' . $action ) );
 		}
 		foreach ( array( 'edit-shop_order', 'woocommerce_page_wc-orders' ) as $screen ) {
@@ -147,7 +147,35 @@ class WC_Frenet_Labels_Admin {
 	public static function view( $name, array $vars = array() ) {
 		$order = $vars['order'] ?? null;
 		$issue = $vars['issue'] ?? null;
+		$to    = $vars['to'] ?? null;
 		include __DIR__ . '/views/' . $name . '.php';
+	}
+
+	/**
+	 * Recipient fields as the shipment screen shows them: what goes on the label, what is missing and a one-line summary.
+	 *
+	 * @param array<string, string> $to Recipient from WC_Frenet_Labels_Payload::recipient().
+	 * @return array{document: string, number: string, neighborhood: string, complement: string, problem: string, summary: string}
+	 */
+	public static function recipient_fields( array $to ) {
+		list( , $number, $neighborhood, $more ) = WC_Frenet_Labels_Payload::street_parts( $to['address_1'], $to['number'], $to['neighborhood'] );
+		$document                               = WC_Frenet_Labels_Payload::document( $to['document'] );
+		$parts                                  = array(
+			WC_Frenet_Labels_Payload::valid_document( $document ) ? 'CPF/CNPJ ' . WC_Frenet_Field_Map::mask( $document ) : __( 'no CPF/CNPJ', 'woo-shipping-gateway' ),
+			/* translators: %s: house number */
+			'' !== $number ? sprintf( __( 'no. %s', 'woo-shipping-gateway' ), $number ) : __( 'no number', 'woo-shipping-gateway' ),
+		);
+		if ( '' !== $neighborhood ) {
+			$parts[] = $neighborhood;
+		}
+		return array(
+			'document'     => $document,
+			'number'       => $number,
+			'neighborhood' => $neighborhood,
+			'complement'   => implode( ', ', array_filter( array( trim( $to['address_2'] ), $more ), 'strlen' ) ),
+			'problem'      => WC_Frenet_Labels_Service::recipient_problem( $to ),
+			'summary'      => implode( ' · ', $parts ),
+		);
 	}
 
 	/**
@@ -268,6 +296,8 @@ class WC_Frenet_Labels_Admin {
 			/* translators: 1: number of labels, 2: total amount */
 			'payButton'     => $plural( _n_noop( 'Pay %1$d label · %2$s', 'Pay %1$d labels · %2$s', 'woo-shipping-gateway' ) ),
 			'saved'         => __( 'Saved', 'woo-shipping-gateway' ),
+			'complete'      => __( 'Complete', 'woo-shipping-gateway' ),
+			'edit'          => __( 'Edit', 'woo-shipping-gateway' ),
 			// Ponto de postagem.
 			'noDefault'     => __( 'No default point', 'woo-shipping-gateway' ),
 			'change'        => __( 'Change', 'woo-shipping-gateway' ),
@@ -510,6 +540,60 @@ class WC_Frenet_Labels_Admin {
 		$order->update_meta_data( WC_Frenet_Labels_Nfe::META, $parsed['key'] );
 		$order->save();
 		wp_send_json_success( array( 'summary' => WC_Frenet_Labels_Nfe::summary( $parsed ) ) );
+	}
+
+	/**
+	 * Recipient fields typed on the shipment screen: only what changed is kept on the order, an emptied field goes
+	 * back to the order's own value.
+	 *
+	 * @return void
+	 */
+	public static function ajax_recipient() {
+		self::guard();
+		$order   = self::request_order();
+		$current = self::recipient_fields( WC_Frenet_Labels_Payload::recipient( $order ) );
+		$changed = false;
+		foreach ( array( 'document', 'number', 'neighborhood', 'complement' ) as $role ) {
+			$value = sanitize_text_field( wp_unslash( $_POST[ $role ] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+			if ( 'document' === $role ) {
+				$value = WC_Frenet_Labels_Payload::document( $value );
+				if ( '' !== $value && ! WC_Frenet_Br_Document::is_valid( $value ) ) {
+					wp_send_json_error(
+						array(
+							'message' => __( 'Enter a valid CPF or CNPJ.', 'woo-shipping-gateway' ),
+							'field'   => $role,
+						)
+					);
+				}
+			}
+			$value = trim( $value );
+			if ( 'document' !== $role && '' !== $value && ! WC_Frenet_Field_Map::accepts( $role, $value ) ) {
+				$messages = array(
+					'number'       => __( 'Enter the house number, or S/N when there is none. A phone or CEP is not a house number.', 'woo-shipping-gateway' ),
+					'neighborhood' => __( 'Enter the name of the neighborhood.', 'woo-shipping-gateway' ),
+					'complement'   => __( 'The complement cannot hold a phone or a document.', 'woo-shipping-gateway' ),
+				);
+				wp_send_json_error(
+					array(
+						'message' => $messages[ $role ],
+						'field'   => $role,
+					)
+				);
+			}
+			if ( $value === $current[ $role ] ) {
+				continue;
+			}
+			if ( '' === $value ) {
+				$order->delete_meta_data( WC_Frenet_Field_Map::OVERRIDE . $role );
+			} else {
+				$order->update_meta_data( WC_Frenet_Field_Map::OVERRIDE . $role, $value );
+			}
+			$changed = true;
+		}
+		if ( $changed ) {
+			$order->save();
+		}
+		wp_send_json_success( self::recipient_fields( WC_Frenet_Labels_Payload::recipient( $order ) ) );
 	}
 
 	/**
