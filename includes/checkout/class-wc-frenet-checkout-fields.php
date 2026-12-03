@@ -33,6 +33,8 @@ class WC_Frenet_Checkout_Fields {
 		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'billing' ), 100 );
 		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'shipping' ), 100 );
 		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'drop_covered' ), 100000 );
+		add_filter( 'woocommerce_billing_fields', array( __CLASS__, 'drop_covered_billing' ), 100000 );
+		add_filter( 'woocommerce_shipping_fields', array( __CLASS__, 'drop_covered_shipping' ), 100000 );
 		add_action( 'woocommerce_after_checkout_validation', array( __CLASS__, 'validate_classic' ), 10, 2 );
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'mirror_classic' ) );
 		add_action( 'woocommerce_checkout_order_processed', array( 'WC_Frenet_Field_Map', 'remember_classic_fields' ) );
@@ -290,26 +292,58 @@ class WC_Frenet_Checkout_Fields {
 	public static function drop_covered( $fields ) {
 		$fields = (array) $fields;
 		foreach ( array( 'billing', 'shipping' ) as $group ) {
-			$labels = array();
-			foreach ( (array) ( $fields[ $group ] ?? array() ) as $key => $field ) {
-				if ( empty( $field['frenet'] ) && ! in_array( substr( (string) $key, strlen( $group ) + 1 ), WC_Frenet_Field_Map::CORE, true ) ) {
-					$labels[ (string) $key ] = (string) ( $field['label'] ?? '' );
+			$fields[ $group ] = self::drop_covered_group( (array) ( $fields[ $group ] ?? array() ), $group );
+		}
+		return $fields;
+	}
+
+	/**
+	 * Same as drop_covered() for the billing form alone (My Account, where plugins add theirs to this filter).
+	 *
+	 * @param array<string, array<string, mixed>> $fields Billing fields.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function drop_covered_billing( $fields ) {
+		return self::drop_covered_group( (array) $fields, 'billing' );
+	}
+
+	/**
+	 * Same as drop_covered() for the shipping form alone.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Shipping fields.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function drop_covered_shipping( $fields ) {
+		return self::drop_covered_group( (array) $fields, 'shipping' );
+	}
+
+	/**
+	 * Fields of one form without the ones Frenet added for data another field there already asks for.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Fields.
+	 * @param string                              $group  billing or shipping.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function drop_covered_group( array $fields, $group ) {
+		$labels = array();
+		foreach ( $fields as $key => $field ) {
+			if ( empty( $field['frenet'] ) && ! in_array( substr( (string) $key, strlen( $group ) + 1 ), WC_Frenet_Field_Map::CORE, true ) ) {
+				$labels[ (string) $key ] = (string) ( $field['label'] ?? '' );
+			}
+		}
+		if ( is_admin() ) {
+			foreach ( WC_Frenet_Field_Map::remembered_classic_fields() as $source => $label ) {
+				if ( false !== strpos( $source, "_{$group}_" ) || false !== strpos( $source, '{group}' ) ) {
+					$labels[ $source ] = $label;
 				}
 			}
-			if ( is_admin() ) {
-				foreach ( WC_Frenet_Field_Map::remembered_classic_fields() as $source => $label ) {
-					if ( false !== strpos( $source, "_{$group}_" ) || false !== strpos( $source, '{group}' ) ) {
-						$labels[ $source ] = $label;
-					}
-				}
-			}
-			$covered = self::covered( $labels );
-			foreach ( (array) ( $fields[ $group ] ?? array() ) as $key => $field ) {
-				if ( ! empty( $field['frenet'] ) && in_array( $field['frenet'], $covered, true ) ) {
-					unset( $fields[ $group ][ $key ] );
-					if ( 'billing' === $group ) {
-						unset( self::$added[ $field['frenet'] ] );
-					}
+		}
+		$covered = self::covered( $labels );
+		foreach ( $fields as $key => $field ) {
+			if ( ! empty( $field['frenet'] ) && in_array( $field['frenet'], $covered, true ) ) {
+				unset( $fields[ $key ] );
+				if ( 'billing' === $group ) {
+					unset( self::$added[ $field['frenet'] ] );
 				}
 			}
 		}
