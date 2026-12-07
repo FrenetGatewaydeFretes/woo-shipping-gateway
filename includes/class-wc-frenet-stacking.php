@@ -83,7 +83,7 @@ class WC_Frenet_Stacking {
 			woocommerce_wp_text_input(
 				array(
 					'id'                => "{$key}_{$loop}",
-					'name'              => "{$key}[{$loop}]",
+					'name'              => "variable{$key}[{$loop}]",
 					'value'             => (string) $product->get_meta( $key ),
 					'label'             => $spec['label'],
 					'placeholder'       => __( 'Same as parent', 'woo-shipping-gateway' ),
@@ -111,7 +111,7 @@ class WC_Frenet_Stacking {
 		}
 		$changed = self::store( $product, self::META_ENABLED, isset( $_POST[ self::META_ENABLED ] ) ? 'yes' : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 		foreach ( array_keys( self::field_specs() ) as $key ) {
-			$raw     = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+			$raw     = isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 			$changed = self::store( $product, $key, $raw ) || $changed;
 		}
 		self::refresh_rates( $changed );
@@ -127,10 +127,12 @@ class WC_Frenet_Stacking {
 	public static function save_variation( $variation, $i ) {
 		$changed = false;
 		foreach ( array_keys( self::field_specs() ) as $key ) {
-			if ( ! isset( $_POST[ $key ][ $i ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
+			$group  = $_POST[ 'variable' . $key ] ?? null; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- WooCommerce verified the variations form; sanitized below.
+			$posted = is_array( $group ) ? ( $group[ $i ] ?? null ) : null;
+			if ( ! is_string( $posted ) ) {
 				continue;
 			}
-			$changed = self::store( $variation, $key, sanitize_text_field( wp_unslash( $_POST[ $key ][ $i ] ) ) ) || $changed; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
+			$changed = self::store( $variation, $key, sanitize_text_field( wp_unslash( $posted ) ) ) || $changed;
 		}
 		self::refresh_rates( $changed );
 	}
