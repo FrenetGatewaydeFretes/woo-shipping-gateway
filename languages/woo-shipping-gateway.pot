@@ -106,7 +106,7 @@ msgstr ""
 
 #. translators: %d: number of working days until delivery
 #: includes/class-wc-frenet-shipping-simulator.php:38
-#: includes/class-wc-frenet.php:637
+#: includes/class-wc-frenet.php:663
 #, php-format
 msgid "Delivery in %d working day"
 msgid_plural "Delivery in %d working days"
@@ -130,227 +130,227 @@ msgstr ""
 msgid "Cost"
 msgstr ""
 
-#: includes/class-wc-frenet.php:72
-#: includes/class-wc-frenet.php:198
+#: includes/class-wc-frenet.php:73
+#: includes/class-wc-frenet.php:200
 msgid "Frenet"
 msgstr ""
 
-#: includes/class-wc-frenet.php:188
+#: includes/class-wc-frenet.php:190
 msgid "Enable/Disable"
 msgstr ""
 
-#: includes/class-wc-frenet.php:190
+#: includes/class-wc-frenet.php:192
 msgid "Enable this shipping method"
 msgstr ""
 
-#: includes/class-wc-frenet.php:194
+#: includes/class-wc-frenet.php:196
 msgid "Title"
 msgstr ""
 
-#: includes/class-wc-frenet.php:196
+#: includes/class-wc-frenet.php:198
 msgid "This controls the title which the user sees during checkout."
 msgstr ""
 
-#: includes/class-wc-frenet.php:201
+#: includes/class-wc-frenet.php:203
 msgid "Origin Zip Code"
 msgstr ""
 
-#: includes/class-wc-frenet.php:203
+#: includes/class-wc-frenet.php:205
 msgid "Zip Code from where the requests are sent."
 msgstr ""
 
-#: includes/class-wc-frenet.php:207
+#: includes/class-wc-frenet.php:209
 msgid "Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:209
+#: includes/class-wc-frenet.php:211
 msgid "Select a shipping class to use with this method."
 msgstr ""
 
-#: includes/class-wc-frenet.php:215
+#: includes/class-wc-frenet.php:217
 msgid "Shipping Simulator"
 msgstr ""
 
-#: includes/class-wc-frenet.php:217
-#: includes/class-wc-frenet.php:238
-#: includes/class-wc-frenet.php:289
+#: includes/class-wc-frenet.php:219
+#: includes/class-wc-frenet.php:240
+#: includes/class-wc-frenet.php:291
 msgid "Enable"
 msgstr ""
 
-#: includes/class-wc-frenet.php:219
+#: includes/class-wc-frenet.php:221
 msgid "Correios Automático already shows its shipping calculator on the product page, with the Frenet rates, so the Frenet simulator stays hidden. To use the Frenet one, turn off the calculator in Correios Automático settings."
 msgstr ""
 
-#: includes/class-wc-frenet.php:220
+#: includes/class-wc-frenet.php:222
 msgid "Display shipping simulator in single product"
 msgstr ""
 
-#: includes/class-wc-frenet.php:225
+#: includes/class-wc-frenet.php:227
 msgid "Simulator Quote Limit"
 msgstr ""
 
-#: includes/class-wc-frenet.php:227
+#: includes/class-wc-frenet.php:229
 msgid "Maximum number of quotes the product page shipping simulator allows per visitor (IP address) per minute. Protects your Frenet API quota from abuse. Use 0 for no limit."
 msgstr ""
 
-#: includes/class-wc-frenet.php:236
+#: includes/class-wc-frenet.php:238
 msgid "Estimated delivery"
 msgstr ""
 
-#: includes/class-wc-frenet.php:239
+#: includes/class-wc-frenet.php:241
 msgid "Display date of estimated delivery."
 msgstr ""
 
-#: includes/class-wc-frenet.php:244
+#: includes/class-wc-frenet.php:246
 msgid "Additional days"
 msgstr ""
 
-#: includes/class-wc-frenet.php:246
+#: includes/class-wc-frenet.php:248
 msgid "Additional days to the estimated delivery."
 msgstr ""
 
-#: includes/class-wc-frenet.php:252
+#: includes/class-wc-frenet.php:254
 msgid "Token"
 msgstr ""
 
-#: includes/class-wc-frenet.php:254
+#: includes/class-wc-frenet.php:256
 msgid "Your Frenet token."
 msgstr ""
 
-#: includes/class-wc-frenet.php:258
+#: includes/class-wc-frenet.php:260
 msgid "Request Timeout (seconds)"
 msgstr ""
 
-#: includes/class-wc-frenet.php:260
+#: includes/class-wc-frenet.php:262
 msgid "How long to wait for the Frenet API to respond before giving up and retrying. Recommended: between 2 and 10 seconds."
 msgstr ""
 
-#: includes/class-wc-frenet.php:270
+#: includes/class-wc-frenet.php:272
 msgid "Request Attempts"
 msgstr ""
 
-#: includes/class-wc-frenet.php:272
+#: includes/class-wc-frenet.php:274
 msgid "How many times to try the Frenet API before giving up (1 = no retry). Each attempt can take up to the Request Timeout above, so the worst case is Attempts × Timeout."
 msgstr ""
 
-#: includes/class-wc-frenet.php:282
+#: includes/class-wc-frenet.php:284
 msgid "Virtual Products"
 msgstr ""
 
-#: includes/class-wc-frenet.php:284
+#: includes/class-wc-frenet.php:286
 msgid "Charges a fixed fee as shipping on orders with virtual products, such as a processing fee. When the cart has only virtual products, the fee is the only shipping option; with physical products, it is added to every Frenet quote."
 msgstr ""
 
-#: includes/class-wc-frenet.php:287
+#: includes/class-wc-frenet.php:289
 msgid "Virtual Products Fee"
 msgstr ""
 
-#: includes/class-wc-frenet.php:290
+#: includes/class-wc-frenet.php:292
 msgid "Charge a fixed fee as shipping when the cart has virtual products."
 msgstr ""
 
-#: includes/class-wc-frenet.php:295
+#: includes/class-wc-frenet.php:297
 msgid "Virtual Products Fee Amount"
 msgstr ""
 
-#: includes/class-wc-frenet.php:297
+#: includes/class-wc-frenet.php:299
 msgid "Fixed amount charged once per order. The fee is only charged when the amount is greater than zero."
 msgstr ""
 
-#: includes/class-wc-frenet.php:302
+#: includes/class-wc-frenet.php:304
 msgid "Virtual Products Fee Name"
 msgstr ""
 
-#: includes/class-wc-frenet.php:304
+#: includes/class-wc-frenet.php:306
 msgid "Name of the fee shown to the customer in the cart, checkout and order."
 msgstr ""
 
-#: includes/class-wc-frenet.php:306
-#: includes/class-wc-frenet.php:575
+#: includes/class-wc-frenet.php:308
+#: includes/class-wc-frenet.php:601
 msgid "Order processing fee"
 msgstr ""
 
-#: includes/class-wc-frenet.php:309
+#: includes/class-wc-frenet.php:311
 msgid "Package Standard"
 msgstr ""
 
-#: includes/class-wc-frenet.php:311
+#: includes/class-wc-frenet.php:313
 msgid "Sets a minimum measure for the package."
 msgstr ""
 
-#: includes/class-wc-frenet.php:315
+#: includes/class-wc-frenet.php:317
 msgid "Minimum Height"
 msgstr ""
 
-#: includes/class-wc-frenet.php:317
+#: includes/class-wc-frenet.php:319
 msgid "Minimum height of the package. Frenet needs at least 2 cm."
 msgstr ""
 
-#: includes/class-wc-frenet.php:322
+#: includes/class-wc-frenet.php:324
 msgid "Minimum Width"
 msgstr ""
 
-#: includes/class-wc-frenet.php:324
+#: includes/class-wc-frenet.php:326
 msgid "Minimum width of the package. Frenet needs at least 11 cm."
 msgstr ""
 
-#: includes/class-wc-frenet.php:329
+#: includes/class-wc-frenet.php:331
 msgid "Minimum Length"
 msgstr ""
 
-#: includes/class-wc-frenet.php:331
+#: includes/class-wc-frenet.php:333
 msgid "Minimum length of the package. Frenet needs at least 16 cm."
 msgstr ""
 
-#: includes/class-wc-frenet.php:336
+#: includes/class-wc-frenet.php:350
 msgid "Testing"
 msgstr ""
 
-#: includes/class-wc-frenet.php:340
+#: includes/class-wc-frenet.php:354
 msgid "Debug Log"
 msgstr ""
 
-#: includes/class-wc-frenet.php:342
+#: includes/class-wc-frenet.php:356
 msgid "Enable logging"
 msgstr ""
 
 #. translators: %s: path of the Frenet log file
-#: includes/class-wc-frenet.php:345
+#: includes/class-wc-frenet.php:359
 #, php-format
 msgid "Log Frenet events, such as WebServices requests, inside %s. Quote failures are always logged to the WooCommerce log regardless of this setting."
 msgstr ""
 
 #. translators: 1: submitted value, 2: minimum allowed, 3: maximum allowed, 4: value actually saved
-#: includes/class-wc-frenet.php:372
+#: includes/class-wc-frenet.php:398
 #, php-format
 msgid "Frenet: Request Timeout must be between %2$d and %3$d seconds. %1$d was adjusted to %4$d."
 msgstr ""
 
 #. translators: 1: submitted value, 2: minimum allowed, 3: maximum allowed, 4: value actually saved
-#: includes/class-wc-frenet.php:403
+#: includes/class-wc-frenet.php:429
 #, php-format
 msgid "Frenet: Request Attempts must be between %2$d and %3$d. %1$d was adjusted to %4$d."
 msgstr ""
 
-#: includes/class-wc-frenet.php:422
+#: includes/class-wc-frenet.php:448
 msgid "Frenet is a brazilian delivery method."
 msgstr ""
 
 #. translators: 1: shipping service, 2: virtual products fee name, 3: virtual products fee amount
-#: includes/class-wc-frenet.php:591
+#: includes/class-wc-frenet.php:617
 #, php-format
 msgid "%1$s + %2$s (%3$s)"
 msgstr ""
 
-#: includes/class-wc-frenet.php:832
+#: includes/class-wc-frenet.php:870
 msgid "Any Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:833
+#: includes/class-wc-frenet.php:871
 msgid "No Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:1035
+#: includes/class-wc-frenet.php:1080
 msgid "Frenet shipping quote is currently unavailable. Refresh the page or re-enter the zip code to try again, or select another shipping method."
 msgstr ""
 
@@ -3032,12 +3032,12 @@ msgid "Only used when the parent product is stackable."
 msgstr ""
 
 #. translators: %s: dimension unit, such as cm
-#: includes/class-wc-frenet-stacking.php:251
+#: includes/class-wc-frenet-stacking.php:291
 #, php-format
 msgid "Height added per stacked unit (%s)"
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:252
+#: includes/class-wc-frenet-stacking.php:292
 msgid ""
 "How much the package grows in height for each unit after the first. "
 "Example: a 15 cm vase that fits inside the one below and sticks out 3 cm "
@@ -3045,20 +3045,20 @@ msgid ""
 msgstr ""
 
 #. translators: %s: weight unit, such as kg
-#: includes/class-wc-frenet-stacking.php:257
+#: includes/class-wc-frenet-stacking.php:297
 #, php-format
 msgid "Weight added per stacked unit (%s)"
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:258
+#: includes/class-wc-frenet-stacking.php:298
 msgid "Weight added for each unit after the first. Empty: the product weight."
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:262
+#: includes/class-wc-frenet-stacking.php:302
 msgid "Maximum units per stack"
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:263
+#: includes/class-wc-frenet-stacking.php:303
 msgid ""
 "Units above this start a new stack in the same order. Empty: no limit, "
 "besides the maximum stack height of the Frenet shipping method."
