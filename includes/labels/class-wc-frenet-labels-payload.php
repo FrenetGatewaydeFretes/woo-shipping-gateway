@@ -462,14 +462,15 @@ class WC_Frenet_Labels_Payload {
 		$hei    = 0.0;
 		$max    = WC_Frenet_Stacking::max_height( self::method_settings( $order ) );
 		foreach ( self::items( $order ) as $i ) {
-			$box     = null === WC_Frenet_Stacking::config( $i['product'] )
-				? array(
+			$pieces  = WC_Frenet_Stacking::pieces( $i['product'], $i['height'], $i['weight'], $i['qty'], $max );
+			$box     = WC_Frenet_Stacking::stacked( $pieces )
+				? WC_Frenet_Stacking::block( $i, $pieces )
+				: array(
 					'length' => $i['length'],
 					'width'  => $i['width'],
 					'height' => $i['height'] * $i['qty'],
 					'weight' => $i['weight'] * $i['qty'],
-				)
-				: WC_Frenet_Stacking::block( $i, WC_Frenet_Stacking::pieces( $i['product'], $i['height'], $i['weight'], $i['qty'], $max ) );
+				);
 			$len     = max( $len, $box['length'] );
 			$wid     = max( $wid, $box['width'] );
 			$hei    += $box['height'];

@@ -807,7 +807,7 @@ class WC_Frenet extends WC_Shipping_Method {
                     }
 
                     $pieces = WC_Frenet_Stacking::pieces( $product, $_height, $_weight, $qty, $this->stack_max_height );
-                    $stacked = $stacked || array( 1 ) !== array_column( $pieces, 'units' );
+                    $stacked = $stacked || WC_Frenet_Stacking::stacked( $pieces );
                     foreach ( $pieces as $piece ) {
                         $pieceItem = clone $shippingItem;
                         $pieceItem->Height = $piece['height'];

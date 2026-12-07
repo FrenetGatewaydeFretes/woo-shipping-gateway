@@ -146,10 +146,10 @@ class WC_Frenet_Stacking {
 
 	/**
 	 * Stack settings of a product in kg and cm, or null when it does not stack. A variation follows its parent's
-	 * checkbox and uses the parent's value for each of its empty fields.
+	 * checkbox and uses the parent's value for each of its empty fields. Height and weight are null when not set.
 	 *
 	 * @param WC_Product|null $product Product or variation.
-	 * @return array{height: float, weight: float|null, max: int}|null
+	 * @return array{height: float|null, weight: float|null, max: int}|null
 	 */
 	public static function config( $product ) {
 		if ( ! $product instanceof WC_Product ) {
@@ -164,9 +164,10 @@ class WC_Frenet_Stacking {
 			$own = (string) $product->get_meta( $key );
 			return '' === $own && $parent instanceof WC_Product ? (string) $parent->get_meta( $key ) : $own;
 		};
+		$height = $value( self::META_HEIGHT );
 		$weight = $value( self::META_WEIGHT );
 		return array(
-			'height' => max( 0.0, (float) wc_get_dimension( (float) $value( self::META_HEIGHT ), 'cm' ) ),
+			'height' => '' === $height ? null : max( 0.0, (float) wc_get_dimension( (float) $height, 'cm' ) ),
 			'weight' => '' === $weight ? null : max( 0.0, (float) wc_get_weight( (float) $weight, 'kg' ) ),
 			'max'    => max( 0, (int) $value( self::META_MAX ) ),
 		);
@@ -174,7 +175,8 @@ class WC_Frenet_Stacking {
 
 	/**
 	 * Packages that carry $qty units of a product: one row per distinct package, with how many of it.
-	 * A product that does not stack, or a fractional quantity, is one row with the unit sizes and $qty as given.
+	 * A product that does not stack, units that do not nest (no height added, or as much as a unit's height) and a
+	 * fractional quantity are one row with the unit sizes and $qty as given.
 	 *
 	 * @param WC_Product|null $product    Product or variation.
 	 * @param float           $height     Height of one unit, in cm.
@@ -185,7 +187,7 @@ class WC_Frenet_Stacking {
 	 */
 	public static function pieces( $product, $height, $weight, $qty, $max_height ) {
 		$config = $qty < 2 || floor( (float) $qty ) !== (float) $qty ? null : self::config( $product );
-		if ( null === $config ) {
+		if ( null === $config || null === $config['height'] || $config['height'] >= (float) $height ) {
 			return array(
 				array(
 					'height' => (float) $height,
@@ -196,6 +198,16 @@ class WC_Frenet_Stacking {
 			);
 		}
 		return self::stacks( (float) $height, (float) $weight, (int) $qty, $config, (float) $max_height );
+	}
+
+	/**
+	 * Whether pieces() stacked any unit, rather than sending every unit on its own.
+	 *
+	 * @param array<int, array<string, int|float>> $pieces pieces() result.
+	 * @return bool
+	 */
+	public static function stacked( array $pieces ) {
+		return max( array_merge( array( 1 ), array_column( $pieces, 'units' ) ) ) > 1;
 	}
 
 	/**
@@ -289,7 +301,7 @@ class WC_Frenet_Stacking {
 			self::META_HEIGHT => array(
 				/* translators: %s: dimension unit, such as cm */
 				'label'       => sprintf( __( 'Height added per stacked unit (%s)', 'woo-shipping-gateway' ), $dim ),
-				'description' => __( 'How much the package grows in height for each unit after the first. Example: a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3; one that only stacks adds 15.', 'woo-shipping-gateway' ),
+				'description' => __( 'How much the package grows in height for each unit after the first. Example: a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3. Empty, or as much as the product height: the units go to Frenet as usual, since stacking them without nesting saves no space.', 'woo-shipping-gateway' ),
 				'kind'        => 'height',
 			),
 			self::META_WEIGHT => array(
