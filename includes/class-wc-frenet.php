@@ -706,6 +706,8 @@ class WC_Frenet extends WC_Shipping_Method {
 
             // product array
             $shippingItemArray = array();
+            $unstackedArray = array();
+            $stacked = false;
             $count = 0;
 
             $shipmentInvoiceValue=0;
@@ -804,7 +806,9 @@ class WC_Frenet extends WC_Shipping_Method {
                         $this->log->add( $this->id, 'shippingItem: ' . wp_json_encode($shippingItem, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
                     }
 
-                    foreach ( WC_Frenet_Stacking::pieces( $product, $_height, $_weight, $qty, $this->stack_max_height ) as $piece ) {
+                    $pieces = WC_Frenet_Stacking::pieces( $product, $_height, $_weight, $qty, $this->stack_max_height );
+                    $stacked = $stacked || array( 1 ) !== array_column( $pieces, 'units' );
+                    foreach ( $pieces as $piece ) {
                         $pieceItem = clone $shippingItem;
                         $pieceItem->Height = $piece['height'];
                         $pieceItem->Weight = $piece['weight'];
@@ -812,6 +816,9 @@ class WC_Frenet extends WC_Shipping_Method {
                         $shippingItemArray[$count] = $pieceItem;
                         $count++;
                     }
+                    $unitItem = clone $shippingItem;
+                    $unitItem->Quantity = $qty;
+                    $unstackedArray[] = $unitItem;
                 }
             }
 
@@ -842,7 +849,7 @@ class WC_Frenet extends WC_Shipping_Method {
                 'ShippingItemArray' => $shippingItemArray,
                 'RecipientCountry' => $RecipientCountry
             );
-            $values = $this->requestJson($serviceParam, $context);
+            $values = $this->requestJson( $serviceParam, $context, $stacked ? $unstackedArray : array() );
         } catch ( Throwable $e ) {
             // Catches Throwable, not just Exception: a TypeError or other Error must not turn
             // into a fatal error / white screen on the cart or checkout page.
@@ -915,9 +922,10 @@ class WC_Frenet extends WC_Shipping_Method {
      *
      * @param array  $serviceParam
      * @param string $context Identifies which cart/session this quote is for, for logging.
+     * @param array  $unstacked Items without stacking, quoted when no carrier takes the stacked ones; empty: none stacked.
      * @return array Usable carrier services keyed by ServiceCode; empty when the quote failed.
      */
-    protected function requestJson(array $serviceParam, $context = '')
+    protected function requestJson( array $serviceParam, $context = '', array $unstacked = array() )
     {
         $this->log('Requesting the Frenet WebServices...');
         $this->log(wp_json_encode(array_diff_key($serviceParam, array('Token' => '')), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
@@ -948,6 +956,12 @@ class WC_Frenet extends WC_Shipping_Method {
 
             $this->log( 'WebServices response [' . ( isset( $service->ServiceDescription ) ? $service->ServiceDescription : '' ) . ']: ' . wp_json_encode( $service, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
             $values[ (string) $service->ServiceCode ] = $service;
+        }
+
+        if ( empty( $values ) && $unstacked ) {
+            $this->log_error( "Frenet quote: no carrier accepts the stacked packages, quoting again with the units unstacked. [{$context}]" );
+            $serviceParam['ShippingItemArray'] = $unstacked;
+            return $this->requestJson( $serviceParam, $context );
         }
 
         // HTTP 200 but nothing usable came back: empty ShippingSevicesArray, or every carrier
