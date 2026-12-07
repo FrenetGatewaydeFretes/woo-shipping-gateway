@@ -105,11 +105,12 @@ class WC_Frenet_Stacking {
 		if ( ! isset( $_POST[ self::META_HEIGHT ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 			return;
 		}
-		self::store( $product, self::META_ENABLED, isset( $_POST[ self::META_ENABLED ] ) ? 'yes' : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+		$changed = self::store( $product, self::META_ENABLED, isset( $_POST[ self::META_ENABLED ] ) ? 'yes' : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 		foreach ( array_keys( self::field_specs() ) as $key ) {
-			$raw = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
-			self::store( $product, $key, $raw );
+			$raw     = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+			$changed = self::store( $product, $key, $raw ) || $changed;
 		}
+		self::refresh_rates( $changed );
 	}
 
 	/**
@@ -120,11 +121,26 @@ class WC_Frenet_Stacking {
 	 * @return void
 	 */
 	public static function save_variation( $variation, $i ) {
+		$changed = false;
 		foreach ( array_keys( self::field_specs() ) as $key ) {
 			if ( ! isset( $_POST[ $key ][ $i ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
 				continue;
 			}
-			self::store( $variation, $key, sanitize_text_field( wp_unslash( $_POST[ $key ][ $i ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
+			$changed = self::store( $variation, $key, sanitize_text_field( wp_unslash( $_POST[ $key ][ $i ] ) ) ) || $changed; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
+		}
+		self::refresh_rates( $changed );
+	}
+
+	/**
+	 * Makes WooCommerce quote open carts again after a stack setting changed: it keeps the rates of each cart in the
+	 * session and only quotes again when the cart or the shipping settings change, not the products.
+	 *
+	 * @param bool $changed Whether a stack setting changed.
+	 * @return void
+	 */
+	private static function refresh_rates( $changed ) {
+		if ( $changed ) {
+			WC_Cache_Helper::get_transient_version( 'shipping', true );
 		}
 	}
 
@@ -272,15 +288,19 @@ class WC_Frenet_Stacking {
 	 * @param WC_Product $product Product or variation.
 	 * @param string     $key     Meta key.
 	 * @param string     $raw     Posted value.
-	 * @return void
+	 * @return bool Whether the stored value changed.
 	 */
 	private static function store( $product, $key, $raw ) {
 		$value = self::clean( $key, trim( $raw ) );
+		if ( (string) $product->get_meta( $key ) === $value ) {
+			return false;
+		}
 		if ( '' === $value ) {
 			$product->delete_meta_data( $key );
-			return;
+		} else {
+			$product->update_meta_data( $key, $value );
 		}
-		$product->update_meta_data( $key, $value );
+		return true;
 	}
 
 	/**
