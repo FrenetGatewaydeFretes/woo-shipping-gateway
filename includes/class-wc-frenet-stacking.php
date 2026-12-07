@@ -105,7 +105,7 @@ class WC_Frenet_Stacking {
 		if ( ! isset( $_POST[ self::META_HEIGHT ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 			return;
 		}
-		$product->update_meta_data( self::META_ENABLED, isset( $_POST[ self::META_ENABLED ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+		self::store( $product, self::META_ENABLED, isset( $_POST[ self::META_ENABLED ] ) ? 'yes' : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 		foreach ( array_keys( self::field_specs() ) as $key ) {
 			$raw = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
 			self::store( $product, $key, $raw );
@@ -267,7 +267,7 @@ class WC_Frenet_Stacking {
 	}
 
 	/**
-	 * Writes one numeric field, deleting it when empty.
+	 * Writes one field, deleting it when empty, negative or not a number.
 	 *
 	 * @param WC_Product $product Product or variation.
 	 * @param string     $key     Meta key.
@@ -275,16 +275,33 @@ class WC_Frenet_Stacking {
 	 * @return void
 	 */
 	private static function store( $product, $key, $raw ) {
-		$raw = trim( $raw );
-		if ( '' === $raw ) {
-			$product->delete_meta_data( $key );
-			return;
-		}
-		$value = self::META_MAX === $key ? (string) max( 0, absint( $raw ) ) : wc_format_decimal( $raw );
-		if ( '' === $value || ( self::META_MAX === $key && '0' === $value ) ) {
+		$value = self::clean( $key, trim( $raw ) );
+		if ( '' === $value ) {
 			$product->delete_meta_data( $key );
 			return;
 		}
 		$product->update_meta_data( $key, $value );
+	}
+
+	/**
+	 * Value to store for a field: "yes" for the checkbox, a whole number above 0 for the maximum, a decimal of 0 or
+	 * more for the height and weight, or '' to delete it.
+	 *
+	 * @param string $key Meta key.
+	 * @param string $raw Posted value.
+	 * @return string
+	 */
+	private static function clean( $key, $raw ) {
+		if ( '' === $raw ) {
+			return '';
+		}
+		if ( self::META_ENABLED === $key ) {
+			return 'yes';
+		}
+		if ( self::META_MAX === $key ) {
+			return is_numeric( $raw ) && (int) $raw > 0 ? (string) (int) $raw : '';
+		}
+		$value = wc_format_decimal( $raw );
+		return '' !== $value && is_numeric( $value ) && (float) $value >= 0 ? $value : '';
 	}
 }
