@@ -450,7 +450,7 @@ class WC_Frenet_Labels_Payload {
 
 	/**
 	 * The single volume of the shipment: weights summed, items stacked by height, the longest length and width.
-	 * Stackable products add the height and weight of their stacks, as in the checkout quote.
+	 * The stacks of a stackable product, split as in the checkout quote, stand side by side in it.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array{Weight: float, Length: float, Height: float, Width: float}
@@ -462,12 +462,18 @@ class WC_Frenet_Labels_Payload {
 		$hei    = 0.0;
 		$max    = WC_Frenet_Stacking::max_height( self::method_settings( $order ) );
 		foreach ( self::items( $order ) as $i ) {
-			$len = max( $len, $i['length'] );
-			$wid = max( $wid, $i['width'] );
-			foreach ( WC_Frenet_Stacking::pieces( $i['product'], $i['height'], $i['weight'], $i['qty'], $max ) as $piece ) {
-				$weight += $piece['weight'] * $piece['count'];
-				$hei    += $piece['height'] * $piece['count'];
-			}
+			$box     = null === WC_Frenet_Stacking::config( $i['product'] )
+				? array(
+					'length' => $i['length'],
+					'width'  => $i['width'],
+					'height' => $i['height'] * $i['qty'],
+					'weight' => $i['weight'] * $i['qty'],
+				)
+				: WC_Frenet_Stacking::block( $i, WC_Frenet_Stacking::pieces( $i['product'], $i['height'], $i['weight'], $i['qty'], $max ) );
+			$len     = max( $len, $box['length'] );
+			$wid     = max( $wid, $box['width'] );
+			$hei    += $box['height'];
+			$weight += $box['weight'];
 		}
 		return array(
 			'Weight' => round( $weight, 3 ),

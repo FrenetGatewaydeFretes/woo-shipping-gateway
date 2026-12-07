@@ -226,6 +226,30 @@ class WC_Frenet_Stacking {
 	}
 
 	/**
+	 * Box that holds the stacks of one product standing side by side, in a grid as square as possible: as tall as the
+	 * tallest stack, and as many units long and wide as the grid has rows and columns.
+	 *
+	 * @param array<string, float>                $unit   Length and width of one unit, in cm.
+	 * @param array<int, array<string, int|float>> $pieces pieces() result.
+	 * @return array{length: float, width: float, height: float, weight: float}
+	 */
+	public static function block( array $unit, array $pieces ) {
+		$stacks = max( 1, (int) ceil( (float) array_sum( array_column( $pieces, 'count' ) ) ) );
+		$cols   = (int) ceil( sqrt( $stacks ) );
+		$rows   = (int) ceil( $stacks / $cols );
+		$weight = 0.0;
+		foreach ( $pieces as $piece ) {
+			$weight += $piece['weight'] * $piece['count'];
+		}
+		return array(
+			'length' => round( (float) $unit['length'] * $rows, 2 ),
+			'width'  => round( (float) $unit['width'] * $cols, 2 ),
+			'height' => (float) max( array_column( $pieces, 'height' ) ),
+			'weight' => $weight,
+		);
+	}
+
+	/**
 	 * Most units in one stack: the product's maximum, and as many as fit under the maximum stack height.
 	 *
 	 * @param float $height     Height of one unit, in cm.
