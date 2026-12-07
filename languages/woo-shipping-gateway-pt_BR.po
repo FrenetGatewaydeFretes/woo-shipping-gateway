@@ -3576,17 +3576,17 @@ msgstr ""
 msgid "Same as parent"
 msgstr "Igual ao produto principal"
 
-#: includes/class-wc-frenet-stacking.php:94
+#: includes/class-wc-frenet-stacking.php:93
 msgid "Only used when the parent product is stackable."
 msgstr "Só vale quando o produto principal está marcado como empilhável."
 
 #. translators: %s: dimension unit, such as cm
-#: includes/class-wc-frenet-stacking.php:321
+#: includes/class-wc-frenet-stacking.php:345
 #, php-format
 msgid "Height added per stacked unit (%s)"
 msgstr "Altura acrescida por unidade empilhada (%s)"
 
-#: includes/class-wc-frenet-stacking.php:322
+#: includes/class-wc-frenet-stacking.php:346
 msgid ""
 "How much the package grows in height for each unit after the first. Example: "
 "a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3. "
@@ -3599,23 +3599,23 @@ msgstr ""
 "de costume, porque empilhar sem encaixar não economiza espaço."
 
 #. translators: %s: weight unit, such as kg
-#: includes/class-wc-frenet-stacking.php:327
+#: includes/class-wc-frenet-stacking.php:351
 #, php-format
 msgid "Weight added per stacked unit (%s)"
 msgstr "Peso acrescido por unidade empilhada (%s)"
 
-#: includes/class-wc-frenet-stacking.php:328
+#: includes/class-wc-frenet-stacking.php:352
 msgid ""
 "Weight added for each unit after the first. Empty or 0: the product weight."
 msgstr ""
 "Peso somado a cada unidade depois da primeira. Em branco ou 0: o peso do "
 "produto."
 
-#: includes/class-wc-frenet-stacking.php:332
+#: includes/class-wc-frenet-stacking.php:356
 msgid "Maximum units per stack"
 msgstr "Máximo de unidades por pilha"
 
-#: includes/class-wc-frenet-stacking.php:333
+#: includes/class-wc-frenet-stacking.php:357
 msgid ""
 "Units above this start a new stack in the same order. Empty: no limit, "
 "besides the maximum stack height of the Frenet shipping method."
