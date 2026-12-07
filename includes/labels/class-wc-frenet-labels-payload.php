@@ -363,18 +363,27 @@ class WC_Frenet_Labels_Payload {
 	 * @return array{height: float, width: float, length: float}
 	 */
 	private static function minimums( WC_Order $order ) {
-		$settings = array();
-		foreach ( $order->get_shipping_methods() as $line ) {
-			if ( 0 === strpos( (string) $line->get_method_id(), 'frenet' ) && $line->get_instance_id() ) {
-				$settings = (array) get_option( 'woocommerce_frenet_' . $line->get_instance_id() . '_settings', array() );
-				break;
-			}
-		}
+		$settings = self::method_settings( $order );
 		return array(
 			'height' => self::or_default( $settings['minimum_height'] ?? 0, 2 ),
 			'width'  => self::or_default( $settings['minimum_width'] ?? 0, 11 ),
 			'length' => self::or_default( $settings['minimum_length'] ?? 0, 16 ),
 		);
+	}
+
+	/**
+	 * Settings of the order's Frenet method instance, empty when the order did not ship with Frenet.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return array<string, mixed>
+	 */
+	private static function method_settings( WC_Order $order ) {
+		foreach ( $order->get_shipping_methods() as $line ) {
+			if ( 0 === strpos( (string) $line->get_method_id(), 'frenet' ) && $line->get_instance_id() ) {
+				return (array) get_option( 'woocommerce_frenet_' . $line->get_instance_id() . '_settings', array() );
+			}
+		}
+		return array();
 	}
 
 	/**
@@ -408,16 +417,17 @@ class WC_Frenet_Labels_Payload {
 				continue;
 			}
 			$out[] = array(
-				'item'   => $item,
+				'item'    => $item,
+				'product' => $p,
 				// Same fallbacks as the checkout quote (WC_Frenet): 1 kg and the method's minimum sizes when empty,
 				// so a product without weight that quoted at checkout can also get its label.
-				'weight' => self::or_default( wc_get_weight( (float) $p->get_weight(), 'kg' ), 1 ),
-				'length' => self::or_default( wc_get_dimension( (float) $p->get_length(), 'cm' ), $min['length'] ),
-				'height' => self::or_default( wc_get_dimension( (float) $p->get_height(), 'cm' ), $min['height'] ),
-				'width'  => self::or_default( wc_get_dimension( (float) $p->get_width(), 'cm' ), $min['width'] ),
-				'qty'    => (int) $item->get_quantity(),
-				'sku'    => (string) $p->get_sku(),
-				'id'     => (string) $p->get_id(),
+				'weight'  => self::or_default( wc_get_weight( (float) $p->get_weight(), 'kg' ), 1 ),
+				'length'  => self::or_default( wc_get_dimension( (float) $p->get_length(), 'cm' ), $min['length'] ),
+				'height'  => self::or_default( wc_get_dimension( (float) $p->get_height(), 'cm' ), $min['height'] ),
+				'width'   => self::or_default( wc_get_dimension( (float) $p->get_width(), 'cm' ), $min['width'] ),
+				'qty'     => (int) $item->get_quantity(),
+				'sku'     => (string) $p->get_sku(),
+				'id'      => (string) $p->get_id(),
 			);
 		}
 		return $out;
@@ -440,6 +450,7 @@ class WC_Frenet_Labels_Payload {
 
 	/**
 	 * The single volume of the shipment: weights summed, items stacked by height, the longest length and width.
+	 * Stackable products add the height and weight of their stacks, as in the checkout quote.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array{Weight: float, Length: float, Height: float, Width: float}
@@ -449,11 +460,14 @@ class WC_Frenet_Labels_Payload {
 		$len    = 0.0;
 		$wid    = 0.0;
 		$hei    = 0.0;
+		$max    = WC_Frenet_Stacking::max_height( self::method_settings( $order ) );
 		foreach ( self::items( $order ) as $i ) {
-			$weight += $i['weight'] * $i['qty'];
-			$len     = max( $len, $i['length'] );
-			$wid     = max( $wid, $i['width'] );
-			$hei    += $i['height'] * $i['qty'];
+			$len = max( $len, $i['length'] );
+			$wid = max( $wid, $i['width'] );
+			foreach ( WC_Frenet_Stacking::pieces( $i['product'], $i['height'], $i['weight'], $i['qty'], $max ) as $piece ) {
+				$weight += $piece['weight'] * $piece['count'];
+				$hei    += $piece['height'] * $piece['count'];
+			}
 		}
 		return array(
 			'Weight' => round( $weight, 3 ),
