@@ -158,24 +158,24 @@ class WC_Frenet_Stacking {
 
 	/**
 	 * Packages that carry $qty units of a product: one row per distinct package, with how many of it.
-	 * A product that does not stack is one row with the unit sizes and $qty.
+	 * A product that does not stack, or a fractional quantity, is one row with the unit sizes and $qty as given.
 	 *
 	 * @param WC_Product|null $product    Product or variation.
 	 * @param float           $height     Height of one unit, in cm.
 	 * @param float           $weight     Weight of one unit, in kg.
-	 * @param int             $qty        Units.
+	 * @param int|float       $qty        Units.
 	 * @param float           $max_height Tallest stack in cm, 0 for no limit.
-	 * @return array<int, array{height: float, weight: float, units: int, count: int}>
+	 * @return array<int, array{height: float, weight: float, units: int, count: int|float}>
 	 */
 	public static function pieces( $product, $height, $weight, $qty, $max_height ) {
-		$config = self::config( $product );
-		if ( null === $config || $qty < 2 ) {
+		$config = $qty < 2 || floor( (float) $qty ) !== (float) $qty ? null : self::config( $product );
+		if ( null === $config ) {
 			return array(
 				array(
 					'height' => (float) $height,
 					'weight' => (float) $weight,
 					'units'  => 1,
-					'count'  => (int) $qty,
+					'count'  => $qty,
 				),
 			);
 		}
