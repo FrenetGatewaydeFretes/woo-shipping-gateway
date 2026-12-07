@@ -342,8 +342,8 @@ class WC_Frenet extends WC_Shipping_Method {
 			WC_Frenet_Stacking::OPTION_MAX_HEIGHT => array(
 				'title'            => __( 'Maximum Stack Height (cm)', 'woo-shipping-gateway' ),
 				'type'             => 'decimal',
-				'description'      => __( 'When a stack would be taller than this, the remaining units start a new stack in the same order. Empty: no limit, Frenet quotes the whole stack and shows only the carriers that accept its size (if none accepts it, the order gets no Frenet quote). Correios accepts at most 100 cm on any side and 200 cm for length + width + height: above that, Correios is not quoted. Other carriers, or your own contract, may accept more.', 'woo-shipping-gateway' ),
-				'default'          => '',
+				'description'      => __( 'When a stack would be taller than this, the remaining units start a new stack in the same order. Correios charges more for a package with any side above 70 cm and does not take one above 100 cm, while Frenet quotes the packages of an order by their total volume: two short stacks cost less than one tall stack. Empty: no limit, only the carriers that accept the whole stack are shown.', 'woo-shipping-gateway' ),
+				'default'          => WC_Frenet_Stacking::DEFAULT_MAX_HEIGHT,
 				'placeholder'      => __( 'No limit', 'woo-shipping-gateway' ),
 			),
 			'testing' => array(

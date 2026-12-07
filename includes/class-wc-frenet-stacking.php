@@ -13,11 +13,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class WC_Frenet_Stacking {
 
-	const META_ENABLED      = '_frenet_stackable';
-	const META_HEIGHT       = '_frenet_stack_height';
-	const META_WEIGHT       = '_frenet_stack_weight';
-	const META_MAX          = '_frenet_stack_max';
-	const OPTION_MAX_HEIGHT = 'stack_max_height';
+	const META_ENABLED       = '_frenet_stackable';
+	const META_HEIGHT        = '_frenet_stack_height';
+	const META_WEIGHT        = '_frenet_stack_weight';
+	const META_MAX           = '_frenet_stack_max';
+	const OPTION_MAX_HEIGHT  = 'stack_max_height';
+	const DEFAULT_MAX_HEIGHT = '70';
 
 	/**
 	 * Hooks of the product and variation forms.
@@ -297,13 +298,13 @@ class WC_Frenet_Stacking {
 	}
 
 	/**
-	 * Maximum stack height of a Frenet method instance, in cm (0: no limit).
+	 * Maximum stack height of a Frenet method instance, in cm (0: no limit), with the field's default when never saved.
 	 *
 	 * @param array<string, mixed> $settings Method instance settings.
 	 * @return float
 	 */
 	public static function max_height( array $settings ) {
-		return max( 0.0, (float) str_replace( ',', '.', (string) ( $settings[ self::OPTION_MAX_HEIGHT ] ?? '' ) ) );
+		return max( 0.0, (float) str_replace( ',', '.', (string) ( $settings[ self::OPTION_MAX_HEIGHT ] ?? self::DEFAULT_MAX_HEIGHT ) ) );
 	}
 
 	/**
