@@ -3558,11 +3558,11 @@ msgstr ""
 msgid "FRENET: Install WooCommerce to use this extension."
 msgstr "FRENET: Instale o WooCommerce para usar esta extensão."
 
-#: includes/class-wc-frenet-stacking.php:44
+#: includes/class-wc-frenet-stacking.php:48
 msgid "Stackable (Frenet)"
 msgstr "Empilhável (Frenet)"
 
-#: includes/class-wc-frenet-stacking.php:45
+#: includes/class-wc-frenet-stacking.php:49
 msgid ""
 "Units of this product nest or stack in one package: Frenet quotes one "
 "package with the length and width of one unit, adding the height and weight "
@@ -3572,46 +3572,50 @@ msgstr ""
 "um pacote com o comprimento e a largura de uma unidade, somando a altura e "
 "o peso abaixo para cada unidade a mais."
 
-#: includes/class-wc-frenet-stacking.php:85
+#: includes/class-wc-frenet-stacking.php:89
 msgid "Same as parent"
 msgstr "Igual ao produto principal"
 
-#: includes/class-wc-frenet-stacking.php:90
+#: includes/class-wc-frenet-stacking.php:94
 msgid "Only used when the parent product is stackable."
 msgstr "Só vale quando o produto principal está marcado como empilhável."
 
 #. translators: %s: dimension unit, such as cm
-#: includes/class-wc-frenet-stacking.php:291
+#: includes/class-wc-frenet-stacking.php:321
 #, php-format
 msgid "Height added per stacked unit (%s)"
 msgstr "Altura acrescida por unidade empilhada (%s)"
 
-#: includes/class-wc-frenet-stacking.php:292
+#: includes/class-wc-frenet-stacking.php:322
 msgid ""
-"How much the package grows in height for each unit after the first. "
-"Example: a 15 cm vase that fits inside the one below and sticks out 3 cm "
-"adds 3; one that only stacks adds 15."
+"How much the package grows in height for each unit after the first. Example: "
+"a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3. "
+"Empty, or as much as the product height: the units go to Frenet as usual, "
+"since stacking them without nesting saves no space."
 msgstr ""
-"Quanto o pacote cresce em altura a cada unidade depois da primeira. "
-"Exemplo: um vaso de 15 cm que encaixa no de baixo e fica 3 cm para fora "
-"acrescenta 3; um que só empilha acrescenta 15."
+"Quanto o pacote cresce em altura a cada unidade depois da primeira. Exemplo: "
+"um vaso de 15 cm que encaixa no de baixo e fica 3 cm para fora acrescenta 3. "
+"Em branco, ou igual à altura do produto: as unidades vão para a Frenet como "
+"de costume, porque empilhar sem encaixar não economiza espaço."
 
 #. translators: %s: weight unit, such as kg
-#: includes/class-wc-frenet-stacking.php:297
+#: includes/class-wc-frenet-stacking.php:327
 #, php-format
 msgid "Weight added per stacked unit (%s)"
 msgstr "Peso acrescido por unidade empilhada (%s)"
 
-#: includes/class-wc-frenet-stacking.php:298
-msgid "Weight added for each unit after the first. Empty: the product weight."
+#: includes/class-wc-frenet-stacking.php:328
+msgid ""
+"Weight added for each unit after the first. Empty or 0: the product weight."
 msgstr ""
-"Peso somado a cada unidade depois da primeira. Em branco: o peso do produto."
+"Peso somado a cada unidade depois da primeira. Em branco ou 0: o peso do "
+"produto."
 
-#: includes/class-wc-frenet-stacking.php:302
+#: includes/class-wc-frenet-stacking.php:332
 msgid "Maximum units per stack"
 msgstr "Máximo de unidades por pilha"
 
-#: includes/class-wc-frenet-stacking.php:303
+#: includes/class-wc-frenet-stacking.php:333
 msgid ""
 "Units above this start a new stack in the same order. Empty: no limit, "
 "besides the maximum stack height of the Frenet shipping method."
@@ -3640,19 +3644,18 @@ msgstr "Altura máxima da pilha (cm)"
 #: includes/class-wc-frenet.php:345
 msgid ""
 "When a stack would be taller than this, the remaining units start a new "
-"stack in the same order. Empty: no limit, Frenet quotes the whole stack and "
-"shows only the carriers that accept its size (if none accepts it, the order "
-"gets no Frenet quote). Correios accepts at most 100 cm on any side and 200 "
-"cm for length + width + height: above that, Correios is not quoted. Other "
-"carriers, or your own contract, may accept more."
+"stack in the same order. Correios charges more for a package with any side "
+"above 70 cm and does not take one above 100 cm, while Frenet quotes the "
+"packages of an order by their total volume: two short stacks cost less than "
+"one tall stack. Empty: no limit, only the carriers that accept the whole "
+"stack are shown."
 msgstr ""
 "Quando uma pilha passar desta altura, as unidades restantes formam uma nova "
-"pilha no mesmo pedido. Em branco: sem limite, a Frenet cota a pilha inteira "
-"e mostra só as transportadoras que aceitam o tamanho (se nenhuma aceitar, o "
-"pedido fica sem cotação Frenet). Os Correios aceitam no máximo 100 cm em "
-"qualquer lado e 200 cm na soma comprimento + largura + altura: acima disso, "
-"os Correios não são cotados. Outras transportadoras, ou o seu contrato "
-"próprio, podem aceitar mais."
+"pilha no mesmo pedido. Os Correios cobram mais por um pacote com qualquer "
+"lado acima de 70 cm e não aceitam acima de 100 cm, enquanto a Frenet cota os "
+"pacotes de um pedido pelo volume total: duas pilhas baixas custam menos que "
+"uma pilha alta. Em branco: sem limite, só aparecem as transportadoras que "
+"aceitam a pilha inteira."
 
 #: includes/class-wc-frenet.php:347
 msgid "No limit"
