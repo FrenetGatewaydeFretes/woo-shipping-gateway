@@ -47,6 +47,7 @@ class WC_Frenet extends WC_Shipping_Method {
     protected $minimum_height;
     protected $minimum_width;
     protected $minimum_length;
+    protected $stack_max_height;
     protected $debug;
     protected $display_date;
     protected $additional_time;
@@ -108,6 +109,7 @@ class WC_Frenet extends WC_Shipping_Method {
 		$this->minimum_height     = $this->get_option('minimum_height');
 		$this->minimum_width      = $this->get_option('minimum_width');
 		$this->minimum_length     = $this->get_option('minimum_length');
+		$this->stack_max_height   = WC_Frenet_Stacking::max_height( array( WC_Frenet_Stacking::OPTION_MAX_HEIGHT => $this->get_option( WC_Frenet_Stacking::OPTION_MAX_HEIGHT ) ) );
 		$this->debug              = $this->get_option('debug');
         $this->display_date       = $this->get_option('display_date');
         $this->additional_time    = $this->get_option('additional_time');
@@ -332,6 +334,18 @@ class WC_Frenet extends WC_Shipping_Method {
 				'desc_tip'         => true,
 				'default'          => '16'
 			),
+			'stacking' => array(
+				'title'            => __( 'Stackable Products', 'woo-shipping-gateway' ),
+				'type'             => 'title',
+				'description'      => __( 'Products marked as stackable in their Shipping tab go to Frenet as one package per stack: the length and width of one unit, with the height and weight of each extra unit added.', 'woo-shipping-gateway' ),
+			),
+			WC_Frenet_Stacking::OPTION_MAX_HEIGHT => array(
+				'title'            => __( 'Maximum Stack Height (cm)', 'woo-shipping-gateway' ),
+				'type'             => 'text',
+				'description'      => __( 'When a stack would be taller than this, the remaining units start a new stack in the same order. Empty: no limit, Frenet quotes the whole stack and shows only the carriers that accept its size (if none accepts it, the order gets no Frenet quote). Correios accepts at most 100 cm on any side and 200 cm for length + width + height: above that, Correios is not quoted. Other carriers, or your own contract, may accept more.', 'woo-shipping-gateway' ),
+				'default'          => '',
+				'placeholder'      => __( 'No limit', 'woo-shipping-gateway' ),
+			),
 			'testing' => array(
 				'title'            => __( 'Testing', 'woo-shipping-gateway' ),
 				'type'             => 'title'
@@ -347,6 +361,18 @@ class WC_Frenet extends WC_Shipping_Method {
 		);
 
         $this->form_fields = $this->instance_form_fields;
+	}
+
+	/**
+	 * Validates the "Maximum Stack Height" field: a positive number of cm, or empty for no limit.
+	 *
+	 * @param string $key   Field key.
+	 * @param string $value Posted value.
+	 * @return string
+	 */
+	public function validate_stack_max_height_field( $key, $value ) {
+		$height = WC_Frenet_Stacking::max_height( array( WC_Frenet_Stacking::OPTION_MAX_HEIGHT => is_string( $value ) ? sanitize_text_field( $value ) : '' ) );
+		return $height > 0 ? wc_format_decimal( $height ) : '';
 	}
 
 	/**
@@ -778,9 +804,14 @@ class WC_Frenet extends WC_Shipping_Method {
                         $this->log->add( $this->id, 'shippingItem: ' . wp_json_encode($shippingItem, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
                     }
 
-                    $shippingItem->Quantity = $qty;
-                    $shippingItemArray[$count] = $shippingItem;
-                    $count++;
+                    foreach ( WC_Frenet_Stacking::pieces( $product, $_height, $_weight, $qty, $this->stack_max_height ) as $piece ) {
+                        $pieceItem = clone $shippingItem;
+                        $pieceItem->Height = $piece['height'];
+                        $pieceItem->Weight = $piece['weight'];
+                        $pieceItem->Quantity = $piece['count'];
+                        $shippingItemArray[$count] = $pieceItem;
+                        $count++;
+                    }
                 }
             }
 
