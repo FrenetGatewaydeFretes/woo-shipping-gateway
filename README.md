@@ -251,6 +251,12 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 
 **Atenção**: É obrigatório ter o peso configurado em cada produto para que seja possível calcular o frete de forma eficiente. As dimensões podem ficar em branco e, neste caso, serão utilizadas as medidas da opção Pacote Padrão da configuração do plugin. Porém, é recomendado que cada produto tenha suas configurações próprias de peso e dimensão.
 
+= Como cotar várias unidades empilhadas ou encaixadas num só pacote? =
+
+* Para produtos como vasos, bacias, tigelas e baldes, que encaixam ou empilham: na aba Entrega do produto, marque "Empilhável (Frenet)" e informe quanto cada unidade a mais acrescenta de altura (por exemplo, 3 cm para um vaso que encaixa no de baixo e fica 3 cm para fora) e, se quiser, de peso e o máximo de unidades por pilha. Cada variação pode ter os próprios valores.
+* A Frenet cota um pacote com o comprimento e a largura de uma unidade e a altura da pilha, no checkout, no simulador e em Criar envio.
+* Em "Altura máxima da pilha", no método de entrega Frenet, você limita a altura de cada pilha. Os Correios aceitam no máximo 100 cm em qualquer lado e 200 cm na soma dos lados; acima disso, só aparecem as transportadoras que aceitam o pacote.
+
 = A Frenet é uma transportadora? =
 
 Não somos uma transportadora. A Frenet é uma plataforma completa de frete que conecta sua loja às principais transportadoras do mercado, automatizando o cálculo, emissão de etiquetas, rastreio e gestão logística, tudo em um só lugar, com foco em performance, economia e simplicidade.
@@ -486,6 +492,12 @@ Notes:
 - The product page shipping simulator remains hidden for virtual products.
 
 == Changelog ==
+
+= 3.2.0 =
+
+* Novo: produtos empilháveis. Vasos, bacias, tigelas e outros produtos que encaixam ou empilham podem ser cotados como uma pilha: o comprimento e a largura de uma unidade, com a altura e o peso de cada unidade a mais somados. Configure em cada produto, na aba Entrega ("Empilhável (Frenet)"), com valores próprios por variação se precisar. Vale no checkout, no simulador da página do produto e em Criar envio.
+* Novo: "Altura máxima da pilha" no método de entrega Frenet. Acima dela, as unidades restantes formam uma nova pilha no mesmo pedido. Em branco, sem limite: a Frenet cota a pilha inteira e mostra só as transportadoras que aceitam o tamanho (os Correios aceitam até 100 cm em qualquer lado).
+* Criar envio mostra as medidas do pacote ao lado do peso.
 
 = 3.1.0 - 02/12/2026 =
 
