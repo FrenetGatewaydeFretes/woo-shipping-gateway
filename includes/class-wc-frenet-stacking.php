@@ -1,0 +1,290 @@
+<?php
+/**
+ * Stackable products: units of the same product that nest or stack go to Frenet as one taller package, keeping
+ * the product's length and width and adding a height and a weight per extra unit.
+ *
+ * @package woo-shipping-gateway
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Product settings and the stack math shared by the checkout quote, the simulator and the labels.
+ */
+class WC_Frenet_Stacking {
+
+	const META_ENABLED      = '_frenet_stackable';
+	const META_HEIGHT       = '_frenet_stack_height';
+	const META_WEIGHT       = '_frenet_stack_weight';
+	const META_MAX          = '_frenet_stack_max';
+	const OPTION_MAX_HEIGHT = 'stack_max_height';
+
+	/**
+	 * Hooks of the product and variation forms.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_action( 'woocommerce_product_options_shipping', array( __CLASS__, 'product_fields' ) );
+		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save_product' ) );
+		add_action( 'woocommerce_product_after_variable_attributes', array( __CLASS__, 'variation_fields' ), 10, 3 );
+		add_action( 'woocommerce_admin_process_variation_object', array( __CLASS__, 'save_variation' ), 10, 2 );
+	}
+
+	/**
+	 * Fields of the product's Shipping tab.
+	 *
+	 * @return void
+	 */
+	public static function product_fields() {
+		echo '<div class="options_group frenet-stacking">';
+		woocommerce_wp_checkbox(
+			array(
+				'id'          => self::META_ENABLED,
+				'label'       => __( 'Stackable (Frenet)', 'woo-shipping-gateway' ),
+				'description' => __( 'Units of this product nest or stack in one package: Frenet quotes one package with the length and width of one unit, adding the height and weight below for each extra unit.', 'woo-shipping-gateway' ),
+			)
+		);
+		foreach ( self::field_specs() as $key => $spec ) {
+			woocommerce_wp_text_input(
+				array(
+					'id'                => $key,
+					'label'             => $spec['label'],
+					'data_type'         => 'max' === $spec['kind'] ? '' : 'decimal',
+					'type'              => 'max' === $spec['kind'] ? 'number' : 'text',
+					'custom_attributes' => 'max' === $spec['kind'] ? array( 'min' => '0', 'step' => '1' ) : array(),
+					'desc_tip'          => true,
+					'description'       => $spec['description'],
+				)
+			);
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Fields of each variation, empty to use the parent product's values.
+	 *
+	 * @param int     $loop           Variation index.
+	 * @param array   $variation_data Variation data.
+	 * @param WP_Post $variation      Variation post.
+	 * @return void
+	 */
+	public static function variation_fields( $loop, $variation_data, $variation ) {
+		$product = wc_get_product( $variation->ID );
+		if ( ! $product ) {
+			return;
+		}
+		echo '<div class="frenet-stacking-variation">';
+		foreach ( self::field_specs() as $key => $spec ) {
+			woocommerce_wp_text_input(
+				array(
+					'id'                => "{$key}_{$loop}",
+					'name'              => "{$key}[{$loop}]",
+					'value'             => (string) $product->get_meta( $key ),
+					'label'             => $spec['label'],
+					'placeholder'       => __( 'Same as parent', 'woo-shipping-gateway' ),
+					'data_type'         => 'max' === $spec['kind'] ? '' : 'decimal',
+					'type'              => 'max' === $spec['kind'] ? 'number' : 'text',
+					'custom_attributes' => 'max' === $spec['kind'] ? array( 'min' => '0', 'step' => '1' ) : array(),
+					'desc_tip'          => true,
+					'description'       => $spec['description'] . ' ' . __( 'Only used when the parent product is stackable.', 'woo-shipping-gateway' ),
+					'wrapper_class'     => 'form-row form-row-full',
+				)
+			);
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Saves the Shipping tab fields.
+	 *
+	 * @param WC_Product $product Product being saved.
+	 * @return void
+	 */
+	public static function save_product( $product ) {
+		if ( ! isset( $_POST[ self::META_HEIGHT ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+			return;
+		}
+		$product->update_meta_data( self::META_ENABLED, isset( $_POST[ self::META_ENABLED ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+		foreach ( array_keys( self::field_specs() ) as $key ) {
+			$raw = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the product form.
+			self::store( $product, $key, $raw );
+		}
+	}
+
+	/**
+	 * Saves the fields of one variation.
+	 *
+	 * @param WC_Product_Variation $variation Variation being saved.
+	 * @param int                  $i         Variation index in the form.
+	 * @return void
+	 */
+	public static function save_variation( $variation, $i ) {
+		foreach ( array_keys( self::field_specs() ) as $key ) {
+			if ( ! isset( $_POST[ $key ][ $i ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
+				continue;
+			}
+			self::store( $variation, $key, sanitize_text_field( wp_unslash( $_POST[ $key ][ $i ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the variations form.
+		}
+	}
+
+	/**
+	 * Stack settings of a product in kg and cm, or null when it does not stack. A variation follows its parent's
+	 * checkbox and uses the parent's value for each of its empty fields.
+	 *
+	 * @param WC_Product|null $product Product or variation.
+	 * @return array{height: float, weight: float|null, max: int}|null
+	 */
+	public static function config( $product ) {
+		if ( ! $product instanceof WC_Product ) {
+			return null;
+		}
+		$parent = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : null;
+		$owner  = $parent instanceof WC_Product ? $parent : $product;
+		if ( 'yes' !== $owner->get_meta( self::META_ENABLED ) ) {
+			return null;
+		}
+		$value = static function ( $key ) use ( $product, $parent ) {
+			$own = (string) $product->get_meta( $key );
+			return '' === $own && $parent instanceof WC_Product ? (string) $parent->get_meta( $key ) : $own;
+		};
+		$weight = $value( self::META_WEIGHT );
+		return array(
+			'height' => max( 0.0, (float) wc_get_dimension( (float) $value( self::META_HEIGHT ), 'cm' ) ),
+			'weight' => '' === $weight ? null : max( 0.0, (float) wc_get_weight( (float) $weight, 'kg' ) ),
+			'max'    => max( 0, (int) $value( self::META_MAX ) ),
+		);
+	}
+
+	/**
+	 * Packages that carry $qty units of a product: one row per distinct package, with how many of it.
+	 * A product that does not stack is one row with the unit sizes and $qty.
+	 *
+	 * @param WC_Product|null $product    Product or variation.
+	 * @param float           $height     Height of one unit, in cm.
+	 * @param float           $weight     Weight of one unit, in kg.
+	 * @param int             $qty        Units.
+	 * @param float           $max_height Tallest stack in cm, 0 for no limit.
+	 * @return array<int, array{height: float, weight: float, units: int, count: int}>
+	 */
+	public static function pieces( $product, $height, $weight, $qty, $max_height ) {
+		$config = self::config( $product );
+		if ( null === $config || $qty < 2 ) {
+			return array(
+				array(
+					'height' => (float) $height,
+					'weight' => (float) $weight,
+					'units'  => 1,
+					'count'  => (int) $qty,
+				),
+			);
+		}
+		return self::stacks( (float) $height, (float) $weight, (int) $qty, $config, (float) $max_height );
+	}
+
+	/**
+	 * Splits $qty units into stacks: full stacks first, then one with the remaining units.
+	 *
+	 * @param float $height     Height of one unit, in cm.
+	 * @param float $weight     Weight of one unit, in kg.
+	 * @param int   $qty        Units.
+	 * @param array $config     config() result.
+	 * @param float $max_height Tallest stack in cm, 0 for no limit.
+	 * @return array<int, array{height: float, weight: float, units: int, count: int}>
+	 */
+	public static function stacks( $height, $weight, $qty, array $config, $max_height ) {
+		$per = self::units_per_stack( $height, $qty, $config, $max_height );
+		$out = array();
+		foreach ( array( array( $per, intdiv( $qty, $per ) ), array( $qty % $per, 1 ) ) as list( $units, $count ) ) {
+			if ( $units < 1 || $count < 1 ) {
+				continue;
+			}
+			$out[] = array(
+				'height' => round( $height + ( $units - 1 ) * $config['height'], 2 ),
+				'weight' => round( $weight + ( $units - 1 ) * ( null === $config['weight'] ? $weight : $config['weight'] ), 3 ),
+				'units'  => $units,
+				'count'  => $count,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Most units in one stack: the product's maximum, and as many as fit under the maximum stack height.
+	 *
+	 * @param float $height     Height of one unit, in cm.
+	 * @param int   $qty        Units.
+	 * @param array $config     config() result.
+	 * @param float $max_height Tallest stack in cm, 0 for no limit.
+	 * @return int
+	 */
+	public static function units_per_stack( $height, $qty, array $config, $max_height ) {
+		$per = $config['max'] > 0 ? min( $qty, $config['max'] ) : $qty;
+		if ( $max_height > 0 && $config['height'] > 0 ) {
+			$fit = $height >= $max_height ? 1 : (int) floor( ( $max_height - $height ) / $config['height'] + 1e-9 ) + 1;
+			$per = min( $per, $fit );
+		}
+		return max( 1, $per );
+	}
+
+	/**
+	 * Maximum stack height of a Frenet method instance, in cm (0: no limit).
+	 *
+	 * @param array<string, mixed> $settings Method instance settings.
+	 * @return float
+	 */
+	public static function max_height( array $settings ) {
+		return max( 0.0, (float) str_replace( ',', '.', (string) ( $settings[ self::OPTION_MAX_HEIGHT ] ?? '' ) ) );
+	}
+
+	/**
+	 * Height, weight and maximum fields, labelled in the store's units.
+	 *
+	 * @return array<string, array{label: string, description: string, kind: string}>
+	 */
+	private static function field_specs() {
+		$dim = get_option( 'woocommerce_dimension_unit', 'cm' );
+		$wei = get_option( 'woocommerce_weight_unit', 'kg' );
+		return array(
+			self::META_HEIGHT => array(
+				/* translators: %s: dimension unit, such as cm */
+				'label'       => sprintf( __( 'Height added per stacked unit (%s)', 'woo-shipping-gateway' ), $dim ),
+				'description' => __( 'How much the package grows in height for each unit after the first. Example: a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3; one that only stacks adds 15.', 'woo-shipping-gateway' ),
+				'kind'        => 'height',
+			),
+			self::META_WEIGHT => array(
+				/* translators: %s: weight unit, such as kg */
+				'label'       => sprintf( __( 'Weight added per stacked unit (%s)', 'woo-shipping-gateway' ), $wei ),
+				'description' => __( 'Weight added for each unit after the first. Empty: the product weight.', 'woo-shipping-gateway' ),
+				'kind'        => 'weight',
+			),
+			self::META_MAX    => array(
+				'label'       => __( 'Maximum units per stack', 'woo-shipping-gateway' ),
+				'description' => __( 'Units above this start a new stack in the same order. Empty: no limit, besides the maximum stack height of the Frenet shipping method.', 'woo-shipping-gateway' ),
+				'kind'        => 'max',
+			),
+		);
+	}
+
+	/**
+	 * Writes one numeric field, deleting it when empty.
+	 *
+	 * @param WC_Product $product Product or variation.
+	 * @param string     $key     Meta key.
+	 * @param string     $raw     Posted value.
+	 * @return void
+	 */
+	private static function store( $product, $key, $raw ) {
+		$raw = trim( $raw );
+		if ( '' === $raw ) {
+			$product->delete_meta_data( $key );
+			return;
+		}
+		$value = self::META_MAX === $key ? (string) max( 0, absint( $raw ) ) : wc_format_decimal( $raw );
+		if ( '' === $value || ( self::META_MAX === $key && '0' === $value ) ) {
+			$product->delete_meta_data( $key );
+			return;
+		}
+		$product->update_meta_data( $key, $value );
+	}
+}
