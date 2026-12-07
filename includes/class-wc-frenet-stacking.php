@@ -37,10 +37,13 @@ class WC_Frenet_Stacking {
 	 * @return void
 	 */
 	public static function product_fields() {
+		global $thepostid;
+		$enabled = get_post_meta( (int) $thepostid, self::META_ENABLED, true );
 		echo '<div class="options_group frenet-stacking">';
 		woocommerce_wp_checkbox(
 			array(
 				'id'          => self::META_ENABLED,
+				'value'       => is_scalar( $enabled ) && wc_string_to_bool( (string) $enabled ) ? 'yes' : 'no',
 				'label'       => __( 'Stackable (Frenet)', 'woo-shipping-gateway' ),
 				'description' => __( 'Units of this product nest or stack in one package: Frenet quotes one package with the length and width of one unit, adding the height and weight below for each extra unit.', 'woo-shipping-gateway' ),
 			)
@@ -157,20 +160,33 @@ class WC_Frenet_Stacking {
 		}
 		$parent = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : null;
 		$owner  = $parent instanceof WC_Product ? $parent : $product;
-		if ( 'yes' !== $owner->get_meta( self::META_ENABLED ) ) {
+		$enabled = $owner->get_meta( self::META_ENABLED );
+		if ( ! is_scalar( $enabled ) || ! wc_string_to_bool( (string) $enabled ) ) {
 			return null;
 		}
-		$value = static function ( $key ) use ( $product, $parent ) {
-			$own = (string) $product->get_meta( $key );
-			return '' === $own && $parent instanceof WC_Product ? (string) $parent->get_meta( $key ) : $own;
+		$value  = static function ( $key ) use ( $product, $parent ) {
+			$own = self::number( $product->get_meta( $key ) );
+			return null === $own && $parent instanceof WC_Product ? self::number( $parent->get_meta( $key ) ) : $own;
 		};
 		$height = $value( self::META_HEIGHT );
 		$weight = $value( self::META_WEIGHT );
 		return array(
-			'height' => '' === $height ? null : max( 0.0, (float) wc_get_dimension( (float) $height, 'cm' ) ),
-			'weight' => '' === $weight ? null : max( 0.0, (float) wc_get_weight( (float) $weight, 'kg' ) ),
-			'max'    => max( 0, (int) $value( self::META_MAX ) ),
+			'height' => null === $height ? null : (float) wc_get_dimension( $height, 'cm' ),
+			'weight' => null === $weight ? null : (float) wc_get_weight( $weight, 'kg' ),
+			'max'    => (int) $value( self::META_MAX ),
 		);
+	}
+
+	/**
+	 * A stack field as saved by the product form, a CSV import or the REST API: a number of 0 or more, with a dot or
+	 * a comma.
+	 *
+	 * @param mixed $raw Stored value.
+	 * @return float|null Null when empty, negative or not a number.
+	 */
+	private static function number( $raw ) {
+		$text = is_scalar( $raw ) ? str_replace( ',', '.', trim( (string) $raw ) ) : '';
+		return is_numeric( $text ) && (float) $text >= 0 ? (float) $text : null;
 	}
 
 	/**
