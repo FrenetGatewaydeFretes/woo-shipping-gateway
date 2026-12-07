@@ -149,7 +149,8 @@ class WC_Frenet_Stacking {
 
 	/**
 	 * Stack settings of a product in kg and cm, or null when it does not stack. A variation follows its parent's
-	 * checkbox and uses the parent's value for each of its empty fields. Height and weight are null when not set.
+	 * checkbox and uses the parent's value for each of its empty fields. Height and weight are null when not set, and
+	 * so is a weight of 0: every unit weighs something.
 	 *
 	 * @param WC_Product|null $product Product or variation.
 	 * @return array{height: float|null, weight: float|null, max: int}|null
@@ -172,7 +173,7 @@ class WC_Frenet_Stacking {
 		$weight = $value( self::META_WEIGHT );
 		return array(
 			'height' => null === $height ? null : (float) wc_get_dimension( $height, 'cm' ),
-			'weight' => null === $weight ? null : (float) wc_get_weight( $weight, 'kg' ),
+			'weight' => null === $weight || $weight <= 0 ? null : (float) wc_get_weight( $weight, 'kg' ),
 			'max'    => (int) $value( self::META_MAX ),
 		);
 	}
@@ -323,7 +324,7 @@ class WC_Frenet_Stacking {
 			self::META_WEIGHT => array(
 				/* translators: %s: weight unit, such as kg */
 				'label'       => sprintf( __( 'Weight added per stacked unit (%s)', 'woo-shipping-gateway' ), $wei ),
-				'description' => __( 'Weight added for each unit after the first. Empty: the product weight.', 'woo-shipping-gateway' ),
+				'description' => __( 'Weight added for each unit after the first. Empty or 0: the product weight.', 'woo-shipping-gateway' ),
 				'kind'        => 'weight',
 			),
 			self::META_MAX    => array(
@@ -357,7 +358,7 @@ class WC_Frenet_Stacking {
 
 	/**
 	 * Value to store for a field: "yes" for the checkbox, a whole number above 0 for the maximum, a decimal of 0 or
-	 * more for the height and weight, or '' to delete it.
+	 * more for the height, above 0 for the weight, or '' to delete it.
 	 *
 	 * @param string $key Meta key.
 	 * @param string $raw Posted value.
@@ -374,6 +375,7 @@ class WC_Frenet_Stacking {
 			return is_numeric( $raw ) && (int) $raw > 0 ? (string) (int) $raw : '';
 		}
 		$value = wc_format_decimal( $raw );
-		return '' !== $value && is_numeric( $value ) && (float) $value >= 0 ? $value : '';
+		$least = self::META_WEIGHT === $key ? (float) $value > 0 : (float) $value >= 0;
+		return '' !== $value && is_numeric( $value ) && $least ? $value : '';
 	}
 }
