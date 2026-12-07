@@ -53,10 +53,10 @@ class WC_Frenet_Stacking {
 			woocommerce_wp_text_input(
 				array(
 					'id'                => $key,
+					'value'             => self::shown( $key, get_post_meta( (int) $thepostid, $key, true ) ),
 					'label'             => $spec['label'],
-					'data_type'         => 'max' === $spec['kind'] ? '' : 'decimal',
 					'type'              => 'max' === $spec['kind'] ? 'number' : 'text',
-					'custom_attributes' => 'max' === $spec['kind'] ? array( 'min' => '0', 'step' => '1' ) : array(),
+					'custom_attributes' => self::attributes( $spec['kind'] ),
 					'desc_tip'          => true,
 					'description'       => $spec['description'],
 				)
@@ -84,12 +84,11 @@ class WC_Frenet_Stacking {
 				array(
 					'id'                => "{$key}_{$loop}",
 					'name'              => "variable{$key}[{$loop}]",
-					'value'             => (string) $product->get_meta( $key ),
+					'value'             => self::shown( $key, $product->get_meta( $key ) ),
 					'label'             => $spec['label'],
 					'placeholder'       => __( 'Same as parent', 'woo-shipping-gateway' ),
-					'data_type'         => 'max' === $spec['kind'] ? '' : 'decimal',
 					'type'              => 'max' === $spec['kind'] ? 'number' : 'text',
-					'custom_attributes' => 'max' === $spec['kind'] ? array( 'min' => '0', 'step' => '1' ) : array(),
+					'custom_attributes' => self::attributes( $spec['kind'] ),
 					'desc_tip'          => true,
 					'description'       => $spec['description'] . ' ' . __( 'Only used when the parent product is stackable.', 'woo-shipping-gateway' ),
 					'wrapper_class'     => 'form-row form-row-full',
@@ -97,6 +96,29 @@ class WC_Frenet_Stacking {
 			);
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * A stored field as shown in the form: decimals with the store's separator.
+	 *
+	 * @param string $key   Meta key.
+	 * @param mixed  $value Stored value.
+	 * @return string
+	 */
+	private static function shown( $key, $value ) {
+		$text = is_scalar( $value ) ? (string) $value : '';
+		return self::META_MAX === $key ? $text : wc_format_localized_decimal( $text );
+	}
+
+	/**
+	 * Input attributes of a field: whole numbers for the maximum, a decimal keyboard for height and weight. Height and
+	 * weight do not use WooCommerce's decimal input, whose script drops the other separator: "1.5" would become 15.
+	 *
+	 * @param string $kind Field kind.
+	 * @return array<string, string>
+	 */
+	private static function attributes( $kind ) {
+		return 'max' === $kind ? array( 'min' => '0', 'step' => '1' ) : array( 'inputmode' => 'decimal' );
 	}
 
 	/**
@@ -361,7 +383,7 @@ class WC_Frenet_Stacking {
 
 	/**
 	 * Value to store for a field: "yes" for the checkbox, a whole number above 0 for the maximum, a decimal of 0 or
-	 * more for the height, above 0 for the weight, or '' to delete it.
+	 * more for the height, above 0 for the weight, typed with a dot or a comma, or '' to delete it.
 	 *
 	 * @param string $key Meta key.
 	 * @param string $raw Posted value.
@@ -377,8 +399,11 @@ class WC_Frenet_Stacking {
 		if ( self::META_MAX === $key ) {
 			return is_numeric( $raw ) && (int) $raw > 0 ? (string) (int) $raw : '';
 		}
-		$value = wc_format_decimal( $raw );
-		$least = self::META_WEIGHT === $key ? (float) $value > 0 : (float) $value >= 0;
-		return '' !== $value && is_numeric( $value ) && $least ? $value : '';
+		$number = str_replace( ',', '.', $raw );
+		if ( ! is_numeric( $number ) ) {
+			return '';
+		}
+		$least = self::META_WEIGHT === $key ? (float) $number > 0 : (float) $number >= 0;
+		return $least ? wc_format_decimal( (float) $number ) : '';
 	}
 }
