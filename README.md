@@ -251,19 +251,17 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 
 **Atenção**: É obrigatório ter o peso configurado em cada produto para que seja possível calcular o frete de forma eficiente. As dimensões podem ficar em branco e, neste caso, serão utilizadas as medidas da opção Pacote Padrão da configuração do plugin. Porém, é recomendado que cada produto tenha suas configurações próprias de peso e dimensão.
 
-= Como cotar várias unidades empilhadas ou encaixadas num só pacote? =
+= Como cotar várias unidades empilhadas num só pacote? =
 
-* Para produtos como vasos, bacias, tigelas e baldes, que encaixam ou empilham: na aba Entrega do produto, marque "Empilhável (Frenet)" e informe quanto cada unidade a mais acrescenta de altura (por exemplo, 3 cm para um vaso que encaixa no de baixo e fica 3 cm para fora) e, se quiser, de peso e o máximo de unidades por pilha. Cada variação pode ter os próprios valores.
-* A Frenet cota uma caixa por linha do carrinho: as unidades se dividem por igual em pilhas lado a lado, cada uma com o comprimento e a largura de uma unidade e a altura da pilha. O checkout, o simulador e Criar envio usam a mesma caixa, então o frete cotado e a etiqueta têm as mesmas medidas e o mesmo peso.
-* Só vale para o que encaixa: com a altura acrescida em branco ou igual à altura do produto, as unidades vão para a Frenet como antes, porque empilhar sem encaixar não economiza espaço. "Peso acrescido" em branco ou 0 usa o peso do produto.
-* Em "Altura máxima da pilha", no método de entrega Frenet (70 cm por padrão), você limita a altura de cada pilha; acima dela, as unidades se dividem por igual em mais pilhas, lado a lado na mesma caixa, arrumadas para que nenhum lado da caixa passe dessa medida quando possível. Os Correios cobram mais por um pacote com qualquer lado acima de 70 cm e não aceitam acima de 100 cm. Em branco, sem limite, só aparecem as transportadoras que aceitam a pilha inteira.
-* Exemplo: 12 baldes de 30 x 30 x 25 cm que acrescentam 5 cm cada viram duas pilhas de 6 (50 cm), numa caixa de 60 x 30 x 50 cm e 6 kg. Sem empilhar, o pedido seria cotado como 12 baldes separados.
-* Se nenhuma transportadora aceitar as pilhas, o plugin cota de novo sem empilhar, como antes, para o cliente não ficar sem frete.
-* Para o valor após a postagem ficar igual ao cotado, embale como a etiqueta declara: as pilhas lado a lado, numa caixa com essas medidas.
-* Só se empilham unidades da mesma linha do carrinho. Variações diferentes do mesmo produto (por exemplo, uma bacia média e uma grande) e o mesmo produto em linhas separadas do carrinho são cotados em pilhas separadas, mesmo que na prática encaixem entre si.
-* Quantidades fracionadas (venda por metro ou quilo, por exemplo) não são empilhadas: vão para a Frenet como antes.
-* Para uma variação não empilhar, informe 1 em "Máximo de unidades por pilha" nessa variação.
-* Na exportação CSV de produtos, marque "Exportar todos os metadados personalizados" para levar os campos de empilhamento (metadados _frenet_stackable, _frenet_stack_height, _frenet_stack_weight e _frenet_stack_max). Na importação, "Empilhável" aceita yes, 1 ou true, e as medidas aceitam vírgula ou ponto.
+* Para produtos que empilham ou encaixam, como baldes, vasos e bacias: na aba Entrega do produto, marque "Empilhável (Frenet)" e informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso. Cada variação pode ter os próprios valores.
+* Cada pacote tem o comprimento e a largura de uma unidade, e a altura e o peso da primeira unidade somados ao acréscimo de cada unidade depois dela. Passando do limite de unidades por pacote, as unidades seguintes vão num novo pacote.
+* Exemplo: balde de 15 x 15 x 30 cm e 150 g, com 6 unidades por pacote e acréscimo de 5 cm e 150 g. Um pedido de 8 baldes vira 2 pacotes: um de 15 x 15 x 55 cm e 900 g, com 6 baldes, e outro de 15 x 15 x 35 cm e 300 g, com 2 baldes. Sem empilhar, seriam 8 unidades de 15 x 15 x 30 cm e 150 g.
+* Os pacotes vão para a Frenet como estão, e o checkout mostra as transportadoras que aceitam essas medidas. Ao definir as unidades por pacote, considere os limites das transportadoras que você usa: os Correios, por exemplo, cobram mais por um pacote com qualquer lado acima de 70 cm e não aceitam acima de 100 cm.
+* O checkout, o simulador da página do produto e Criar envio usam os mesmos pacotes. Criar envio declara um volume por envio, com os pacotes um sobre o outro.
+* "Unidades por pacote" em branco: todas as unidades da linha do carrinho num pacote só. "Altura acrescida" em branco: a altura do produto. "Peso acrescido" em branco ou 0: o peso do produto.
+* Só se empilham unidades da mesma linha do carrinho. Quantidades fracionadas (venda por metro ou quilo, por exemplo) não são empilhadas.
+* Para uma variação não empilhar, informe 1 em "Unidades por pacote" nessa variação.
+* Na exportação CSV de produtos, marque "Exportar todos os metadados personalizados" para levar os campos de empilhamento (metadados _frenet_stackable, _frenet_stack_max, _frenet_stack_height e _frenet_stack_weight). Na importação, "Empilhável" aceita yes, 1 ou true, e as medidas aceitam vírgula ou ponto.
 
 = A Frenet é uma transportadora? =
 
@@ -503,11 +501,7 @@ Notes:
 
 = 3.2.0 =
 
-* Novo: produtos empilháveis. Vasos, bacias, tigelas e outros produtos que encaixam ou empilham podem ser cotados como uma pilha: o comprimento e a largura de uma unidade, com a altura e o peso de cada unidade a mais somados. Configure em cada produto, na aba Entrega ("Empilhável (Frenet)"), com valores próprios por variação se precisar. Vale no checkout, no simulador da página do produto e em Criar envio.
-* Novo: "Altura máxima da pilha" no método de entrega Frenet, 70 cm por padrão. Acima dela, as unidades se dividem por igual em mais pilhas lado a lado na mesma caixa: os Correios cobram mais por um pacote com qualquer lado acima de 70 cm.
-* Produtos que não encaixam (altura acrescida em branco ou igual à altura do produto) são cotados como antes.
-* Se nenhuma transportadora aceitar as pilhas, o frete é cotado de novo sem empilhar.
-* O checkout cota a mesma caixa que Criar envio declara na etiqueta.
+* Novo: produtos empilháveis. Na aba Entrega do produto ("Empilhável (Frenet)"), informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso: as unidades vão para a Frenet empilhadas nesses pacotes, em vez de uma a uma. Vale no checkout, no simulador da página do produto e em Criar envio, com valores próprios por variação se precisar.
 * Criar envio mostra as medidas do pacote ao lado do peso.
 
 = 3.1.0 - 02/12/2026 =
