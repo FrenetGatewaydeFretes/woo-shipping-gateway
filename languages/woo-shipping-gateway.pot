@@ -342,15 +342,15 @@ msgstr ""
 msgid "%1$s + %2$s (%3$s)"
 msgstr ""
 
-#: includes/class-wc-frenet.php:870
+#: includes/class-wc-frenet.php:872
 msgid "Any Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:871
+#: includes/class-wc-frenet.php:873
 msgid "No Shipping Class"
 msgstr ""
 
-#: includes/class-wc-frenet.php:1080
+#: includes/class-wc-frenet.php:1082
 msgid "Frenet shipping quote is currently unavailable. Refresh the page or re-enter the zip code to try again, or select another shipping method."
 msgstr ""
 
@@ -3032,12 +3032,12 @@ msgid "Only used when the parent product is stackable."
 msgstr ""
 
 #. translators: %s: dimension unit, such as cm
-#: includes/class-wc-frenet-stacking.php:345
+#: includes/class-wc-frenet-stacking.php:305
 #, php-format
 msgid "Height added per stacked unit (%s)"
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:346
+#: includes/class-wc-frenet-stacking.php:306
 msgid ""
 "How much the package grows in height for each unit after the first. Example: "
 "a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3. "
@@ -3046,23 +3046,23 @@ msgid ""
 msgstr ""
 
 #. translators: %s: weight unit, such as kg
-#: includes/class-wc-frenet-stacking.php:351
+#: includes/class-wc-frenet-stacking.php:311
 #, php-format
 msgid "Weight added per stacked unit (%s)"
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:352
+#: includes/class-wc-frenet-stacking.php:312
 msgid ""
 "Weight added for each unit after the first. Empty or 0: the product weight."
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:356
+#: includes/class-wc-frenet-stacking.php:316
 msgid "Maximum units per stack"
 msgstr ""
 
-#: includes/class-wc-frenet-stacking.php:357
+#: includes/class-wc-frenet-stacking.php:317
 msgid ""
-"Units above this start a new stack in the same order. Empty: no limit, "
+"Units above this go to another stack in the same box. Empty: no limit, "
 "besides the maximum stack height of the Frenet shipping method."
 msgstr ""
 
@@ -3072,9 +3072,10 @@ msgstr ""
 
 #: includes/class-wc-frenet.php:340
 msgid ""
-"Products marked as stackable in their Shipping tab go to Frenet as one "
-"package per stack: the length and width of one unit, with the height and "
-"weight of each extra unit added."
+"Products marked as stackable in their Shipping tab go to Frenet as one box "
+"per cart line: the units split evenly into stacks standing side by side, "
+"each with the length and width of one unit and the height and weight of each "
+"extra unit added. Create shipment declares the same box on the label."
 msgstr ""
 
 #: includes/class-wc-frenet.php:343
@@ -3083,12 +3084,11 @@ msgstr ""
 
 #: includes/class-wc-frenet.php:345
 msgid ""
-"When a stack would be taller than this, the remaining units start a new "
-"stack in the same order. Correios charges more for a package with any side "
-"above 70 cm and does not take one above 100 cm, while Frenet quotes the "
-"packages of an order by their total volume: two short stacks cost less than "
-"one tall stack. Empty: no limit, only the carriers that accept the whole "
-"stack are shown."
+"Tallest stack. Above it, the units split evenly into more stacks standing "
+"side by side in the same box, laid out so that no side of the box goes "
+"beyond this height when possible. Correios charges more for a package with "
+"any side above 70 cm and does not take one above 100 cm. Empty: no limit, "
+"only the carriers that accept the whole stack are shown."
 msgstr ""
 
 #: includes/class-wc-frenet.php:347
