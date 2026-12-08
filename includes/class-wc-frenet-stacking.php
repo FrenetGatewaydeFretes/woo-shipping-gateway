@@ -216,91 +216,51 @@ class WC_Frenet_Stacking {
 	}
 
 	/**
-	 * Packages that carry $qty units of a product: one row per distinct package, with how many of it.
-	 * A product that does not stack, units that do not nest (no height added, or as much as a unit's height) and a
-	 * fractional quantity are one row with the unit sizes and $qty as given.
+	 * Box that carries $qty units of a product stacked, as quoted at checkout and declared on the label, or null when the
+	 * units go unstacked: a product that does not stack, units that do not nest (no height added, or as much as a unit's
+	 * height), one unit per stack or a fractional quantity. The units are spread evenly over the fewest stacks that keep
+	 * under the maximum stack height and the product's maximum, and the stacks stand side by side in the grid with the
+	 * fewest sides longer than the maximum stack height, then the smallest volume.
 	 *
-	 * @param WC_Product|null $product    Product or variation.
-	 * @param float           $height     Height of one unit, in cm.
-	 * @param float           $weight     Weight of one unit, in kg.
-	 * @param int|float       $qty        Units.
-	 * @param float           $max_height Tallest stack in cm, 0 for no limit.
-	 * @return array<int, array{height: float, weight: float, units: int, count: int|float}>
+	 * @param WC_Product|null      $product    Product or variation.
+	 * @param array<string, float> $unit       Length, width and height of one unit in cm, and its weight in kg.
+	 * @param int|float            $qty        Units.
+	 * @param float                $max_height Tallest stack in cm, 0 for no limit.
+	 * @return array{length: float, width: float, height: float, weight: float}|null
 	 */
-	public static function pieces( $product, $height, $weight, $qty, $max_height ) {
+	public static function box( $product, array $unit, $qty, $max_height ) {
 		$config = $qty < 2 || floor( (float) $qty ) !== (float) $qty ? null : self::config( $product );
-		if ( null === $config || null === $config['height'] || $config['height'] >= (float) $height ) {
-			return array(
-				array(
-					'height' => (float) $height,
-					'weight' => (float) $weight,
-					'units'  => 1,
-					'count'  => $qty,
-				),
-			);
+		if ( null === $config || null === $config['height'] || $config['height'] >= (float) $unit['height'] ) {
+			return null;
 		}
-		return self::stacks( (float) $height, (float) $weight, (int) $qty, $config, (float) $max_height );
-	}
-
-	/**
-	 * Whether pieces() stacked any unit, rather than sending every unit on its own.
-	 *
-	 * @param array<int, array<string, int|float>> $pieces pieces() result.
-	 * @return bool
-	 */
-	public static function stacked( array $pieces ) {
-		return max( array_merge( array( 1 ), array_column( $pieces, 'units' ) ) ) > 1;
-	}
-
-	/**
-	 * Splits $qty units into stacks: full stacks first, then one with the remaining units.
-	 *
-	 * @param float $height     Height of one unit, in cm.
-	 * @param float $weight     Weight of one unit, in kg.
-	 * @param int   $qty        Units.
-	 * @param array $config     config() result.
-	 * @param float $max_height Tallest stack in cm, 0 for no limit.
-	 * @return array<int, array{height: float, weight: float, units: int, count: int}>
-	 */
-	public static function stacks( $height, $weight, $qty, array $config, $max_height ) {
-		$per = self::units_per_stack( $height, $qty, $config, $max_height );
-		$out = array();
-		foreach ( array( array( $per, intdiv( $qty, $per ) ), array( $qty % $per, 1 ) ) as list( $units, $count ) ) {
-			if ( $units < 1 || $count < 1 ) {
-				continue;
+		$qty = (int) $qty;
+		$per = self::units_per_stack( (float) $unit['height'], $qty, $config, (float) $max_height );
+		if ( $per < 2 ) {
+			return null;
+		}
+		$added  = null === $config['weight'] ? (float) $unit['weight'] : $config['weight'];
+		$limit  = $max_height > 0 ? (float) $max_height : INF;
+		$stacks = (int) ceil( $qty / $per );
+		$best   = null;
+		for ( $cols = 1; $cols <= $stacks; $cols++ ) {
+			$rows  = (int) ceil( $stacks / $cols );
+			$cells = min( $rows * $cols, $qty );
+			$box   = array(
+				'length' => round( (float) $unit['length'] * $rows, 2 ),
+				'width'  => round( (float) $unit['width'] * $cols, 2 ),
+				'height' => round( (float) $unit['height'] + ( (int) ceil( $qty / $cells ) - 1 ) * $config['height'], 2 ),
+				'weight' => round( $cells * (float) $unit['weight'] + ( $qty - $cells ) * $added, 3 ),
+			);
+			$score = array(
+				(int) ( $box['length'] > $limit ) + (int) ( $box['width'] > $limit ),
+				$box['length'] * $box['width'] * $box['height'],
+				max( $box['length'], $box['width'] ),
+			);
+			if ( null === $best || $score < $best[0] ) {
+				$best = array( $score, $box );
 			}
-			$out[] = array(
-				'height' => round( $height + ( $units - 1 ) * $config['height'], 2 ),
-				'weight' => round( $weight + ( $units - 1 ) * ( null === $config['weight'] ? $weight : $config['weight'] ), 3 ),
-				'units'  => $units,
-				'count'  => $count,
-			);
 		}
-		return $out;
-	}
-
-	/**
-	 * Box that holds the stacks of one product standing side by side, in a grid as square as possible: as tall as the
-	 * tallest stack, and as many units long and wide as the grid has rows and columns.
-	 *
-	 * @param array<string, float>                $unit   Length and width of one unit, in cm.
-	 * @param array<int, array<string, int|float>> $pieces pieces() result.
-	 * @return array{length: float, width: float, height: float, weight: float}
-	 */
-	public static function block( array $unit, array $pieces ) {
-		$stacks = max( 1, (int) ceil( (float) array_sum( array_column( $pieces, 'count' ) ) ) );
-		$cols   = (int) ceil( sqrt( $stacks ) );
-		$rows   = (int) ceil( $stacks / $cols );
-		$weight = 0.0;
-		foreach ( $pieces as $piece ) {
-			$weight += $piece['weight'] * $piece['count'];
-		}
-		return array(
-			'length' => round( (float) $unit['length'] * $rows, 2 ),
-			'width'  => round( (float) $unit['width'] * $cols, 2 ),
-			'height' => (float) max( array_column( $pieces, 'height' ) ),
-			'weight' => $weight,
-		);
+		return $best[1];
 	}
 
 	/**
@@ -354,7 +314,7 @@ class WC_Frenet_Stacking {
 			),
 			self::META_MAX    => array(
 				'label'       => __( 'Maximum units per stack', 'woo-shipping-gateway' ),
-				'description' => __( 'Units above this start a new stack in the same order. Empty: no limit, besides the maximum stack height of the Frenet shipping method.', 'woo-shipping-gateway' ),
+				'description' => __( 'Units above this go to another stack in the same box. Empty: no limit, besides the maximum stack height of the Frenet shipping method.', 'woo-shipping-gateway' ),
 				'kind'        => 'max',
 			),
 		);

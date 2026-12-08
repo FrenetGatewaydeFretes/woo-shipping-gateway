@@ -337,12 +337,12 @@ class WC_Frenet extends WC_Shipping_Method {
 			'stacking' => array(
 				'title'            => __( 'Stackable Products', 'woo-shipping-gateway' ),
 				'type'             => 'title',
-				'description'      => __( 'Products marked as stackable in their Shipping tab go to Frenet as one package per stack: the length and width of one unit, with the height and weight of each extra unit added.', 'woo-shipping-gateway' ),
+				'description'      => __( 'Products marked as stackable in their Shipping tab go to Frenet as one box per cart line: the units split evenly into stacks standing side by side, each with the length and width of one unit and the height and weight of each extra unit added. Create shipment declares the same box on the label.', 'woo-shipping-gateway' ),
 			),
 			WC_Frenet_Stacking::OPTION_MAX_HEIGHT => array(
 				'title'            => __( 'Maximum Stack Height (cm)', 'woo-shipping-gateway' ),
 				'type'             => 'decimal',
-				'description'      => __( 'When a stack would be taller than this, the remaining units start a new stack in the same order. Correios charges more for a package with any side above 70 cm and does not take one above 100 cm, while Frenet quotes the packages of an order by their total volume: two short stacks cost less than one tall stack. Empty: no limit, only the carriers that accept the whole stack are shown.', 'woo-shipping-gateway' ),
+				'description'      => __( 'Tallest stack. Above it, the units split evenly into more stacks standing side by side in the same box, laid out so that no side of the box goes beyond this height when possible. Correios charges more for a package with any side above 70 cm and does not take one above 100 cm. Empty: no limit, only the carriers that accept the whole stack are shown.', 'woo-shipping-gateway' ),
 				'default'          => WC_Frenet_Stacking::DEFAULT_MAX_HEIGHT,
 				'placeholder'      => __( 'No limit', 'woo-shipping-gateway' ),
 			),
@@ -806,19 +806,21 @@ class WC_Frenet extends WC_Shipping_Method {
                         $this->log->add( $this->id, 'shippingItem: ' . wp_json_encode($shippingItem, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
                     }
 
-                    $pieces = WC_Frenet_Stacking::pieces( $product, $_height, $_weight, $qty, $this->stack_max_height );
-                    $stacked = $stacked || WC_Frenet_Stacking::stacked( $pieces );
-                    foreach ( $pieces as $piece ) {
-                        $pieceItem = clone $shippingItem;
-                        $pieceItem->Height = $piece['height'];
-                        $pieceItem->Weight = $piece['weight'];
-                        $pieceItem->Quantity = $piece['count'];
-                        $shippingItemArray[$count] = $pieceItem;
-                        $count++;
-                    }
                     $unitItem = clone $shippingItem;
                     $unitItem->Quantity = $qty;
                     $unstackedArray[] = $unitItem;
+                    $box = WC_Frenet_Stacking::box( $product, array( 'length' => $_length, 'width' => $_width, 'height' => $_height, 'weight' => $_weight ), $qty, $this->stack_max_height );
+                    $packageItem = clone $unitItem;
+                    if ( null !== $box ) {
+                        $stacked = true;
+                        $packageItem->Length = $box['length'];
+                        $packageItem->Width = $box['width'];
+                        $packageItem->Height = $box['height'];
+                        $packageItem->Weight = $box['weight'];
+                        $packageItem->Quantity = 1;
+                    }
+                    $shippingItemArray[$count] = $packageItem;
+                    $count++;
                 }
             }
 
