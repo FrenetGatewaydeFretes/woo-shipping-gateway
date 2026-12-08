@@ -254,12 +254,12 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 = Como cotar várias unidades empilhadas ou encaixadas num só pacote? =
 
 * Para produtos como vasos, bacias, tigelas e baldes, que encaixam ou empilham: na aba Entrega do produto, marque "Empilhável (Frenet)" e informe quanto cada unidade a mais acrescenta de altura (por exemplo, 3 cm para um vaso que encaixa no de baixo e fica 3 cm para fora) e, se quiser, de peso e o máximo de unidades por pilha. Cada variação pode ter os próprios valores.
-* A Frenet cota um pacote com o comprimento e a largura de uma unidade e a altura da pilha, no checkout, no simulador e em Criar envio.
+* A Frenet cota uma caixa por linha do carrinho: as unidades se dividem por igual em pilhas lado a lado, cada uma com o comprimento e a largura de uma unidade e a altura da pilha. O checkout, o simulador e Criar envio usam a mesma caixa, então o frete cotado e a etiqueta têm as mesmas medidas e o mesmo peso.
 * Só vale para o que encaixa: com a altura acrescida em branco ou igual à altura do produto, as unidades vão para a Frenet como antes, porque empilhar sem encaixar não economiza espaço. "Peso acrescido" em branco ou 0 usa o peso do produto.
-* Em "Altura máxima da pilha", no método de entrega Frenet (70 cm por padrão), você limita a altura de cada pilha; acima dela, as unidades restantes formam outra pilha no mesmo pedido. Os Correios cobram mais por um pacote com qualquer lado acima de 70 cm e não aceitam acima de 100 cm. Em branco, sem limite, só aparecem as transportadoras que aceitam a pilha inteira.
-* A Frenet cota os pacotes de um pedido pelo volume total: duas pilhas baixas custam menos que uma pilha alta, mas dividir em mais pilhas não faz caber nos Correios um pedido grande demais.
+* Em "Altura máxima da pilha", no método de entrega Frenet (70 cm por padrão), você limita a altura de cada pilha; acima dela, as unidades se dividem por igual em mais pilhas, lado a lado na mesma caixa, arrumadas para que nenhum lado da caixa passe dessa medida quando possível. Os Correios cobram mais por um pacote com qualquer lado acima de 70 cm e não aceitam acima de 100 cm. Em branco, sem limite, só aparecem as transportadoras que aceitam a pilha inteira.
+* Exemplo: 12 baldes de 30 x 30 x 25 cm que acrescentam 5 cm cada viram duas pilhas de 6 (50 cm), numa caixa de 60 x 30 x 50 cm e 6 kg. Sem empilhar, o pedido seria cotado como 12 baldes separados.
 * Se nenhuma transportadora aceitar as pilhas, o plugin cota de novo sem empilhar, como antes, para o cliente não ficar sem frete.
-* Em Criar envio, a etiqueta tem um volume só: as pilhas de um mesmo produto ficam lado a lado nesse volume.
+* Para o valor após a postagem ficar igual ao cotado, embale como a etiqueta declara: as pilhas lado a lado, numa caixa com essas medidas.
 * Só se empilham unidades da mesma linha do carrinho. Variações diferentes do mesmo produto (por exemplo, uma bacia média e uma grande) e o mesmo produto em linhas separadas do carrinho são cotados em pilhas separadas, mesmo que na prática encaixem entre si.
 * Quantidades fracionadas (venda por metro ou quilo, por exemplo) não são empilhadas: vão para a Frenet como antes.
 * Para uma variação não empilhar, informe 1 em "Máximo de unidades por pilha" nessa variação.
@@ -504,10 +504,10 @@ Notes:
 = 3.2.0 =
 
 * Novo: produtos empilháveis. Vasos, bacias, tigelas e outros produtos que encaixam ou empilham podem ser cotados como uma pilha: o comprimento e a largura de uma unidade, com a altura e o peso de cada unidade a mais somados. Configure em cada produto, na aba Entrega ("Empilhável (Frenet)"), com valores próprios por variação se precisar. Vale no checkout, no simulador da página do produto e em Criar envio.
-* Novo: "Altura máxima da pilha" no método de entrega Frenet, 70 cm por padrão. Acima dela, as unidades restantes formam uma nova pilha no mesmo pedido: os Correios cobram mais por um pacote com qualquer lado acima de 70 cm.
+* Novo: "Altura máxima da pilha" no método de entrega Frenet, 70 cm por padrão. Acima dela, as unidades se dividem por igual em mais pilhas lado a lado na mesma caixa: os Correios cobram mais por um pacote com qualquer lado acima de 70 cm.
 * Produtos que não encaixam (altura acrescida em branco ou igual à altura do produto) são cotados como antes.
 * Se nenhuma transportadora aceitar as pilhas, o frete é cotado de novo sem empilhar.
-* Em Criar envio, as pilhas de um mesmo produto ficam lado a lado no volume da etiqueta.
+* O checkout cota a mesma caixa que Criar envio declara na etiqueta.
 * Criar envio mostra as medidas do pacote ao lado do peso.
 
 = 3.1.0 - 02/12/2026 =
