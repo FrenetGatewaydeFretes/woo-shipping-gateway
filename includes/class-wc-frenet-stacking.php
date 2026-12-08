@@ -1,7 +1,7 @@
 <?php
 /**
- * Stackable products: units of the same product that nest or stack go to Frenet as one taller package, keeping
- * the product's length and width and adding a height and a weight per extra unit.
+ * Stackable products: units of the same product go to Frenet stacked in packages of up to a set number of units,
+ * keeping the product's length and width and adding a height and a weight per extra unit.
  *
  * @package woo-shipping-gateway
  */
@@ -9,16 +9,14 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Product settings and the stack math shared by the checkout quote, the simulator and the labels.
+ * Product settings and the packages shared by the checkout quote, the simulator and the labels.
  */
 class WC_Frenet_Stacking {
 
-	const META_ENABLED       = '_frenet_stackable';
-	const META_HEIGHT        = '_frenet_stack_height';
-	const META_WEIGHT        = '_frenet_stack_weight';
-	const META_MAX           = '_frenet_stack_max';
-	const OPTION_MAX_HEIGHT  = 'stack_max_height';
-	const DEFAULT_MAX_HEIGHT = '70';
+	const META_ENABLED = '_frenet_stackable';
+	const META_HEIGHT  = '_frenet_stack_height';
+	const META_WEIGHT  = '_frenet_stack_weight';
+	const META_MAX     = '_frenet_stack_max';
 
 	/**
 	 * Hooks of the product and variation forms.
@@ -46,7 +44,7 @@ class WC_Frenet_Stacking {
 				'id'          => self::META_ENABLED,
 				'value'       => is_scalar( $enabled ) && wc_string_to_bool( (string) $enabled ) ? 'yes' : 'no',
 				'label'       => __( 'Stackable (Frenet)', 'woo-shipping-gateway' ),
-				'description' => __( 'Units of this product nest or stack in one package: Frenet quotes one package with the length and width of one unit, adding the height and weight below for each extra unit.', 'woo-shipping-gateway' ),
+				'description' => __( 'Units of this product go stacked in packages: each package has the length and width of one unit, adding the height and weight below for each unit after the first.', 'woo-shipping-gateway' ),
 			)
 		);
 		foreach ( self::field_specs() as $key => $spec ) {
@@ -216,83 +214,54 @@ class WC_Frenet_Stacking {
 	}
 
 	/**
-	 * Box that carries $qty units of a product stacked, as quoted at checkout and declared on the label, or null when the
-	 * units go unstacked: a product that does not stack, units that do not nest (no height added, or as much as a unit's
-	 * height), one unit per stack or a fractional quantity. The units are spread evenly over the fewest stacks that keep
-	 * under the maximum stack height and the product's maximum, and the stacks stand side by side in the grid with the
-	 * fewest sides longer than the maximum stack height, then the smallest volume.
+	 * Packages that carry $qty units of a stackable product, or null when the product does not stack or the quantity is
+	 * fractional. Each package holds up to the product's units per package, the last one the units left over, with the
+	 * length and width of one unit and the height and weight of each unit after the first added.
 	 *
-	 * @param WC_Product|null      $product    Product or variation.
-	 * @param array<string, float> $unit       Length, width and height of one unit in cm, and its weight in kg.
-	 * @param int|float            $qty        Units.
-	 * @param float                $max_height Tallest stack in cm, 0 for no limit.
-	 * @return array{length: float, width: float, height: float, weight: float}|null
+	 * @param WC_Product|null      $product Product or variation.
+	 * @param array<string, float> $unit    Length, width and height of one unit in cm, and its weight in kg.
+	 * @param int|float            $qty     Units.
+	 * @return array<int, array{length: float, width: float, height: float, weight: float, units: int, quantity: int}>|null
 	 */
-	public static function box( $product, array $unit, $qty, $max_height ) {
-		$config = $qty < 2 || floor( (float) $qty ) !== (float) $qty ? null : self::config( $product );
-		if ( null === $config || null === $config['height'] || $config['height'] >= (float) $unit['height'] ) {
+	public static function packages( $product, array $unit, $qty ) {
+		$config = $qty >= 1 && floor( (float) $qty ) === (float) $qty ? self::config( $product ) : null;
+		if ( null === $config ) {
 			return null;
 		}
-		$qty = (int) $qty;
-		$per = self::units_per_stack( (float) $unit['height'], $qty, $config, (float) $max_height );
-		if ( $per < 2 ) {
-			return null;
+		$qty    = (int) $qty;
+		$per    = $config['max'] > 0 ? min( $config['max'], $qty ) : $qty;
+		$height = $config['height'] ?? (float) $unit['height'];
+		$weight = $config['weight'] ?? (float) $unit['weight'];
+		$out    = array( self::package( $unit, $per, $height, $weight, intdiv( $qty, $per ) ) );
+		if ( $qty % $per ) {
+			$out[] = self::package( $unit, $qty % $per, $height, $weight, 1 );
 		}
-		$added  = null === $config['weight'] ? (float) $unit['weight'] : $config['weight'];
-		$limit  = $max_height > 0 ? (float) $max_height : INF;
-		$stacks = (int) ceil( $qty / $per );
-		$best   = null;
-		for ( $cols = 1; $cols <= $stacks; $cols++ ) {
-			$rows  = (int) ceil( $stacks / $cols );
-			$cells = min( $rows * $cols, $qty );
-			$box   = array(
-				'length' => round( (float) $unit['length'] * $rows, 2 ),
-				'width'  => round( (float) $unit['width'] * $cols, 2 ),
-				'height' => round( (float) $unit['height'] + ( (int) ceil( $qty / $cells ) - 1 ) * $config['height'], 2 ),
-				'weight' => round( $cells * (float) $unit['weight'] + ( $qty - $cells ) * $added, 3 ),
-			);
-			$score = array(
-				(int) ( $box['length'] > $limit ) + (int) ( $box['width'] > $limit ),
-				$box['length'] * $box['width'] * $box['height'],
-				max( $box['length'], $box['width'] ),
-			);
-			if ( null === $best || $score < $best[0] ) {
-				$best = array( $score, $box );
-			}
-		}
-		return $best[1];
+		return $out;
 	}
 
 	/**
-	 * Most units in one stack: the product's maximum, and as many as fit under the maximum stack height.
+	 * One package of stacked units.
 	 *
-	 * @param float $height     Height of one unit, in cm.
-	 * @param int   $qty        Units.
-	 * @param array $config     config() result.
-	 * @param float $max_height Tallest stack in cm, 0 for no limit.
-	 * @return int
+	 * @param array<string, float> $unit     Length, width and height of one unit in cm, and its weight in kg.
+	 * @param int                  $units    Units in the package.
+	 * @param float                $height   Height added per unit after the first, in cm.
+	 * @param float                $weight   Weight added per unit after the first, in kg.
+	 * @param int                  $quantity Packages like this one.
+	 * @return array{length: float, width: float, height: float, weight: float, units: int, quantity: int}
 	 */
-	public static function units_per_stack( $height, $qty, array $config, $max_height ) {
-		$per = $config['max'] > 0 ? min( $qty, $config['max'] ) : $qty;
-		if ( $max_height > 0 && $config['height'] > 0 ) {
-			$fit = $height >= $max_height ? 1 : (int) floor( ( $max_height - $height ) / $config['height'] + 1e-9 ) + 1;
-			$per = min( $per, $fit );
-		}
-		return max( 1, $per );
+	private static function package( array $unit, $units, $height, $weight, $quantity ) {
+		return array(
+			'length'   => (float) $unit['length'],
+			'width'    => (float) $unit['width'],
+			'height'   => round( (float) $unit['height'] + ( $units - 1 ) * $height, 2 ),
+			'weight'   => round( (float) $unit['weight'] + ( $units - 1 ) * $weight, 3 ),
+			'units'    => $units,
+			'quantity' => $quantity,
+		);
 	}
 
 	/**
-	 * Maximum stack height of a Frenet method instance, in cm (0: no limit), with the field's default when never saved.
-	 *
-	 * @param array<string, mixed> $settings Method instance settings.
-	 * @return float
-	 */
-	public static function max_height( array $settings ) {
-		return max( 0.0, (float) str_replace( ',', '.', (string) ( $settings[ self::OPTION_MAX_HEIGHT ] ?? self::DEFAULT_MAX_HEIGHT ) ) );
-	}
-
-	/**
-	 * Height, weight and maximum fields, labelled in the store's units.
+	 * Units per package, height and weight fields, labelled in the store's units.
 	 *
 	 * @return array<string, array{label: string, description: string, kind: string}>
 	 */
@@ -300,10 +269,15 @@ class WC_Frenet_Stacking {
 		$dim = get_option( 'woocommerce_dimension_unit', 'cm' );
 		$wei = get_option( 'woocommerce_weight_unit', 'kg' );
 		return array(
+			self::META_MAX    => array(
+				'label'       => __( 'Units per package', 'woo-shipping-gateway' ),
+				'description' => __( 'Most units in one package. The units above it go to another package. Empty: all units of the cart line in one package.', 'woo-shipping-gateway' ),
+				'kind'        => 'max',
+			),
 			self::META_HEIGHT => array(
 				/* translators: %s: dimension unit, such as cm */
 				'label'       => sprintf( __( 'Height added per stacked unit (%s)', 'woo-shipping-gateway' ), $dim ),
-				'description' => __( 'How much the package grows in height for each unit after the first. Example: a 15 cm vase that fits inside the one below and sticks out 3 cm adds 3. Empty, or as much as the product height: the units go to Frenet as usual, since stacking them without nesting saves no space.', 'woo-shipping-gateway' ),
+				'description' => __( 'How much the package grows in height for each unit after the first. Example: a 30 cm bucket that sticks out 5 cm from the one below adds 5. Empty: the product height.', 'woo-shipping-gateway' ),
 				'kind'        => 'height',
 			),
 			self::META_WEIGHT => array(
@@ -311,11 +285,6 @@ class WC_Frenet_Stacking {
 				'label'       => sprintf( __( 'Weight added per stacked unit (%s)', 'woo-shipping-gateway' ), $wei ),
 				'description' => __( 'Weight added for each unit after the first. Empty or 0: the product weight.', 'woo-shipping-gateway' ),
 				'kind'        => 'weight',
-			),
-			self::META_MAX    => array(
-				'label'       => __( 'Maximum units per stack', 'woo-shipping-gateway' ),
-				'description' => __( 'Units above this go to another stack in the same box. Empty: no limit, besides the maximum stack height of the Frenet shipping method.', 'woo-shipping-gateway' ),
-				'kind'        => 'max',
 			),
 		);
 	}
@@ -342,7 +311,7 @@ class WC_Frenet_Stacking {
 	}
 
 	/**
-	 * Value to store for a field: "yes" for the checkbox, a whole number above 0 for the maximum, a decimal of 0 or
+	 * Value to store for a field: "yes" for the checkbox, a whole number above 0 for the units per package, a decimal of 0 or
 	 * more for the height, above 0 for the weight, typed with a dot or a comma, or '' to delete it.
 	 *
 	 * @param string $key Meta key.

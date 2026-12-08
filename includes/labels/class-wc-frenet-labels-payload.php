@@ -363,27 +363,18 @@ class WC_Frenet_Labels_Payload {
 	 * @return array{height: float, width: float, length: float}
 	 */
 	private static function minimums( WC_Order $order ) {
-		$settings = self::method_settings( $order );
+		$settings = array();
+		foreach ( $order->get_shipping_methods() as $line ) {
+			if ( 0 === strpos( (string) $line->get_method_id(), 'frenet' ) && $line->get_instance_id() ) {
+				$settings = (array) get_option( 'woocommerce_frenet_' . $line->get_instance_id() . '_settings', array() );
+				break;
+			}
+		}
 		return array(
 			'height' => self::or_default( $settings['minimum_height'] ?? 0, 2 ),
 			'width'  => self::or_default( $settings['minimum_width'] ?? 0, 11 ),
 			'length' => self::or_default( $settings['minimum_length'] ?? 0, 16 ),
 		);
-	}
-
-	/**
-	 * Settings of the order's Frenet method instance, empty when the order did not ship with Frenet.
-	 *
-	 * @param WC_Order $order Order.
-	 * @return array<string, mixed>
-	 */
-	private static function method_settings( WC_Order $order ) {
-		foreach ( $order->get_shipping_methods() as $line ) {
-			if ( 0 === strpos( (string) $line->get_method_id(), 'frenet' ) && $line->get_instance_id() ) {
-				return (array) get_option( 'woocommerce_frenet_' . $line->get_instance_id() . '_settings', array() );
-			}
-		}
-		return array();
 	}
 
 	/**
@@ -450,7 +441,7 @@ class WC_Frenet_Labels_Payload {
 
 	/**
 	 * The single volume of the shipment: weights summed, items stacked by height, the longest length and width.
-	 * A stackable product takes the box quoted at checkout (WC_Frenet_Stacking::box()).
+	 * A stackable product goes as the packages quoted at checkout (WC_Frenet_Stacking::packages()).
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array{Weight: float, Length: float, Height: float, Width: float}
@@ -460,18 +451,13 @@ class WC_Frenet_Labels_Payload {
 		$len    = 0.0;
 		$wid    = 0.0;
 		$hei    = 0.0;
-		$max    = WC_Frenet_Stacking::max_height( self::method_settings( $order ) );
 		foreach ( self::items( $order ) as $i ) {
-			$box     = WC_Frenet_Stacking::box( $i['product'], $i, $i['qty'], $max ) ?? array(
-				'length' => $i['length'],
-				'width'  => $i['width'],
-				'height' => $i['height'] * $i['qty'],
-				'weight' => $i['weight'] * $i['qty'],
-			);
-			$len     = max( $len, $box['length'] );
-			$wid     = max( $wid, $box['width'] );
-			$hei    += $box['height'];
-			$weight += $box['weight'];
+			foreach ( WC_Frenet_Stacking::packages( $i['product'], $i, $i['qty'] ) ?? array( $i + array( 'quantity' => $i['qty'] ) ) as $pack ) {
+				$weight += $pack['weight'] * $pack['quantity'];
+				$len     = max( $len, $pack['length'] );
+				$wid     = max( $wid, $pack['width'] );
+				$hei    += $pack['height'] * $pack['quantity'];
+			}
 		}
 		return array(
 			'Weight' => round( $weight, 3 ),

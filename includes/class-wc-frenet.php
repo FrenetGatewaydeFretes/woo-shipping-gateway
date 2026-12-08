@@ -47,7 +47,6 @@ class WC_Frenet extends WC_Shipping_Method {
     protected $minimum_height;
     protected $minimum_width;
     protected $minimum_length;
-    protected $stack_max_height;
     protected $debug;
     protected $display_date;
     protected $additional_time;
@@ -109,7 +108,6 @@ class WC_Frenet extends WC_Shipping_Method {
 		$this->minimum_height     = $this->get_option('minimum_height');
 		$this->minimum_width      = $this->get_option('minimum_width');
 		$this->minimum_length     = $this->get_option('minimum_length');
-		$this->stack_max_height   = WC_Frenet_Stacking::max_height( array( WC_Frenet_Stacking::OPTION_MAX_HEIGHT => $this->get_option( WC_Frenet_Stacking::OPTION_MAX_HEIGHT ) ) );
 		$this->debug              = $this->get_option('debug');
         $this->display_date       = $this->get_option('display_date');
         $this->additional_time    = $this->get_option('additional_time');
@@ -334,18 +332,6 @@ class WC_Frenet extends WC_Shipping_Method {
 				'desc_tip'         => true,
 				'default'          => '16'
 			),
-			'stacking' => array(
-				'title'            => __( 'Stackable Products', 'woo-shipping-gateway' ),
-				'type'             => 'title',
-				'description'      => __( 'Products marked as stackable in their Shipping tab go to Frenet as one box per cart line: the units split evenly into stacks standing side by side, each with the length and width of one unit and the height and weight of each extra unit added. Create shipment declares the same box on the label.', 'woo-shipping-gateway' ),
-			),
-			WC_Frenet_Stacking::OPTION_MAX_HEIGHT => array(
-				'title'            => __( 'Maximum Stack Height (cm)', 'woo-shipping-gateway' ),
-				'type'             => 'decimal',
-				'description'      => __( 'Tallest stack. Above it, the units split evenly into more stacks standing side by side in the same box, laid out so that no side of the box goes beyond this height when possible. Correios charges more for a package with any side above 70 cm and does not take one above 100 cm. Empty: no limit, only the carriers that accept the whole stack are shown.', 'woo-shipping-gateway' ),
-				'default'          => WC_Frenet_Stacking::DEFAULT_MAX_HEIGHT,
-				'placeholder'      => __( 'No limit', 'woo-shipping-gateway' ),
-			),
 			'testing' => array(
 				'title'            => __( 'Testing', 'woo-shipping-gateway' ),
 				'type'             => 'title'
@@ -361,18 +347,6 @@ class WC_Frenet extends WC_Shipping_Method {
 		);
 
         $this->form_fields = $this->instance_form_fields;
-	}
-
-	/**
-	 * Validates the "Maximum Stack Height" field: a positive number of cm, or empty for no limit.
-	 *
-	 * @param string $key   Field key.
-	 * @param string $value Posted value.
-	 * @return string
-	 */
-	public function validate_stack_max_height_field( $key, $value ) {
-		$height = WC_Frenet_Stacking::max_height( array( WC_Frenet_Stacking::OPTION_MAX_HEIGHT => is_string( $value ) ? sanitize_text_field( $value ) : '' ) );
-		return $height > 0 ? wc_format_decimal( $height ) : '';
 	}
 
 	/**
@@ -706,8 +680,6 @@ class WC_Frenet extends WC_Shipping_Method {
 
             // product array
             $shippingItemArray = array();
-            $unstackedArray = array();
-            $stacked = false;
             $count = 0;
 
             $shipmentInvoiceValue=0;
@@ -806,21 +778,23 @@ class WC_Frenet extends WC_Shipping_Method {
                         $this->log->add( $this->id, 'shippingItem: ' . wp_json_encode($shippingItem, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
                     }
 
-                    $unitItem = clone $shippingItem;
-                    $unitItem->Quantity = $qty;
-                    $unstackedArray[] = $unitItem;
-                    $box = WC_Frenet_Stacking::box( $product, array( 'length' => $_length, 'width' => $_width, 'height' => $_height, 'weight' => $_weight ), $qty, $this->stack_max_height );
-                    $packageItem = clone $unitItem;
-                    if ( null !== $box ) {
-                        $stacked = true;
-                        $packageItem->Length = $box['length'];
-                        $packageItem->Width = $box['width'];
-                        $packageItem->Height = $box['height'];
-                        $packageItem->Weight = $box['weight'];
-                        $packageItem->Quantity = 1;
+                    $packages = WC_Frenet_Stacking::packages( $product, array( 'length' => $_length, 'width' => $_width, 'height' => $_height, 'weight' => $_weight ), $qty );
+                    if ( null === $packages ) {
+                        $shippingItem->Quantity = $qty;
+                        $shippingItemArray[$count] = $shippingItem;
+                        $count++;
+                        continue;
                     }
-                    $shippingItemArray[$count] = $packageItem;
-                    $count++;
+                    foreach ( $packages as $stack ) {
+                        $packageItem = clone $shippingItem;
+                        $packageItem->Length = $stack['length'];
+                        $packageItem->Width = $stack['width'];
+                        $packageItem->Height = $stack['height'];
+                        $packageItem->Weight = $stack['weight'];
+                        $packageItem->Quantity = $stack['quantity'];
+                        $shippingItemArray[$count] = $packageItem;
+                        $count++;
+                    }
                 }
             }
 
@@ -851,7 +825,7 @@ class WC_Frenet extends WC_Shipping_Method {
                 'ShippingItemArray' => $shippingItemArray,
                 'RecipientCountry' => $RecipientCountry
             );
-            $values = $this->requestJson( $serviceParam, $context, $stacked ? $unstackedArray : array() );
+            $values = $this->requestJson($serviceParam, $context);
         } catch ( Throwable $e ) {
             // Catches Throwable, not just Exception: a TypeError or other Error must not turn
             // into a fatal error / white screen on the cart or checkout page.
@@ -924,10 +898,9 @@ class WC_Frenet extends WC_Shipping_Method {
      *
      * @param array  $serviceParam
      * @param string $context Identifies which cart/session this quote is for, for logging.
-     * @param array  $unstacked Items without stacking, quoted when no carrier takes the stacked ones; empty: none stacked.
      * @return array Usable carrier services keyed by ServiceCode; empty when the quote failed.
      */
-    protected function requestJson( array $serviceParam, $context = '', array $unstacked = array() )
+    protected function requestJson(array $serviceParam, $context = '')
     {
         $this->log('Requesting the Frenet WebServices...');
         $this->log(wp_json_encode(array_diff_key($serviceParam, array('Token' => '')), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
@@ -958,12 +931,6 @@ class WC_Frenet extends WC_Shipping_Method {
 
             $this->log( 'WebServices response [' . ( isset( $service->ServiceDescription ) ? $service->ServiceDescription : '' ) . ']: ' . wp_json_encode( $service, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
             $values[ (string) $service->ServiceCode ] = $service;
-        }
-
-        if ( empty( $values ) && $unstacked ) {
-            $this->log_error( "Frenet quote: no carrier accepts the stacked packages, quoting again with the units unstacked. [{$context}]" );
-            $serviceParam['ShippingItemArray'] = $unstacked;
-            return $this->requestJson( $serviceParam, $context );
         }
 
         // HTTP 200 but nothing usable came back: empty ShippingSevicesArray, or every carrier
