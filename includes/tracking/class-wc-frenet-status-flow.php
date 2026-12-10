@@ -51,6 +51,20 @@ class WC_Frenet_Status_Flow {
 	private static $label_moves = array();
 
 	/**
+	 * Statuses picked in the settings checked in this request: status → whether WooCommerce still lists it.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static $exists = array();
+
+	/**
+	 * Whether WooCommerce is building its status list for exists().
+	 *
+	 * @var bool
+	 */
+	private static $checking = false;
+
+	/**
 	 * Hooks.
 	 *
 	 * @return void
@@ -80,13 +94,36 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Entry status (without "wc-"): where the flow and the automatic shipments start.
+	 * Entry status (without "wc-"): where the flow and the automatic shipments start. Processing when the status saved
+	 * can no longer be the entry or no longer exists.
 	 *
 	 * @return string
 	 */
 	public static function entry() {
 		$entry = self::bare( WC_Frenet_Labels_Settings::get( 'flow_entry' ) );
-		return self::can_enter( $entry ) ? $entry : self::DEFAULT_IN;
+		return self::can_enter( $entry ) && self::exists( $entry ) ? $entry : self::DEFAULT_IN;
+	}
+
+	/**
+	 * Whether WooCommerce still lists a status picked in the settings (the status of another plugin is gone once that
+	 * plugin is off). Taken as listed until WordPress is loaded and while WooCommerce builds its list.
+	 *
+	 * @param string $status Status without "wc-".
+	 * @return bool
+	 */
+	public static function exists( $status ) {
+		if ( in_array( $status, array( self::DEFAULT_IN, self::DEFAULT_OUT ), true ) || WC_Frenet_Order_Statuses::is_frenet( $status ) || self::$checking || ! did_action( 'wp_loaded' ) ) {
+			return true;
+		}
+		if ( ! isset( self::$exists[ $status ] ) ) {
+			self::$checking = true;
+			try {
+				self::$exists[ $status ] = isset( wc_get_order_statuses()[ 'wc-' . $status ] );
+			} finally {
+				self::$checking = false;
+			}
+		}
+		return self::$exists[ $status ];
 	}
 
 	/**
@@ -104,8 +141,9 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Exit status (without "wc-"): where the order goes when Frenet reports the delivery. Stores that already moved
-	 * orders with the tracking before the setting existed keep "Delivered".
+	 * Exit status (without "wc-"): where the order goes when Frenet reports the delivery ("Delivered" while none
+	 * was saved and the automatic status is on). Completed when the status saved can no longer be the exit or no longer
+	 * exists (WooCommerce would put the order back to "Pending payment").
 	 *
 	 * @return string
 	 */
@@ -114,7 +152,7 @@ class WC_Frenet_Status_Flow {
 		if ( '' === $exit ) {
 			return self::on() ? WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::DELIVERED ) : self::DEFAULT_OUT;
 		}
-		return ! self::can_exit( $exit ) || self::entry() === $exit ? self::DEFAULT_OUT : $exit;
+		return ! self::can_exit( $exit ) || ! self::exists( $exit ) || self::entry() === $exit ? self::DEFAULT_OUT : $exit;
 	}
 
 	/**
