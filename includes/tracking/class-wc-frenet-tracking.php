@@ -365,12 +365,13 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Latest event → order status (without "wc-"). Pure: unit tested.
+	 * Latest event → Frenet status (without "wc-"). Pure: unit tested.
 	 *
-	 * Uses the Frenet EventType when present (9 delivered, 3 returned, 18 at the drop-off point,
-	 * 0/1/2/5 moving) and Correios/carrier phrases otherwise. A package going back or delivered to
-	 * the sender is returning, and "não (foi) entregue" is not a delivery. Anything unknown means in
-	 * transit; '' (no change) while the label is not posted yet.
+	 * Uses the Frenet EventType when present (0 posted, 1 in transit, 2 delay, 3 returned, 4 lost,
+	 * 5 out for delivery, 9 delivered, 18 at the drop-off point) and Correios/carrier phrases otherwise.
+	 * A package going back or delivered to the sender is returning, and "não (foi) entregue" is not a
+	 * delivery. Anything unknown means in transit; '' (no change) while the label is not posted yet or
+	 * the package waits at the drop-off point.
 	 *
 	 * @param array<string, string> $event Event.
 	 * @return string
@@ -381,8 +382,14 @@ class WC_Frenet_Tracking {
 		if ( '3' === $type || self::mentions( $text, array( 'ao remetente', 'devolvido', 'devolução', 'devolucao' ) ) ) {
 			return 'frenet-returning';
 		}
+		if ( '4' === $type || self::mentions( $text, array( 'extraviado', 'extravio', 'objeto roubado' ) ) ) {
+			return 'frenet-lost';
+		}
 		if ( '9' === $type ) {
 			return 'frenet-delivered';
+		}
+		if ( '18' === $type ) {
+			return '';
 		}
 		// Correios events before posting ("Etiqueta emitida - Aguardando postagem", "Etiqueta expirada") and of a cancelled
 		// label ("Etiqueta cancelada pelo emissor", EventType 1 like a moving package, validated live 2026-10-28): no change.
@@ -396,6 +403,15 @@ class WC_Frenet_Tracking {
 		}
 		if ( self::mentions( $text, array( 'aguardando retirada', 'disponível para retirada', 'disponivel para retirada' ) ) ) {
 			return 'frenet-pickup';
+		}
+		if ( '5' === $type || self::mentions( $text, array( 'saiu para entrega' ) ) ) {
+			return 'frenet-delivering';
+		}
+		if ( '2' === $type || self::mentions( $text, array( 'atraso', 'atrasado' ) ) ) {
+			return 'frenet-delayed';
+		}
+		if ( '0' === $type || self::mentions( $text, array( 'objeto postado', 'postado após', 'postado depois' ) ) ) {
+			return 'frenet-posted';
 		}
 		return 'frenet-transit';
 	}
