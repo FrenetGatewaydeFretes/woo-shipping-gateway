@@ -150,12 +150,12 @@ class WC_Frenet_Stacking {
 	public static function save_variation( $variation, $i ) {
 		$changed = false;
 		foreach ( array_keys( self::field_specs() ) as $key ) {
-			$group  = $_POST[ 'variable' . $key ] ?? null; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- WooCommerce verified the variations form; sanitized below.
+			$group  = isset( $_POST[ 'variable' . $key ] ) ? wp_unslash( $_POST[ 'variable' . $key ] ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- WooCommerce verified the variations form; sanitized below.
 			$posted = is_array( $group ) ? ( $group[ $i ] ?? null ) : null;
 			if ( ! is_string( $posted ) ) {
 				continue;
 			}
-			$changed = self::store( $variation, $key, sanitize_text_field( wp_unslash( $posted ) ) ) || $changed;
+			$changed = self::store( $variation, $key, sanitize_text_field( $posted ) ) || $changed;
 		}
 		self::refresh_rates( $changed );
 	}
