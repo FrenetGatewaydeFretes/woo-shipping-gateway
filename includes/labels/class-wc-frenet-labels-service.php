@@ -760,6 +760,7 @@ class WC_Frenet_Labels_Service {
 		if ( $new_code ) {
 			$order->delete_meta_data( '_frenet_tracking_events' );
 			$order->delete_meta_data( '_frenet_tracking_url' );
+			$order->delete_meta_data( WC_Frenet_Tracking::DONE );
 		}
 		if ( '' !== $label['tracking'] ) {
 			$order->update_meta_data( '_frenet_tracking_code', $label['tracking'] );
@@ -811,7 +812,7 @@ class WC_Frenet_Labels_Service {
 		if ( '' === $code || ! $from_label ) {
 			return;
 		}
-		foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', '_frenet_label_tracking' ) as $key ) {
+		foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', '_frenet_label_tracking', WC_Frenet_Tracking::DONE ) as $key ) {
 			$order->delete_meta_data( $key );
 		}
 		/* translators: %s: tracking code */
