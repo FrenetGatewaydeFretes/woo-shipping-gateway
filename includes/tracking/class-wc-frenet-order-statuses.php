@@ -381,11 +381,15 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Whether the request renders the store for a customer (not the admin, AJAX, cron or the REST API).
+	 * Whether the request renders the store for a customer: a store page, or an AJAX call of someone who cannot manage
+	 * orders (never the admin screens, cron, the REST API or WP-CLI).
 	 *
 	 * @return bool
 	 */
 	private static function customer_screen() {
+		if ( wp_doing_ajax() ) {
+			return ! current_user_can( 'edit_shop_orders' );
+		}
 		return ! is_admin() && ! wp_doing_cron() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && ! ( defined( 'WP_CLI' ) && WP_CLI );
 	}
 
