@@ -411,7 +411,7 @@ class WC_Frenet_Order_Statuses {
 	 */
 	private static function customer_screen() {
 		if ( wp_doing_ajax() ) {
-			return ! current_user_can( 'edit_shop_orders' );
+			return ! current_user_can( 'edit_shop_orders' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability of who manages orders.
 		}
 		return ! is_admin() && ! wp_doing_cron() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && ! ( defined( 'WP_CLI' ) && WP_CLI );
 	}
