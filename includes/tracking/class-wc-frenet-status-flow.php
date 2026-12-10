@@ -111,7 +111,7 @@ class WC_Frenet_Status_Flow {
 	public static function exit_status() {
 		$exit = self::bare( WC_Frenet_Labels_Settings::get( 'flow_exit' ) );
 		if ( '' === $exit ) {
-			return self::on() ? substr( WC_Frenet_Order_Statuses::DELIVERED, 3 ) : self::DEFAULT_OUT;
+			return self::on() ? WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::DELIVERED ) : self::DEFAULT_OUT;
 		}
 		$frenet = WC_Frenet_Order_Statuses::is_frenet( $exit ) && WC_Frenet_Order_Statuses::DELIVERED !== WC_Frenet_Order_Statuses::with_prefix( $exit );
 		return in_array( $exit, self::NEVER_IN, true ) || $frenet || self::entry() === $exit ? self::DEFAULT_OUT : $exit;
@@ -124,8 +124,7 @@ class WC_Frenet_Status_Flow {
 	 * @return string
 	 */
 	public static function bare( $status ) {
-		$status = sanitize_key( (string) $status );
-		return 0 === strpos( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
+		return WC_Frenet_Order_Statuses::without_prefix( sanitize_key( (string) $status ) );
 	}
 
 	/**
@@ -293,11 +292,11 @@ class WC_Frenet_Status_Flow {
 		switch ( (int) $status ) {
 			case WC_Frenet_Labels_Service::STATUS_CREATED:
 			case WC_Frenet_Labels_Service::STATUS_PENDING_PAYMENT:
-				return substr( WC_Frenet_Order_Statuses::LABEL, 3 );
+				return WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::LABEL );
 			case WC_Frenet_Labels_Service::STATUS_PAID:
-				return substr( WC_Frenet_Order_Statuses::AWAITING, 3 );
+				return WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::AWAITING );
 			case WC_Frenet_Labels_Service::STATUS_POSTED:
-				return substr( WC_Frenet_Order_Statuses::POSTED, 3 );
+				return WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::POSTED );
 			case WC_Frenet_Labels_Service::STATUS_PAYMENT_FAILED:
 			case WC_Frenet_Labels_Service::STATUS_CANCEL_SCHEDULED:
 			case WC_Frenet_Labels_Service::STATUS_CANCELLED:
@@ -390,7 +389,7 @@ class WC_Frenet_Status_Flow {
 		$open = array( 'processing', 'on-hold', self::entry() );
 		foreach ( WC_Frenet_Order_Statuses::slugs() as $slug ) {
 			if ( ! in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERED, WC_Frenet_Order_Statuses::RETURNING ), true ) ) {
-				$open[] = substr( $slug, 3 );
+				$open[] = WC_Frenet_Order_Statuses::without_prefix( $slug );
 			}
 		}
 		return array_values( array_unique( array_diff( $open, array( self::exit_status() ) ) ) );

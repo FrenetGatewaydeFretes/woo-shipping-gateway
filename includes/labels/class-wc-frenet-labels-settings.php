@@ -221,9 +221,9 @@ class WC_Frenet_Labels_Settings {
 			return array();
 		}
 		$entry = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_entry'] ?? '' ) );
-		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? substr( $entry, 3 ) : $current['flow_entry'];
+		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? WC_Frenet_Order_Statuses::without_prefix( $entry ) : $current['flow_entry'];
 		$exit  = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
-		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? substr( $exit, 3 ) : $current['flow_exit'];
+		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? WC_Frenet_Order_Statuses::without_prefix( $exit ) : $current['flow_exit'];
 		$on    = array_map( array( 'WC_Frenet_Order_Statuses', 'with_prefix' ), array_map( 'sanitize_key', array_keys( array_filter( (array) ( $input['flow_on'] ?? array() ) ) ) ) );
 		$off   = array_diff( WC_Frenet_Order_Statuses::optional(), $on );
 		return array(

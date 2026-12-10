@@ -137,6 +137,17 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
+	 * Status without "wc-".
+	 *
+	 * @param string $status Status with or without "wc-".
+	 * @return string
+	 */
+	public static function without_prefix( $status ) {
+		$status = (string) $status;
+		return 0 === strpos( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
+	}
+
+	/**
 	 * Slug (with "wc-") → label shown in the admin.
 	 *
 	 * @return array<string, string>
@@ -317,7 +328,7 @@ class WC_Frenet_Order_Statuses {
 		foreach ( self::slugs() as $slug ) {
 			if ( self::enabled( $slug ) ) {
 				/* translators: %s: order status */
-				$ours[ 'mark_' . substr( $slug, 3 ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) );
+				$ours[ 'mark_' . self::without_prefix( $slug ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) );
 			}
 		}
 		$out = array();
@@ -414,7 +425,7 @@ class WC_Frenet_Order_Statuses {
 	public static function paid( $statuses ) {
 		foreach ( self::listed() as $slug ) {
 			if ( ! in_array( $slug, self::NOT_PAID, true ) ) {
-				$statuses[] = substr( $slug, 3 );
+				$statuses[] = self::without_prefix( $slug );
 			}
 		}
 		return array_values( array_unique( $statuses ) );

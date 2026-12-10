@@ -349,7 +349,7 @@ if ( $frenet_left ) :
 				</thead>
 				<tbody>
 					<?php foreach ( WC_Frenet_Order_Statuses::optional() as $frenet_slug ) : ?>
-						<?php $frenet_key = substr( $frenet_slug, 3 ); ?>
+						<?php $frenet_key = WC_Frenet_Order_Statuses::without_prefix( $frenet_slug ); ?>
 						<tr>
 							<td><input type="checkbox" id="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_on][<?php echo esc_attr( $frenet_key ); ?>]" value="1" <?php checked( WC_Frenet_Order_Statuses::enabled( $frenet_slug ) ); ?>></td>
 							<td><label for="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>"><strong><?php echo esc_html( $frenet_flow_labels[ $frenet_slug ] ); ?></strong></label></td>

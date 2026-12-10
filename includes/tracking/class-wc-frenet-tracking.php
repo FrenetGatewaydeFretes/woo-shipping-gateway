@@ -46,7 +46,7 @@ class WC_Frenet_Tracking {
 		add_filter( 'woocommerce_email_classes', array( __CLASS__, 'emails' ) );
 		// Slugs only: this runs on plugins_loaded, and translating here would load the text domain too early (WP 6.7+).
 		foreach ( WC_Frenet_Order_Statuses::slugs() as $slug ) {
-			$status = substr( $slug, 3 );
+			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );
 			// WooCommerce loads the mailer on demand: load it when one of our statuses is set.
 			add_action(
 				'woocommerce_order_status_' . $status,
@@ -124,8 +124,8 @@ class WC_Frenet_Tracking {
 		$emails['WC_Frenet_Email_Tracking'] = new WC_Frenet_Email_Tracking();
 		$on                                 = array( WC_Frenet_Order_Statuses::DELAYED, WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED );
 		foreach ( WC_Frenet_Order_Statuses::listed() as $slug ) {
-			$status = substr( $slug, 3 );
-			$emails[ 'WC_Frenet_Email_Status_' . ucfirst( substr( $status, 7 ) ) ] = new WC_Frenet_Email_Status( $status, in_array( $slug, $on, true ) ? 'yes' : 'no' );
+			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );
+			$emails[ 'WC_Frenet_Email_Status_' . ucfirst( str_replace( 'frenet-', '', $status ) ) ] = new WC_Frenet_Email_Status( $status, in_array( $slug, $on, true ) ? 'yes' : 'no' );
 		}
 		return $emails;
 	}
@@ -235,7 +235,7 @@ class WC_Frenet_Tracking {
 			 */
 			do_action( 'wc_frenet_tracking_email', $order->get_id() );
 		}
-		WC_Frenet_Status_Flow::move( $order, substr( WC_Frenet_Order_Statuses::TRANSIT, 3 ), __( 'Tracking code added.', 'woo-shipping-gateway' ), $notify );
+		WC_Frenet_Status_Flow::move( $order, WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::TRANSIT ), __( 'Tracking code added.', 'woo-shipping-gateway' ), $notify );
 		return $code;
 	}
 
