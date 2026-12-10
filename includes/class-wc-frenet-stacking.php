@@ -36,8 +36,11 @@ class WC_Frenet_Stacking {
 	 * @return void
 	 */
 	public static function product_fields() {
-		global $thepostid;
-		$enabled = get_post_meta( (int) $thepostid, self::META_ENABLED, true );
+		global $product_object;
+		if ( ! $product_object instanceof WC_Product ) {
+			return;
+		}
+		$enabled = $product_object->get_meta( self::META_ENABLED );
 		echo '<div class="options_group frenet-stacking">';
 		woocommerce_wp_checkbox(
 			array(
@@ -51,7 +54,7 @@ class WC_Frenet_Stacking {
 			woocommerce_wp_text_input(
 				array(
 					'id'                => $key,
-					'value'             => self::shown( $key, get_post_meta( (int) $thepostid, $key, true ) ),
+					'value'             => self::shown( $key, $product_object->get_meta( $key ) ),
 					'label'             => $spec['label'],
 					'type'              => 'max' === $spec['kind'] ? 'number' : 'text',
 					'custom_attributes' => self::attributes( $spec['kind'] ),
