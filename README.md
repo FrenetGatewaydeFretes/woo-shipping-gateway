@@ -261,6 +261,7 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 * "Unidades por pacote" em branco: todas as unidades da linha do carrinho num pacote só. "Altura acrescida" em branco: a altura do produto. "Peso acrescido" em branco ou 0: o peso do produto.
 * Só se empilham unidades da mesma linha do carrinho. Quantidades fracionadas (venda por metro ou quilo, por exemplo) não são empilhadas.
 * Para uma variação não empilhar, informe 1 em "Unidades por pacote" nessa variação.
+* Nas variações, campo em branco usa o valor do produto principal. Se o produto principal tem limite de unidades por pacote e uma variação deve ir sem limite, informe nela um número maior que qualquer pedido, como 9999.
 * Na exportação CSV de produtos, marque "Exportar todos os metadados personalizados" para levar os campos de empilhamento (metadados _frenet_stackable, _frenet_stack_max, _frenet_stack_height e _frenet_stack_weight). Na importação, "Empilhável" aceita yes, 1 ou true, e as medidas aceitam vírgula ou ponto.
 
 = A Frenet é uma transportadora? =
