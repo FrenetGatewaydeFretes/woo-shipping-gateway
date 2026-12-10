@@ -18,6 +18,7 @@ function wc_frenet_uninstall_site() {
 	$options = array(
 		'woocommerce_frenet_labels_settings',
 		'woocommerce_frenet_statuses_used',
+		'woocommerce_frenet_statuses_kept',
 		'woocommerce_frenet_labels_nfe_carriers',
 		'woocommerce_frenet_labels_auto_since',
 		'woocommerce_frenet_tracking_cursor',
