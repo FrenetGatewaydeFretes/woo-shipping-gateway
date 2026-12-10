@@ -119,7 +119,13 @@ class WC_Frenet_Stacking {
 	 * @return array<string, string>
 	 */
 	private static function attributes( $kind ) {
-		return 'max' === $kind ? array( 'min' => '1', 'step' => '1' ) : array( 'inputmode' => 'decimal' );
+		if ( 'max' === $kind ) {
+			return array(
+				'min'  => '1',
+				'step' => '1',
+			);
+		}
+		return array( 'inputmode' => 'decimal' );
 	}
 
 	/**
@@ -185,8 +191,8 @@ class WC_Frenet_Stacking {
 		if ( ! $product instanceof WC_Product ) {
 			return null;
 		}
-		$parent = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : null;
-		$owner  = $parent instanceof WC_Product ? $parent : $product;
+		$parent  = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : null;
+		$owner   = $parent instanceof WC_Product ? $parent : $product;
 		$enabled = $owner->get_meta( self::META_ENABLED );
 		if ( ! is_scalar( $enabled ) || ! wc_string_to_bool( (string) $enabled ) ) {
 			return null;
