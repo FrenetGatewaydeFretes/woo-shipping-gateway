@@ -423,14 +423,17 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
-	 * Whether an order is one the automation handles: in the entry status of the status flow (or completed), paid
-	 * after the automation was turned on, ships to Brazil and was never shipped.
+	 * Whether an order is one the automation handles: paid and in the entry status of the status flow (or completed),
+	 * paid after the automation was turned on, ships to Brazil and was never shipped.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return bool
 	 */
 	public static function applies( WC_Order $order ) {
 		if ( ! in_array( $order->get_status(), array( WC_Frenet_Status_Flow::entry(), 'completed' ), true ) ) {
+			return false;
+		}
+		if ( WC_Frenet_Status_Flow::entry() === $order->get_status() && ! WC_Frenet_Status_Flow::paid( $order ) ) {
 			return false;
 		}
 		if ( ! $order->needs_shipping_address() ) {

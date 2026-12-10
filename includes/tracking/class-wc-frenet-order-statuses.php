@@ -55,6 +55,13 @@ class WC_Frenet_Order_Statuses {
 	const NOT_PAID = array( self::RETURNING, self::LOST );
 
 	/**
+	 * Listed statuses of this request, by the settings they come from.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private static $listed = array();
+
+	/**
 	 * Hooks.
 	 *
 	 * @return void
@@ -127,6 +134,17 @@ class WC_Frenet_Order_Statuses {
 	public static function with_prefix( $status ) {
 		$status = (string) $status;
 		return 0 === strpos( $status, 'wc-' ) ? $status : 'wc-' . $status;
+	}
+
+	/**
+	 * Status without "wc-".
+	 *
+	 * @param string $status Status with or without "wc-".
+	 * @return string
+	 */
+	public static function without_prefix( $status ) {
+		$status = (string) $status;
+		return 0 === strpos( $status, 'wc-' ) ? substr( $status, 3 ) : $status;
 	}
 
 	/**
@@ -218,7 +236,8 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Statuses listed in WooCommerce: the ones on, plus the ones off that still have orders.
+	 * Statuses listed in WooCommerce: the ones on, plus the ones off that still have orders. Worked out once per
+	 * request for the same settings (WooCommerce asks for its statuses many times on each screen).
 	 *
 	 * @return array<int, string>
 	 */
@@ -227,14 +246,18 @@ class WC_Frenet_Order_Statuses {
 			return array();
 		}
 		$kept = self::kept();
-		return array_values(
-			array_filter(
-				self::slugs(),
-				function ( $slug ) use ( $kept ) {
-					return self::enabled( $slug ) || in_array( $slug, $kept, true );
-				}
-			)
-		);
+		$key  = implode( '|', array( WC_Frenet_Labels_Settings::get( 'flow_disabled' ), WC_Frenet_Labels_Settings::get( 'flow_entry' ), WC_Frenet_Labels_Settings::get( 'flow_exit' ), WC_Frenet_Labels_Settings::get( 'tracking_status' ), implode( ',', $kept ) ) );
+		if ( ! isset( self::$listed[ $key ] ) ) {
+			self::$listed[ $key ] = array_values(
+				array_filter(
+					self::slugs(),
+					function ( $slug ) use ( $kept ) {
+						return self::enabled( $slug ) || in_array( $slug, $kept, true );
+					}
+				)
+			);
+		}
+		return self::$listed[ $key ];
 	}
 
 	/**
@@ -243,6 +266,9 @@ class WC_Frenet_Order_Statuses {
 	 * @return array<int, string> Statuses kept.
 	 */
 	public static function refresh_kept() {
+		if ( ! self::imported() ) {
+			return array();
+		}
 		$kept = array();
 		foreach ( self::slugs() as $slug ) {
 			if ( ! self::enabled( $slug ) && self::count( $slug ) > 0 ) {
@@ -302,7 +328,7 @@ class WC_Frenet_Order_Statuses {
 		foreach ( self::slugs() as $slug ) {
 			if ( self::enabled( $slug ) ) {
 				/* translators: %s: order status */
-				$ours[ 'mark_' . substr( $slug, 3 ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) );
+				$ours[ 'mark_' . self::without_prefix( $slug ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) );
 			}
 		}
 		$out = array();
@@ -378,11 +404,15 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Whether the request renders the store for a customer (not the admin, AJAX, cron or the REST API).
+	 * Whether the request renders the store for a customer: a store page, or an AJAX call of someone who cannot manage
+	 * orders (never the admin screens, cron, the REST API or WP-CLI).
 	 *
 	 * @return bool
 	 */
 	private static function customer_screen() {
+		if ( wp_doing_ajax() ) {
+			return ! current_user_can( 'edit_shop_orders' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce capability of who manages orders.
+		}
 		return ! is_admin() && ! wp_doing_cron() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && ! ( defined( 'WP_CLI' ) && WP_CLI );
 	}
 
@@ -395,7 +425,7 @@ class WC_Frenet_Order_Statuses {
 	public static function paid( $statuses ) {
 		foreach ( self::listed() as $slug ) {
 			if ( ! in_array( $slug, self::NOT_PAID, true ) ) {
-				$statuses[] = substr( $slug, 3 );
+				$statuses[] = self::without_prefix( $slug );
 			}
 		}
 		return array_values( array_unique( $statuses ) );

@@ -24,6 +24,14 @@ class WC_Frenet_Labels_Settings {
 	private const PARTNER = 'CE157DE1P95E8P4D9BP93F9PF6A4C191F096';
 
 	/**
+	 * Frenet statuses that start off on stores that already moved orders with the tracking before the status flow
+	 * (3.1.0 and older): they keep only In transit, Awaiting pickup, Returning and Delivered until they choose.
+	 *
+	 * @var string
+	 */
+	const LEGACY_FLOW_OFF = 'frenet-label,frenet-awaiting,frenet-posted,frenet-delayed,frenet-delivering,frenet-lost';
+
+	/**
 	 * Settings of this request (the option is not autoloaded), until the option changes.
 	 *
 	 * @var array<string, string>|null
@@ -106,14 +114,19 @@ class WC_Frenet_Labels_Settings {
 	}
 
 	/**
-	 * All settings merged with the defaults.
+	 * All settings merged with the defaults (the stores that used the automatic status before the flow keep its four
+	 * statuses).
 	 *
 	 * @return array<string, string>
 	 */
 	public static function all() {
 		if ( null === self::$cache ) {
-			$saved       = get_option( self::OPTION, array() );
-			self::$cache = array_merge( self::defaults(), is_array( $saved ) ? array_map( 'strval', $saved ) : array() );
+			$saved = get_option( self::OPTION, array() );
+			$saved = is_array( $saved ) ? array_map( 'strval', $saved ) : array();
+			if ( ! isset( $saved['flow_disabled'] ) && 'yes' === ( $saved['tracking_status'] ?? '' ) ) {
+				$saved['flow_disabled'] = self::LEGACY_FLOW_OFF;
+			}
+			self::$cache = array_merge( self::defaults(), $saved );
 		}
 		return self::$cache;
 	}
@@ -208,9 +221,9 @@ class WC_Frenet_Labels_Settings {
 			return array();
 		}
 		$entry = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_entry'] ?? '' ) );
-		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? substr( $entry, 3 ) : $current['flow_entry'];
+		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? WC_Frenet_Order_Statuses::without_prefix( $entry ) : $current['flow_entry'];
 		$exit  = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
-		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? substr( $exit, 3 ) : $current['flow_exit'];
+		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? WC_Frenet_Order_Statuses::without_prefix( $exit ) : $current['flow_exit'];
 		$on    = array_map( array( 'WC_Frenet_Order_Statuses', 'with_prefix' ), array_map( 'sanitize_key', array_keys( array_filter( (array) ( $input['flow_on'] ?? array() ) ) ) ) );
 		$off   = array_diff( WC_Frenet_Order_Statuses::optional(), $on );
 		return array(

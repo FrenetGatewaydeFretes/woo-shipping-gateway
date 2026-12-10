@@ -16,6 +16,9 @@ $frenet_import  = isset( $_GET['imported'] ) ? (string) sanitize_key( wp_unslash
 <?php if ( $frenet_saved ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'woo-shipping-gateway' ); ?></p></div>
 <?php endif; ?>
+<?php if ( isset( $_GET['flow_same'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only. ?>
+	<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'The entry and exit statuses must be different: the exit status was not changed.', 'woo-shipping-gateway' ); ?></p></div>
+<?php endif; ?>
 <?php if ( '1' === $frenet_import ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Frenet statuses imported. In "Order status", choose which ones to use, the entry and exit statuses, and turn on the automatic status.', 'woo-shipping-gateway' ); ?></p></div>
 <?php elseif ( '0' === $frenet_import ) : ?>
@@ -323,7 +326,7 @@ if ( $frenet_left ) :
 				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_entry, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when the order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it.', 'woo-shipping-gateway' ); ?></p>
+		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when a paid order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it. "On hold" (the payment has not arrived yet) and "Completed" (the end of the order) are not offered.', 'woo-shipping-gateway' ); ?></p>
 
 		<label class="frenet-field" for="frenet-flow-exit"><?php esc_html_e( 'Exit status', 'woo-shipping-gateway' ); ?></label>
 		<select id="frenet-flow-exit" name="frenet_labels[flow_exit]" aria-describedby="frenet-flow-exit-help">
@@ -346,7 +349,7 @@ if ( $frenet_left ) :
 				</thead>
 				<tbody>
 					<?php foreach ( WC_Frenet_Order_Statuses::optional() as $frenet_slug ) : ?>
-						<?php $frenet_key = substr( $frenet_slug, 3 ); ?>
+						<?php $frenet_key = WC_Frenet_Order_Statuses::without_prefix( $frenet_slug ); ?>
 						<tr>
 							<td><input type="checkbox" id="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_on][<?php echo esc_attr( $frenet_key ); ?>]" value="1" <?php checked( WC_Frenet_Order_Statuses::enabled( $frenet_slug ) ); ?>></td>
 							<td><label for="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>"><strong><?php echo esc_html( $frenet_flow_labels[ $frenet_slug ] ); ?></strong></label></td>
