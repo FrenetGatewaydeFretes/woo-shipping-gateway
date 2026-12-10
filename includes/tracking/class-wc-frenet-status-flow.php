@@ -254,12 +254,13 @@ class WC_Frenet_Status_Flow {
 		if ( ! self::on() || self::manual( $order ) || ! self::in_flow( $order ) ) {
 			return false;
 		}
-		$to = self::destination( $order->get_status(), $target );
+		$from = $order->get_status();
+		$to   = self::destination( $from, $target );
 		if ( '' === $to ) {
 			return false;
 		}
 		self::$moving = true;
-		self::$quiet  = ! $notify;
+		self::$quiet  = ! $notify || self::delay_ended( $from, $to );
 		try {
 			$order->update_status( $to, $note );
 		} finally {
@@ -267,6 +268,18 @@ class WC_Frenet_Status_Flow {
 			self::$quiet  = false;
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a move only ends a delay the customer never saw ("Delayed" back to "In transit"): no e-mail to them.
+	 *
+	 * @param string $from Status without "wc-".
+	 * @param string $to   Status without "wc-".
+	 * @return bool
+	 */
+	public static function delay_ended( $from, $to ) {
+		return WC_Frenet_Order_Statuses::DELAYED === WC_Frenet_Order_Statuses::with_prefix( $from )
+			&& WC_Frenet_Order_Statuses::TRANSIT === WC_Frenet_Order_Statuses::with_prefix( $to );
 	}
 
 	/**
