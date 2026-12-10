@@ -89,11 +89,15 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Imports the Frenet statuses into the store: from the next request on they are registered and listed.
+	 * Imports the Frenet statuses into the store: from the next request on they are registered and listed, all of them
+	 * on (the flow settings are saved first, so the store is not taken for one that used the statuses before the flow).
 	 *
 	 * @return void
 	 */
 	public static function import() {
+		if ( ! self::imported() ) {
+			WC_Frenet_Labels_Settings::update( array( 'flow_disabled' => WC_Frenet_Labels_Settings::get( 'flow_disabled' ) ) );
+		}
 		update_option( self::IMPORTED, 1, true );
 	}
 

@@ -24,12 +24,20 @@ class WC_Frenet_Labels_Settings {
 	private const PARTNER = 'CE157DE1P95E8P4D9BP93F9PF6A4C191F096';
 
 	/**
-	 * Frenet statuses that start off on stores that already moved orders with the tracking before the status flow
-	 * (3.1.0 and older): they keep only In transit, Awaiting pickup, Returning and Delivered until they choose.
+	 * Frenet statuses that start off on stores that already used the Frenet statuses before the status flow (3.1.0 and
+	 * older, with the tracking status on or off): they keep only In transit, Awaiting pickup, Returning and Delivered
+	 * until they choose.
 	 *
 	 * @var string
 	 */
 	const LEGACY_FLOW_OFF = 'frenet-label,frenet-awaiting,frenet-posted,frenet-delayed,frenet-delivering,frenet-lost';
+
+	/**
+	 * Exit status of those stores: their orders already end in Delivered.
+	 *
+	 * @var string
+	 */
+	const LEGACY_FLOW_EXIT = 'frenet-delivered';
 
 	/**
 	 * Settings of this request (the option is not autoloaded), until the option changes.
@@ -114,8 +122,8 @@ class WC_Frenet_Labels_Settings {
 	}
 
 	/**
-	 * All settings merged with the defaults (the stores that used the automatic status before the flow keep its four
-	 * statuses).
+	 * All settings merged with the defaults (the stores that used the Frenet statuses before the flow keep their four
+	 * statuses and Delivered as the exit).
 	 *
 	 * @return array<string, string>
 	 */
@@ -123,8 +131,9 @@ class WC_Frenet_Labels_Settings {
 		if ( null === self::$cache ) {
 			$saved = get_option( self::OPTION, array() );
 			$saved = is_array( $saved ) ? array_map( 'strval', $saved ) : array();
-			if ( ! isset( $saved['flow_disabled'] ) && 'yes' === ( $saved['tracking_status'] ?? '' ) ) {
+			if ( ! isset( $saved['flow_disabled'] ) && ( 'yes' === ( $saved['tracking_status'] ?? '' ) || get_option( WC_Frenet_Order_Statuses::IMPORTED ) ) ) {
 				$saved['flow_disabled'] = self::LEGACY_FLOW_OFF;
+				$saved['flow_exit']     = $saved['flow_exit'] ?? self::LEGACY_FLOW_EXIT;
 			}
 			self::$cache = array_merge( self::defaults(), $saved );
 		}
