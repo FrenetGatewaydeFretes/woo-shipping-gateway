@@ -55,6 +55,13 @@ class WC_Frenet_Order_Statuses {
 	const NOT_PAID = array( self::RETURNING, self::LOST );
 
 	/**
+	 * Listed statuses of this request, by the settings they come from.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private static $listed = array();
+
+	/**
 	 * Hooks.
 	 *
 	 * @return void
@@ -218,7 +225,8 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Statuses listed in WooCommerce: the ones on, plus the ones off that still have orders.
+	 * Statuses listed in WooCommerce: the ones on, plus the ones off that still have orders. Worked out once per
+	 * request for the same settings (WooCommerce asks for its statuses many times on each screen).
 	 *
 	 * @return array<int, string>
 	 */
@@ -227,14 +235,18 @@ class WC_Frenet_Order_Statuses {
 			return array();
 		}
 		$kept = self::kept();
-		return array_values(
-			array_filter(
-				self::slugs(),
-				function ( $slug ) use ( $kept ) {
-					return self::enabled( $slug ) || in_array( $slug, $kept, true );
-				}
-			)
-		);
+		$key  = implode( '|', array( WC_Frenet_Labels_Settings::get( 'flow_disabled' ), WC_Frenet_Labels_Settings::get( 'flow_entry' ), WC_Frenet_Labels_Settings::get( 'flow_exit' ), WC_Frenet_Labels_Settings::get( 'tracking_status' ), implode( ',', $kept ) ) );
+		if ( ! isset( self::$listed[ $key ] ) ) {
+			self::$listed[ $key ] = array_values(
+				array_filter(
+					self::slugs(),
+					function ( $slug ) use ( $kept ) {
+						return self::enabled( $slug ) || in_array( $slug, $kept, true );
+					}
+				)
+			);
+		}
+		return self::$listed[ $key ];
 	}
 
 	/**
