@@ -23,6 +23,7 @@ class WC_Frenet_Labels_Admin {
 
 	const NONCE_SETTINGS = 'frenet_labels_save';
 	const NONCE_DEPOSIT  = 'frenet_labels_deposit';
+	const NONCE_IMPORT   = 'frenet_labels_import_statuses';
 
 	/**
 	 * Hooks.
@@ -35,6 +36,7 @@ class WC_Frenet_Labels_Admin {
 		add_action( 'admin_post_frenet_labels_save', array( __CLASS__, 'save_settings' ) );
 		add_action( 'admin_post_frenet_labels_print', array( __CLASS__, 'print_pdf' ) );
 		add_action( 'admin_post_frenet_labels_deposit', array( __CLASS__, 'deposit' ) );
+		add_action( 'admin_post_frenet_labels_import_statuses', array( __CLASS__, 'import_statuses' ) );
 		foreach ( array( 'quote', 'create', 'pay', 'cancel', 'nfe', 'recipient', 'tracking', 'wallet', 'branches', 'default_branch', 'dropoff_default' ) as $action ) {
 			add_action( 'wp_ajax_frenet_labels_' . $action, array( __CLASS__, 'ajax_' . $action ) );
 		}
@@ -333,6 +335,22 @@ class WC_Frenet_Labels_Admin {
 		WC_Frenet_Labels_Settings::save( $input );
 		WC_Frenet_Labels_Service::forget_wallet();
 		wp_safe_redirect( self::url( self::SLUG, array( 'saved' => 1 ) ) );
+		exit;
+	}
+
+	/**
+	 * "Import Frenet statuses": done once, and only while the labels are in use.
+	 *
+	 * @return void
+	 */
+	public static function import_statuses() {
+		if ( ! current_user_can( self::CAP ) || ! check_admin_referer( self::NONCE_IMPORT, self::NONCE_IMPORT ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'woo-shipping-gateway' ), 403 );
+		}
+		if ( WC_Frenet_Labels_Settings::ready() ) {
+			WC_Frenet_Order_Statuses::import();
+		}
+		wp_safe_redirect( self::url( self::SLUG, array( 'imported' => WC_Frenet_Order_Statuses::imported() ? 1 : 0 ) ) . '#frenet-flow-settings' );
 		exit;
 	}
 

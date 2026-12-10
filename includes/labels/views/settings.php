@@ -11,9 +11,15 @@ $frenet_s       = WC_Frenet_Labels_Settings::all();
 $frenet_store   = WC_Frenet_Labels_Settings::store_token();
 $frenet_saved   = isset( $_GET['saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only.
 $frenet_partner = '' !== $frenet_s['partner_token'];
+$frenet_import  = isset( $_GET['imported'] ) ? (string) sanitize_key( wp_unslash( $_GET['imported'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only.
 ?>
 <?php if ( $frenet_saved ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'woo-shipping-gateway' ); ?></p></div>
+<?php endif; ?>
+<?php if ( '1' === $frenet_import ) : ?>
+	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Frenet statuses imported. In "Order status", choose which ones to use, the entry and exit statuses, and turn on the automatic status.', 'woo-shipping-gateway' ); ?></p></div>
+<?php elseif ( '0' === $frenet_import ) : ?>
+	<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'The Frenet statuses were not imported: turn on the Frenet labels and connect your account first.', 'woo-shipping-gateway' ); ?></p></div>
 <?php endif; ?>
 <?php
 $frenet_left = WC_Frenet_Labels_Setup::remaining();
@@ -292,6 +298,18 @@ if ( $frenet_left ) :
 	$frenet_flow_exit   = 'wc-' . WC_Frenet_Status_Flow::exit_status();
 	$frenet_flow_manual = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
 	?>
+	<?php if ( ! WC_Frenet_Order_Statuses::imported() ) : ?>
+	<section class="frenet-card" id="frenet-flow-settings">
+		<h2><?php esc_html_e( 'Order status', 'woo-shipping-gateway' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Frenet can add its label and tracking statuses to the WooCommerce orders (Label created, Awaiting posting, Posted, In transit, Out for delivery, Delivered and others) and move each order through them. Import them only if you want to use them: without them, the orders keep your own statuses and nothing changes them automatically.', 'woo-shipping-gateway' ); ?></p>
+		<?php if ( WC_Frenet_Labels_Settings::ready() ) : ?>
+			<p><button type="submit" form="frenet-import-statuses" class="button"><?php esc_html_e( 'Import Frenet statuses', 'woo-shipping-gateway' ); ?></button></p>
+			<p class="description"><?php esc_html_e( 'This is done once. Then you choose which statuses to use and where the flow starts and ends.', 'woo-shipping-gateway' ); ?></p>
+		<?php else : ?>
+			<p class="frenet-note" role="note"><?php esc_html_e( 'Available once the Frenet labels are on: turn on "Enable Frenet labels" above and connect your account.', 'woo-shipping-gateway' ); ?></p>
+		<?php endif; ?>
+	</section>
+	<?php else : ?>
 	<section class="frenet-card" id="frenet-flow-settings">
 		<h2><?php esc_html_e( 'Order status', 'woo-shipping-gateway' ); ?></h2>
 		<input type="hidden" name="frenet_labels[flow]" value="1">
@@ -345,6 +363,7 @@ if ( $frenet_left ) :
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=email' ) ); ?>"><?php esc_html_e( 'WooCommerce > Settings > Emails', 'woo-shipping-gateway' ); ?></a>.
 		</p>
 	</section>
+	<?php endif; ?>
 
 	</div>
 	<div class="frenet-bar">
@@ -354,6 +373,12 @@ if ( $frenet_left ) :
 		</div>
 	</div>
 </form>
+<?php if ( ! WC_Frenet_Order_Statuses::imported() && WC_Frenet_Labels_Settings::ready() ) : ?>
+<form id="frenet-import-statuses" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+	<input type="hidden" name="action" value="frenet_labels_import_statuses">
+	<?php wp_nonce_field( WC_Frenet_Labels_Admin::NONCE_IMPORT, WC_Frenet_Labels_Admin::NONCE_IMPORT, false ); ?>
+</form>
+<?php endif; ?>
 <dialog class="frenet-dialog frenet-dialog--auto" data-frenet-auto-dialog aria-labelledby="frenet-auto-title">
 	<form method="dialog">
 		<h2 id="frenet-auto-title"><?php esc_html_e( 'Turn on automatic shipments?', 'woo-shipping-gateway' ); ?></h2>
