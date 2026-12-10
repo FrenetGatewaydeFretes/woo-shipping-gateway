@@ -334,7 +334,12 @@ class WC_Frenet_Labels_Admin {
 		$input = isset( $_POST['frenet_labels'] ) && is_array( $_POST['frenet_labels'] ) ? wp_unslash( $_POST['frenet_labels'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized key by key in save().
 		WC_Frenet_Labels_Settings::save( $input );
 		WC_Frenet_Labels_Service::forget_wallet();
-		wp_safe_redirect( self::url( self::SLUG, array( 'saved' => 1 ) ) );
+		$same = isset( $input['flow'] ) && WC_Frenet_Status_Flow::bare( (string) ( $input['flow_entry'] ?? '' ) ) === WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
+		$args = array( 'saved' => 1 );
+		if ( $same ) {
+			$args['flow_same'] = 1;
+		}
+		wp_safe_redirect( self::url( self::SLUG, $args ) . ( $same ? '#frenet-flow-settings' : '' ) );
 		exit;
 	}
 
