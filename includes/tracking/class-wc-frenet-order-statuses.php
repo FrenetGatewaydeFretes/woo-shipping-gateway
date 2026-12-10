@@ -243,6 +243,9 @@ class WC_Frenet_Order_Statuses {
 	 * @return array<int, string> Statuses kept.
 	 */
 	public static function refresh_kept() {
+		if ( ! self::imported() ) {
+			return array();
+		}
 		$kept = array();
 		foreach ( self::slugs() as $slug ) {
 			if ( ! self::enabled( $slug ) && self::count( $slug ) > 0 ) {
