@@ -43,12 +43,20 @@ class WC_Frenet_Status_Flow {
 	private static $quiet = false;
 
 	/**
+	 * Label statuses (ShipmentStatus) waiting to move their order once it is saved: order object → [order id, status].
+	 *
+	 * @var array<int, array{0: int, 1: int}>
+	 */
+	private static $label_moves = array();
+
+	/**
 	 * Hooks.
 	 *
 	 * @return void
 	 */
 	public static function init() {
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'status_changed' ), 10, 4 );
+		add_action( 'woocommerce_before_order_object_save', array( __CLASS__, 'label_saving' ) );
 		add_action( 'woocommerce_after_order_object_save', array( __CLASS__, 'label_saved' ) );
 	}
 
@@ -287,12 +295,13 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * After an order is saved: when its label status changed, moves the order to the matching step.
+	 * Before an order is saved: when the label status changed, notes it in the same save and, with the automatic status
+	 * on, leaves the move for after the save. A label status seen while the automation was off is never replayed.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return void
 	 */
-	public static function label_saved( $order ) {
+	public static function label_saving( $order ) {
 		if ( self::$moving || ! $order instanceof WC_Order || 'shop_order' !== $order->get_type() ) {
 			return;
 		}
@@ -300,17 +309,32 @@ class WC_Frenet_Status_Flow {
 		if ( $status === (string) $order->get_meta( self::LABEL_SEEN ) ) {
 			return;
 		}
-		self::$moving = true;
-		try {
-			$order->update_meta_data( self::LABEL_SEEN, $status );
-			$order->save();
-		} finally {
-			self::$moving = false;
+		$order->update_meta_data( self::LABEL_SEEN, $status );
+		if ( '' !== $status && self::on() ) {
+			self::$label_moves[ spl_object_id( $order ) ] = array( (int) $order->get_id(), (int) $status );
 		}
-		$target = '' !== $status ? self::target_for_label( (int) $status ) : '';
+	}
+
+	/**
+	 * After an order is saved: moves it to the step of the label status noted before the save.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return void
+	 */
+	public static function label_saved( $order ) {
+		$key = $order instanceof WC_Order ? spl_object_id( $order ) : 0;
+		if ( ! isset( self::$label_moves[ $key ] ) ) {
+			return;
+		}
+		list( $id, $status ) = self::$label_moves[ $key ];
+		unset( self::$label_moves[ $key ] );
+		if ( 0 !== $id && $id !== (int) $order->get_id() ) {
+			return;
+		}
+		$target = self::target_for_label( $status );
 		if ( '' !== $target ) {
 			/* translators: %s: Frenet label status */
-			self::move( $order, $target, sprintf( __( 'Frenet label: %s.', 'woo-shipping-gateway' ), WC_Frenet_Labels_Service::status_label( (int) $status ) ) );
+			self::move( $order, $target, sprintf( __( 'Frenet label: %s.', 'woo-shipping-gateway' ), WC_Frenet_Labels_Service::status_label( $status ) ) );
 		}
 	}
 
