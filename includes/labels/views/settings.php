@@ -282,11 +282,66 @@ if ( $frenet_left ) :
 		<h2><?php esc_html_e( 'Tracking', 'woo-shipping-gateway' ); ?></h2>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_sync]" value="1" <?php checked( 'yes', $frenet_s['tracking_sync'] ); ?>> <span><?php esc_html_e( 'Check the tracking automatically every hour', 'woo-shipping-gateway' ); ?></span></label>
 		<p class="description"><?php esc_html_e( 'Orders with a tracking code (bought here or added by hand) are checked with Frenet until they are delivered.', 'woo-shipping-gateway' ); ?></p>
-		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_status]" value="1" <?php checked( 'yes', $frenet_s['tracking_status'] ); ?>> <span><?php esc_html_e( 'Change the order status with the tracking', 'woo-shipping-gateway' ); ?></span></label>
-		<p class="description"><?php esc_html_e( 'Adds the statuses In transit, Awaiting pickup, Delivered and Returning, and moves the order according to the latest event. Cancelled, refunded and completed orders are never changed.', 'woo-shipping-gateway' ); ?></p>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_email]" value="1" <?php checked( 'yes', $frenet_s['tracking_email'] ); ?>> <span><?php esc_html_e( 'E-mail the tracking code to the customer', 'woo-shipping-gateway' ); ?></span></label>
+	</section>
+
+	<?php
+	$frenet_flow_labels = WC_Frenet_Order_Statuses::labels();
+	$frenet_flow_from   = WC_Frenet_Order_Statuses::sources();
+	$frenet_flow_entry  = 'wc-' . WC_Frenet_Status_Flow::entry();
+	$frenet_flow_exit   = 'wc-' . WC_Frenet_Status_Flow::exit_status();
+	$frenet_flow_manual = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
+	?>
+	<section class="frenet-card" id="frenet-flow-settings">
+		<h2><?php esc_html_e( 'Order status', 'woo-shipping-gateway' ); ?></h2>
+		<input type="hidden" name="frenet_labels[flow]" value="1">
+		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_status]" value="1" <?php checked( 'yes', $frenet_s['tracking_status'] ); ?>> <span><?php esc_html_e( 'Move the order through the Frenet statuses automatically', 'woo-shipping-gateway' ); ?></span>
+			<span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_manual ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_manual ); ?>">?</span></label>
+		<p class="description"><?php esc_html_e( 'The order follows the label (created, paid, posted) and the tracking events, which need the hourly tracking check above. It never goes back to an earlier step, and orders outside the flow (cancelled, refunded, on other statuses) are never changed.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-entry"><?php esc_html_e( 'Entry status', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-flow-entry" name="frenet_labels[flow_entry]" aria-describedby="frenet-flow-entry-help">
+			<?php foreach ( WC_Frenet_Status_Flow::entry_options() as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_entry, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when the order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-exit"><?php esc_html_e( 'Exit status', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-flow-exit" name="frenet_labels[flow_exit]" aria-describedby="frenet-flow-exit-help">
+			<?php foreach ( WC_Frenet_Status_Flow::exit_options() as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_exit, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<p id="frenet-flow-exit-help" class="description"><?php esc_html_e( 'When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status.', 'woo-shipping-gateway' ); ?></p>
+
+		<p class="frenet-field"><?php esc_html_e( 'Frenet statuses', 'woo-shipping-gateway' ); ?></p>
+		<div class="frenet-table-wrap">
+			<table class="frenet-table">
+				<thead>
+					<tr>
+						<th scope="col"><?php esc_html_e( 'On', 'woo-shipping-gateway' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Status', 'woo-shipping-gateway' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Comes from Frenet', 'woo-shipping-gateway' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'The customer sees', 'woo-shipping-gateway' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( WC_Frenet_Order_Statuses::optional() as $frenet_slug ) : ?>
+						<?php $frenet_key = substr( $frenet_slug, 3 ); ?>
+						<tr>
+							<td><input type="checkbox" id="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_on][<?php echo esc_attr( $frenet_key ); ?>]" value="1" <?php checked( WC_Frenet_Order_Statuses::enabled( $frenet_slug ) ); ?>></td>
+							<td><label for="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>"><strong><?php echo esc_html( $frenet_flow_labels[ $frenet_slug ] ); ?></strong></label></td>
+							<td><?php echo esc_html( $frenet_flow_from[ $frenet_slug ] ); ?></td>
+							<td><?php echo esc_html( WC_Frenet_Order_Statuses::customer_sees( $frenet_slug ) ? $frenet_flow_labels[ $frenet_slug ] : __( 'In transit (only the store sees "Delayed")', 'woo-shipping-gateway' ) ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<p class="description"><?php esc_html_e( 'A status turned off is skipped: the order stays where it is until a status that is on arrives. It leaves the order lists once no order is in it. A failed or cancelled label takes the order back to the entry status, and a package left at the drop-off point stays in "Awaiting posting" until the carrier posts it.', 'woo-shipping-gateway' ); ?></p>
 		<p class="description">
-			<?php esc_html_e( 'Status e-mails (in transit, awaiting pickup, delivered, returning) are turned on or off one by one, and every text is edited, in', 'woo-shipping-gateway' ); ?>
+			<?php esc_html_e( 'Each status has its own e-mail, turned on or off and edited in', 'woo-shipping-gateway' ); ?>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=email' ) ); ?>"><?php esc_html_e( 'WooCommerce > Settings > Emails', 'woo-shipping-gateway' ); ?></a>.
 		</p>
 	</section>
