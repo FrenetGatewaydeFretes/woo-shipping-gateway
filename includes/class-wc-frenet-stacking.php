@@ -224,7 +224,7 @@ class WC_Frenet_Stacking {
 	 * @param WC_Product|null      $product Product or variation.
 	 * @param array<string, float> $unit    Length, width and height of one unit in cm, and its weight in kg.
 	 * @param int|float            $qty     Units.
-	 * @return array<int, array{length: float, width: float, height: float, weight: float, units: int, quantity: int}>|null
+	 * @return array<int, array{length: float, width: float, height: float, weight: float, quantity: int}>|null
 	 */
 	public static function packages( $product, array $unit, $qty ) {
 		$config = $qty >= 1 && floor( (float) $qty ) === (float) $qty ? self::config( $product ) : null;
@@ -250,7 +250,7 @@ class WC_Frenet_Stacking {
 	 * @param float                $height   Height added per unit after the first, in cm.
 	 * @param float                $weight   Weight added per unit after the first, in kg.
 	 * @param int                  $quantity Packages like this one.
-	 * @return array{length: float, width: float, height: float, weight: float, units: int, quantity: int}
+	 * @return array{length: float, width: float, height: float, weight: float, quantity: int}
 	 */
 	private static function package( array $unit, $units, $height, $weight, $quantity ) {
 		return array(
@@ -258,7 +258,6 @@ class WC_Frenet_Stacking {
 			'width'    => (float) $unit['width'],
 			'height'   => round( (float) $unit['height'] + ( $units - 1 ) * $height, 2 ),
 			'weight'   => round( (float) $unit['weight'] + ( $units - 1 ) * $weight, 3 ),
-			'units'    => $units,
 			'quantity' => $quantity,
 		);
 	}
