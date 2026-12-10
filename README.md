@@ -251,6 +251,19 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 
 **Atenção**: É obrigatório ter o peso configurado em cada produto para que seja possível calcular o frete de forma eficiente. As dimensões podem ficar em branco e, neste caso, serão utilizadas as medidas da opção Pacote Padrão da configuração do plugin. Porém, é recomendado que cada produto tenha suas configurações próprias de peso e dimensão.
 
+= Como cotar várias unidades empilhadas num só pacote? =
+
+* Para produtos que empilham ou encaixam, como baldes, vasos e bacias: na aba Entrega do produto, marque "Empilhável (Frenet)" e informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso. Cada variação pode ter os próprios valores.
+* Cada pacote tem o comprimento e a largura de uma unidade, e a altura e o peso da primeira unidade somados ao acréscimo de cada unidade depois dela. Passando do limite de unidades por pacote, as unidades seguintes vão num novo pacote.
+* Exemplo: balde de 15 x 15 x 30 cm e 150 g, com 6 unidades por pacote e acréscimo de 5 cm e 150 g. Um pedido de 8 baldes vira 2 pacotes: um de 15 x 15 x 55 cm e 900 g, com 6 baldes, e outro de 15 x 15 x 35 cm e 300 g, com 2 baldes. Sem empilhar, seriam 8 unidades de 15 x 15 x 30 cm e 150 g.
+* Os pacotes vão para a Frenet como estão, e o checkout mostra as transportadoras que aceitam essas medidas. Ao definir as unidades por pacote, considere os limites das transportadoras que você usa: os Correios, por exemplo, cobram mais por um pacote com qualquer lado acima de 70 cm e não aceitam acima de 100 cm.
+* O checkout, o simulador da página do produto e Criar envio usam os mesmos pacotes. Criar envio declara um volume por envio, com os pacotes um sobre o outro.
+* "Unidades por pacote" em branco: todas as unidades da linha do carrinho num pacote só. "Altura acrescida" em branco: a altura do produto. "Peso acrescido" em branco ou 0: o peso do produto.
+* Só se empilham unidades da mesma linha do carrinho. Quantidades fracionadas (venda por metro ou quilo, por exemplo) não são empilhadas.
+* Para uma variação não empilhar, informe 1 em "Unidades por pacote" nessa variação.
+* Nas variações, campo em branco usa o valor do produto principal. Se o produto principal tem limite de unidades por pacote e uma variação deve ir sem limite, informe nela um número maior que qualquer pedido, como 9999.
+* Na exportação CSV de produtos, marque "Exportar todos os metadados personalizados" para levar os campos de empilhamento (metadados _frenet_stackable, _frenet_stack_max, _frenet_stack_height e _frenet_stack_weight). Na importação, "Empilhável" aceita yes, 1 ou true, e as medidas aceitam vírgula ou ponto.
+
 = A Frenet é uma transportadora? =
 
 Não somos uma transportadora. A Frenet é uma plataforma completa de frete que conecta sua loja às principais transportadoras do mercado, automatizando o cálculo, emissão de etiquetas, rastreio e gestão logística, tudo em um só lugar, com foco em performance, economia e simplicidade.
@@ -486,6 +499,11 @@ Notes:
 - The product page shipping simulator remains hidden for virtual products.
 
 == Changelog ==
+
+= 3.2.0 =
+
+* Novo: produtos empilháveis. Na aba Entrega do produto ("Empilhável (Frenet)"), informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso: as unidades vão para a Frenet empilhadas nesses pacotes, em vez de uma a uma. Vale no checkout, no simulador da página do produto e em Criar envio, com valores próprios por variação se precisar.
+* Criar envio mostra as medidas do pacote ao lado do peso.
 
 = 3.1.0 - 02/12/2026 =
 

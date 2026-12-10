@@ -778,9 +778,23 @@ class WC_Frenet extends WC_Shipping_Method {
                         $this->log->add( $this->id, 'shippingItem: ' . wp_json_encode($shippingItem, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
                     }
 
-                    $shippingItem->Quantity = $qty;
-                    $shippingItemArray[$count] = $shippingItem;
-                    $count++;
+                    $packages = WC_Frenet_Stacking::packages( $product, array( 'length' => $_length, 'width' => $_width, 'height' => $_height, 'weight' => $_weight ), $qty );
+                    if ( null === $packages ) {
+                        $shippingItem->Quantity = $qty;
+                        $shippingItemArray[$count] = $shippingItem;
+                        $count++;
+                        continue;
+                    }
+                    foreach ( $packages as $stack ) {
+                        $packageItem = clone $shippingItem;
+                        $packageItem->Length = $stack['length'];
+                        $packageItem->Width = $stack['width'];
+                        $packageItem->Height = $stack['height'];
+                        $packageItem->Weight = $stack['weight'];
+                        $packageItem->Quantity = $stack['quantity'];
+                        $shippingItemArray[$count] = $packageItem;
+                        $count++;
+                    }
                 }
             }
 

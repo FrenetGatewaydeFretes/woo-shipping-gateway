@@ -91,11 +91,10 @@ endif;
 			<?php
 			foreach ( $frenet_rows as $frenet_order ) :
 				$frenet_to     = WC_Frenet_Labels_Payload::recipient( $frenet_order );
-				$frenet_weight = 0.0;
+				$frenet_volume = WC_Frenet_Labels_Payload::volume( $frenet_order );
 				$frenet_count  = 0;
 				foreach ( WC_Frenet_Labels_Payload::items( $frenet_order ) as $frenet_item ) {
-					$frenet_weight += $frenet_item['weight'] * $frenet_item['qty'];
-					$frenet_count  += $frenet_item['qty'];
+					$frenet_count += $frenet_item['qty'];
 				}
 				$frenet_nfe   = WC_Frenet_Labels_Nfe::parse( (string) $frenet_order->get_meta( WC_Frenet_Labels_Nfe::META ) );
 				$frenet_asks  = WC_Frenet_Labels_Auto::product_summary( WC_Frenet_Labels_Auto::product_rules( $frenet_order ) );
@@ -107,7 +106,7 @@ endif;
 					<td><?php echo esc_html( trim( $frenet_to['city'] . ' / ' . $frenet_to['state'], ' /' ) ); ?><br><span class="frenet-muted">CEP <?php echo esc_html( $frenet_to['postcode'] ); ?></span>
 						<?php WC_Frenet_Labels_Admin::view( 'recipient', array( 'to' => $frenet_to ) ); ?>
 					</td>
-					<td><?php echo esc_html( wc_format_localized_decimal( (string) round( $frenet_weight, 3 ) ) ); ?> kg<br><span class="frenet-muted"><?php /* translators: %d: items */ echo esc_html( sprintf( _n( '%d item', '%d items', $frenet_count, 'woo-shipping-gateway' ), $frenet_count ) ); ?></span>
+					<td><?php echo esc_html( wc_format_localized_decimal( (string) round( $frenet_volume['Weight'], 3 ) ) ); ?> kg<br><span class="frenet-muted"><?php echo esc_html( implode( ' × ', array_map( 'wc_format_localized_decimal', array( (string) $frenet_volume['Length'], (string) $frenet_volume['Width'], (string) round( $frenet_volume['Height'], 2 ) ) ) ) ); ?> cm</span><br><span class="frenet-muted"><?php /* translators: %d: items */ echo esc_html( sprintf( _n( '%d item', '%d items', $frenet_count, 'woo-shipping-gateway' ), $frenet_count ) ); ?></span>
 						<?php
 						if ( '' !== $frenet_asks ) :
 							?>
