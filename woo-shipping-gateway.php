@@ -5,7 +5,7 @@
  * Description: Frenet para WooCommerce
  * Author: Rafael Mancini
  * Author URI: http://www.frenet.com.br
- * Version: 2.1.25
+ * Version: 2.2.0
  * License: GPLv2 or later
  * Text Domain: woo-shipping-gateway
  * Domain Path: languages/
@@ -50,7 +50,7 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
          *
          * @var string
          */
-        const VERSION = '2.1.25';
+        const VERSION = '2.2.0';
 
         /**
          * Instance of this class.
@@ -70,12 +70,14 @@ if ( ! class_exists( 'WC_Frenet_Main' ) ) :
 
             // Checks with WooCommerce is installed.
             if ( class_exists( 'WC_Integration' ) ) {
+                include_once WOO_FRENET_PATH . 'includes/class-wc-frenet-stacking.php';
                 include_once WOO_FRENET_PATH . 'includes/class-wc-frenet.php';
                 include_once WOO_FRENET_PATH . 'includes/class-wc-frenet-helper.php';
                 include_once WOO_FRENET_PATH . 'includes/class-wc-frenet-shipping-simulator.php';
                 include_once WOO_FRENET_PATH . 'includes/class-wc-frenet-virtual-fee.php';
 
                 add_filter( 'woocommerce_shipping_methods', array( $this, 'wcfrenet_add_method' ) );
+                WC_Frenet_Stacking::init();
 
                 add_filter( 'woocommerce_cart_needs_shipping', array( 'WC_Frenet_Virtual_Fee', 'cart_needs_shipping' ) );
                 add_filter( 'woocommerce_cart_shipping_packages', array( 'WC_Frenet_Virtual_Fee', 'flag_virtual_fee_package' ), 100 );

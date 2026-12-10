@@ -8,8 +8,9 @@ name: Deploy to WordPress.org
 #     profiles.wordpress.org/me/profile/edit/group/3/ (seção "SVN password").
 # Sem esses secrets o job "deploy" falha na autenticação com o SVN.
 #
-# Como publicar: criar uma Release no GitHub com a tag = versão (ex.: 2.1.23). O trigger
-# "release: published" dispara a publicação real no SVN (trunk + tags/<versão> + assets).
+# Como publicar: criar uma Release no GitHub com a tag = versão (ex.: 2.2.0). O trigger
+# "release: published" cria só tags/<versão> no SVN. A linha 2.x não mexe no trunk, no
+# Stable tag nem nos assets, que seguem com a versão 3.x publicada.
 # Para testar sem publicar: aba Actions > Run workflow, com dry_run marcado.
 
 permissions:
@@ -67,14 +68,26 @@ jobs:
             exit 1
           fi
 
-      - name: Deploy para o SVN do WordPress.org
-        uses: 10up/action-wordpress-plugin-deploy@stable
-        with:
-          generate-zip: false
-          dry-run: ${{ inputs.dry_run || false }}
+      - name: Publicar só tags/<versão> no SVN do WordPress.org
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: woo-shipping-gateway
           VERSION: ${{ steps.version.outputs.version }}
-          ASSETS_DIR: .wordpress-org
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          SVN_URL="https://plugins.svn.wordpress.org/woo-shipping-gateway"
+          command -v svn >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq subversion; }
+          if svn ls "$SVN_URL/tags/$VERSION" --non-interactive >/dev/null 2>&1; then
+            echo "::error::tags/$VERSION já existe no SVN; nada foi alterado."
+            exit 1
+          fi
+          BUILD="$RUNNER_TEMP/build-$VERSION"
+          mkdir -p "$BUILD"
+          rsync -a --exclude-from=.distignore ./ "$BUILD/"
+          find "$BUILD" -maxdepth 2 | sort
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry-run: tags/$VERSION não foi criada."
+            exit 0
+          fi
+          svn import "$BUILD" "$SVN_URL/tags/$VERSION" -m "Tag $VERSION (linha 2.x; trunk e Stable tag seguem na 3.x)" \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD" --non-interactive --no-auth-cache

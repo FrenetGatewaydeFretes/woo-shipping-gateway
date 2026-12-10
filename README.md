@@ -4,8 +4,8 @@ Donate link: http://www.frenet.com.br/
 Tags: shipping, delivery, woocommerce, correios, jamef, jadlog, tnt, braspress  
 Requires at least: 3.5  
 Tested up to: 7.1  
-Version: 2.1.25
-Stable tag: 2.1.25
+Version: 2.2.0
+Stable tag: 2.2.0
 License: GPLv2 or later  
 License URI: http://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -251,6 +251,19 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 
 **Atenção**: É obrigatório ter o peso configurado em cada produto para que seja possível calcular o frete de forma eficiente. As dimensões podem ficar em branco e, neste caso, serão utilizadas as medidas da opção Pacote Padrão da configuração do plugin. Porém, é recomendado que cada produto tenha suas configurações próprias de peso e dimensão.
 
+= Como cotar várias unidades empilhadas num só pacote? =
+
+* Para produtos que empilham ou encaixam, como baldes, vasos e bacias: na aba Entrega do produto, marque "Empilhável (Frenet)" e informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso. Cada variação pode ter os próprios valores.
+* Cada pacote tem o comprimento e a largura de uma unidade, e a altura e o peso da primeira unidade somados ao acréscimo de cada unidade depois dela. Passando do limite de unidades por pacote, as unidades seguintes vão num novo pacote.
+* Exemplo: balde de 15 x 15 x 30 cm e 150 g, com 6 unidades por pacote e acréscimo de 5 cm e 150 g. Um pedido de 8 baldes vira 2 pacotes: um de 15 x 15 x 55 cm e 900 g, com 6 baldes, e outro de 15 x 15 x 35 cm e 300 g, com 2 baldes. Sem empilhar, seriam 8 unidades de 15 x 15 x 30 cm e 150 g.
+* Os pacotes vão para a Frenet como estão, e o checkout mostra as transportadoras que aceitam essas medidas. Ao definir as unidades por pacote, considere os limites das transportadoras que você usa: os Correios, por exemplo, cobram mais por um pacote com qualquer lado acima de 70 cm e não aceitam acima de 100 cm.
+* O checkout e o simulador da página do produto usam os mesmos pacotes.
+* "Unidades por pacote" em branco: todas as unidades da linha do carrinho num pacote só. "Altura acrescida" em branco: a altura do produto. "Peso acrescido" em branco ou 0: o peso do produto.
+* Só se empilham unidades da mesma linha do carrinho. Quantidades fracionadas (venda por metro ou quilo, por exemplo) não são empilhadas.
+* Para uma variação não empilhar, informe 1 em "Unidades por pacote" nessa variação.
+* Nas variações, campo em branco usa o valor do produto principal. Se o produto principal tem limite de unidades por pacote e uma variação deve ir sem limite, informe nela um número maior que qualquer pedido, como 9999.
+* Na exportação CSV de produtos, marque "Exportar todos os metadados personalizados" para levar os campos de empilhamento (metadados _frenet_stackable, _frenet_stack_max, _frenet_stack_height e _frenet_stack_weight). Na importação, "Empilhável" aceita yes, 1 ou true, e as medidas aceitam vírgula ou ponto.
+
 = A Frenet é uma transportadora? =
 
 Não somos uma transportadora. A Frenet é uma plataforma completa de frete que conecta sua loja às principais transportadoras do mercado, automatizando o cálculo, emissão de etiquetas, rastreio e gestão logística, tudo em um só lugar, com foco em performance, economia e simplicidade.
@@ -288,7 +301,17 @@ We offer a free plan and other subscription options. You can start using the plu
 **Can I charge a fee on orders with virtual products?**
 Yes. Enable the "Virtual Products Fee" in the Frenet settings and set the fee amount and name. It is charged as shipping, once per order, and shows up with the configured name in the cart, checkout and order. See the step by step in "Virtual Products Fee", in the installation section.
 
+= How do I quote several units stacked in one package? =
 
+* For products that stack or nest, such as buckets, pots and basins: in the product's Shipping tab, tick "Stackable (Frenet)" and enter how many units go in each package and how much height and weight each extra unit adds. Each variation can have its own values.
+* Each package has the length and width of one unit, and the height and weight of the first unit plus what each following unit adds. Above the units per package, the next units go in a new package.
+* Example: a 15 x 15 x 30 cm, 150 g bucket, 6 units per package, adding 5 cm and 150 g. An order of 8 buckets becomes 2 packages: 15 x 15 x 55 cm and 900 g with 6 buckets, and 15 x 15 x 35 cm and 300 g with 2 buckets. Without stacking, they were 8 units of 15 x 15 x 30 cm and 150 g.
+* The packages go to Frenet as they are, and checkout shows the carriers that accept those sizes. When setting the units per package, keep in mind the limits of the carriers you use: Correios, for example, charges more for a package with any side above 70 cm and does not take packages above 100 cm.
+* Checkout and the product page shipping simulator use the same packages.
+* Empty "Units per package": all units of the cart line in one package. Empty "Height added": the product height. Empty or 0 "Weight added": the product weight.
+* Only units of the same cart line are stacked. Fractional quantities (sold by meter or kilo, for example) are not stacked.
+* For a variation not to stack, enter 1 in "Units per package" on that variation.
+* On variations, an empty field uses the parent product's value. If the parent has a units per package limit and a variation should have none, enter a number larger than any order, such as 9999.
 
 == Installation ==
 
@@ -464,6 +487,10 @@ Notes:
 
 == Changelog ==
 
+= 2.2.0 - 10/12/2026 =
+
+* Novo: produtos empilháveis. Na aba Entrega do produto ("Empilhável (Frenet)"), informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso: as unidades vão para a Frenet empilhadas nesses pacotes, em vez de uma a uma. Vale no checkout e no simulador da página do produto, com valores próprios por variação se precisar.
+
 = 2.1.25 - 15/10/2026 =
 
 * Corrige o cupom enviado à Frenet na cotação quando o cliente aplica mais de um cupom e remove o primeiro: o cupom que ficou no carrinho deixava de ser enviado, as regras de frete por cupom do painel Frenet deixavam de valer e o PHP registrava o aviso "Undefined array key 0".
@@ -630,6 +657,10 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+
+* Novo: produtos empilháveis, desativados por padrão. Nada muda na cotação até você marcar "Empilhável (Frenet)" num produto. Não exige mudanças de configuração.
 
 = 2.1.25 =
 
