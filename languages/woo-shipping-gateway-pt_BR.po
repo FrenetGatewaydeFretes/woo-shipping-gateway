@@ -3568,11 +3568,11 @@ msgstr ""
 msgid "FRENET: Install WooCommerce to use this extension."
 msgstr "FRENET: Instale o WooCommerce para usar esta extensão."
 
-#: includes/class-wc-frenet-stacking.php:46
+#: includes/class-wc-frenet-stacking.php:49
 msgid "Stackable (Frenet)"
 msgstr "Empilhável (Frenet)"
 
-#: includes/class-wc-frenet-stacking.php:47
+#: includes/class-wc-frenet-stacking.php:50
 msgid ""
 "Units of this product go stacked in packages: each package has the length "
 "and width of one unit, adding the height and weight below for each unit "
@@ -3582,19 +3582,19 @@ msgstr ""
 "comprimento e a largura de uma unidade, somando a altura e o peso abaixo "
 "para cada unidade depois da primeira."
 
-#: includes/class-wc-frenet-stacking.php:87
+#: includes/class-wc-frenet-stacking.php:90
 msgid "Same as parent"
 msgstr "Igual ao produto principal"
 
-#: includes/class-wc-frenet-stacking.php:91
+#: includes/class-wc-frenet-stacking.php:94
 msgid "Only used when the parent product is stackable."
 msgstr "Só vale quando o produto principal está marcado como empilhável."
 
-#: includes/class-wc-frenet-stacking.php:273
+#: includes/class-wc-frenet-stacking.php:281
 msgid "Units per package"
 msgstr "Unidades por pacote"
 
-#: includes/class-wc-frenet-stacking.php:274
+#: includes/class-wc-frenet-stacking.php:282
 msgid ""
 "Most units in one package. The units above it go to another package. Empty: "
 "all units of the cart line in one package."
@@ -3603,12 +3603,12 @@ msgstr ""
 "branco: todas as unidades da linha do carrinho num pacote só."
 
 #. translators: %s: dimension unit, such as cm
-#: includes/class-wc-frenet-stacking.php:279
+#: includes/class-wc-frenet-stacking.php:287
 #, php-format
 msgid "Height added per stacked unit (%s)"
 msgstr "Altura acrescida por unidade empilhada (%s)"
 
-#: includes/class-wc-frenet-stacking.php:280
+#: includes/class-wc-frenet-stacking.php:288
 msgid ""
 "How much the package grows in height for each unit after the first. Example: "
 "a 30 cm bucket that sticks out 5 cm from the one below adds 5. Empty: the "
@@ -3619,12 +3619,12 @@ msgstr ""
 "branco: a altura do produto."
 
 #. translators: %s: weight unit, such as kg
-#: includes/class-wc-frenet-stacking.php:285
+#: includes/class-wc-frenet-stacking.php:293
 #, php-format
 msgid "Weight added per stacked unit (%s)"
 msgstr "Peso acrescido por unidade empilhada (%s)"
 
-#: includes/class-wc-frenet-stacking.php:286
+#: includes/class-wc-frenet-stacking.php:294
 msgid ""
 "Weight added for each unit after the first. Empty or 0: the product weight."
 msgstr ""
