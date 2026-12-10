@@ -334,7 +334,7 @@ if ( $frenet_left ) :
 				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_exit, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<p id="frenet-flow-exit-help" class="description"><?php esc_html_e( 'When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status.', 'woo-shipping-gateway' ); ?></p>
+		<p id="frenet-flow-exit-help" class="description"><?php esc_html_e( 'When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status. "On hold" and "Processing" are not offered: the order is not finished there.', 'woo-shipping-gateway' ); ?></p>
 
 		<p class="frenet-field"><?php esc_html_e( 'Frenet statuses', 'woo-shipping-gateway' ); ?></p>
 		<div class="frenet-table-wrap">

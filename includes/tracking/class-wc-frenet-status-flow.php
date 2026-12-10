@@ -26,6 +26,7 @@ class WC_Frenet_Status_Flow {
 	const DEFAULT_OUT   = 'completed';
 	const NEVER_IN      = array( 'pending', 'failed', 'cancelled', 'refunded', 'checkout-draft' );
 	const NOT_ENTRY     = array( 'on-hold', 'completed' );
+	const NOT_EXIT      = array( 'on-hold', 'processing' );
 	const BACK_TO_ENTRY = 2;
 
 	/**
@@ -113,8 +114,22 @@ class WC_Frenet_Status_Flow {
 		if ( '' === $exit ) {
 			return self::on() ? WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::DELIVERED ) : self::DEFAULT_OUT;
 		}
-		$frenet = WC_Frenet_Order_Statuses::is_frenet( $exit ) && WC_Frenet_Order_Statuses::DELIVERED !== WC_Frenet_Order_Statuses::with_prefix( $exit );
-		return in_array( $exit, self::NEVER_IN, true ) || $frenet || self::entry() === $exit ? self::DEFAULT_OUT : $exit;
+		return ! self::can_exit( $exit ) || self::entry() === $exit ? self::DEFAULT_OUT : $exit;
+	}
+
+	/**
+	 * Whether a status (without "wc-") can be the exit: a status where the order is finished, never "On hold" nor
+	 * "Processing", an unpaid or cancelled status, nor a Frenet one other than "Delivered".
+	 *
+	 * @param string $status Status without "wc-".
+	 * @return bool
+	 */
+	public static function can_exit( $status ) {
+		$frenet = WC_Frenet_Order_Statuses::is_frenet( $status );
+		return '' !== $status
+			&& ! in_array( $status, self::NEVER_IN, true )
+			&& ! in_array( $status, self::NOT_EXIT, true )
+			&& ( ! $frenet || WC_Frenet_Order_Statuses::DELIVERED === WC_Frenet_Order_Statuses::with_prefix( $status ) );
 	}
 
 	/**
@@ -143,13 +158,19 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Statuses (with "wc-") the merchant can pick as exit: the store ones plus "Delivered".
+	 * Statuses (with "wc-") the merchant can pick as exit: the store ones where an order is finished, plus "Delivered".
 	 *
 	 * @return array<string, string>
 	 */
 	public static function exit_options() {
 		$labels = WC_Frenet_Order_Statuses::labels();
-		return self::store_options() + array( WC_Frenet_Order_Statuses::DELIVERED => $labels[ WC_Frenet_Order_Statuses::DELIVERED ] );
+		$out    = array();
+		foreach ( self::store_options() + array( WC_Frenet_Order_Statuses::DELIVERED => $labels[ WC_Frenet_Order_Statuses::DELIVERED ] ) as $slug => $label ) {
+			if ( self::can_exit( self::bare( $slug ) ) ) {
+				$out[ $slug ] = $label;
+			}
+		}
+		return $out;
 	}
 
 	/**
