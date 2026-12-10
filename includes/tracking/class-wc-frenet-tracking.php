@@ -51,7 +51,7 @@ class WC_Frenet_Tracking {
 					if ( ! WC_Frenet_Status_Flow::quiet() ) {
 						WC()->mailer();
 						/**
-						 * Sends the customer e-mail of a shipping status (WC_Frenet_Email_Status), e.g. wc_frenet_status_email_frenet-delivered.
+						 * Sends the e-mail of a Frenet status (WC_Frenet_Email_Status), e.g. wc_frenet_status_email_frenet-delivered.
 						 *
 						 * @since 3.0.0
 						 * @param int $order_id Order id.
@@ -109,7 +109,8 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Registers the customer e-mails (editable in WooCommerce > Settings > Emails).
+	 * Registers the tracking e-mail and one e-mail per listed Frenet status (editable in WooCommerce > Settings >
+	 * Emails). Only the ones a customer usually waits for start on; "Delayed" goes to the store.
 	 *
 	 * @param array<string, WC_Email> $emails E-mails.
 	 * @return array<string, WC_Email>
@@ -117,11 +118,12 @@ class WC_Frenet_Tracking {
 	public static function emails( $emails ) {
 		require_once __DIR__ . '/emails/class-wc-frenet-email-tracking.php';
 		require_once __DIR__ . '/emails/class-wc-frenet-email-status.php';
-		$emails['WC_Frenet_Email_Tracking']         = new WC_Frenet_Email_Tracking();
-		$emails['WC_Frenet_Email_Status_Transit']   = new WC_Frenet_Email_Status( 'frenet-transit', 'no' );
-		$emails['WC_Frenet_Email_Status_Pickup']    = new WC_Frenet_Email_Status( 'frenet-pickup', 'yes' );
-		$emails['WC_Frenet_Email_Status_Delivered'] = new WC_Frenet_Email_Status( 'frenet-delivered', 'yes' );
-		$emails['WC_Frenet_Email_Status_Returning'] = new WC_Frenet_Email_Status( 'frenet-returning', 'no' );
+		$emails['WC_Frenet_Email_Tracking'] = new WC_Frenet_Email_Tracking();
+		$on                                 = array( WC_Frenet_Order_Statuses::DELAYED, WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED );
+		foreach ( WC_Frenet_Order_Statuses::listed() as $slug ) {
+			$status = substr( $slug, 3 );
+			$emails[ 'WC_Frenet_Email_Status_' . ucfirst( substr( $status, 7 ) ) ] = new WC_Frenet_Email_Status( $status, in_array( $slug, $on, true ) ? 'yes' : 'no' );
+		}
 		return $emails;
 	}
 
