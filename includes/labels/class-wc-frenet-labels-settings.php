@@ -96,6 +96,9 @@ class WC_Frenet_Labels_Settings {
 			'tracking_sync'         => 'no',
 			'tracking_status'       => 'no',
 			'tracking_email'        => 'yes',
+			'flow_entry'            => '',
+			'flow_exit'             => '',
+			'flow_disabled'         => '',
 			// First steps (WC_Frenet_Labels_Setup): each one is "yes" once the merchant confirmed it.
 			'setup_account'         => 'no',
 			'setup_sender'          => 'no',
@@ -178,6 +181,7 @@ class WC_Frenet_Labels_Settings {
 				$out[ 'map_' . $role ] = WC_Frenet_Field_Map::valid_source( sanitize_text_field( (string) $input[ 'map_' . $role ] ) );
 			}
 		}
+		$out = array_merge( $out, self::flow_input( $input, $out ) );
 		if ( ! empty( $input['clear_token'] ) ) {
 			$out['token'] = '';
 		}
@@ -186,6 +190,34 @@ class WC_Frenet_Labels_Settings {
 		}
 		update_option( self::OPTION, $out, false );
 		self::flush();
+		if ( isset( $input['flow'] ) ) {
+			WC_Frenet_Order_Statuses::refresh_kept();
+		}
+	}
+
+	/**
+	 * Status flow fields of the settings form: entry and exit statuses among the ones offered, and the Frenet
+	 * statuses turned off (the ones not ticked). Without the flow fields in the form nothing changes.
+	 *
+	 * @param array<string, mixed>  $input   Raw form values.
+	 * @param array<string, string> $current Settings being saved.
+	 * @return array<string, string>
+	 */
+	public static function flow_input( array $input, array $current ) {
+		if ( ! isset( $input['flow'] ) ) {
+			return array();
+		}
+		$entry = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_entry'] ?? '' ) );
+		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? substr( $entry, 3 ) : $current['flow_entry'];
+		$exit  = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
+		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? substr( $exit, 3 ) : $current['flow_exit'];
+		$on    = array_map( array( 'WC_Frenet_Order_Statuses', 'with_prefix' ), array_map( 'sanitize_key', array_keys( array_filter( (array) ( $input['flow_on'] ?? array() ) ) ) ) );
+		$off   = array_diff( WC_Frenet_Order_Statuses::optional(), $on );
+		return array(
+			'flow_entry'    => $entry,
+			'flow_exit'     => $exit,
+			'flow_disabled' => implode( ',', array_map( array( 'WC_Frenet_Status_Flow', 'bare' ), $off ) ),
+		);
 	}
 
 	/**

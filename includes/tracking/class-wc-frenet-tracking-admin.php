@@ -24,6 +24,29 @@ class WC_Frenet_Tracking_Admin {
 			add_action( 'wp_ajax_frenet_tracking_' . $action, array( __CLASS__, 'ajax_' . $action ) );
 		}
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ), 20 ); // After admin-labels.js (priority 10).
+		add_action( 'woocommerce_admin_order_data_after_order_details', array( __CLASS__, 'flow_state' ) );
+	}
+
+	/**
+	 * Under the order status: whether the Frenet automatic status still moves this order, with the reminder that a
+	 * change by hand stops it.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return void
+	 */
+	public static function flow_state( $order ) {
+		if ( ! $order instanceof WC_Order || ! WC_Frenet_Status_Flow::on() ) {
+			return;
+		}
+		$manual = WC_Frenet_Status_Flow::manual( $order );
+		if ( ! $manual && ! WC_Frenet_Status_Flow::in_flow( $order ) ) {
+			return;
+		}
+		$text = $manual
+			? __( 'Frenet automatic status: paused, the status was changed by hand.', 'woo-shipping-gateway' )
+			: __( 'Frenet automatic status: on.', 'woo-shipping-gateway' );
+		$tip  = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
+		echo '<p class="form-field form-field-wide frenet-flow-state">' . esc_html( $text ) . ' ' . wc_help_tip( $tip ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_help_tip() escapes the tip.
 	}
 
 	/**

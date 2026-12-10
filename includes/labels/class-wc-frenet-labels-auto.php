@@ -22,7 +22,6 @@ class WC_Frenet_Labels_Auto {
 	const SINCE         = 'woocommerce_frenet_labels_auto_since';
 	const RULE_CUSTOMER = 'customer';
 	const DELAY         = MINUTE_IN_SECONDS;
-	const PAID_FROM     = array( 'pending', 'on-hold', 'failed' );
 	/** Product meta "Automatic shipment with": '', best_price, best_time or carrier:<CODE>. */
 	const PRODUCT_META   = '_frenet_auto_carrier';
 	const CARRIER_PREFIX = 'carrier:';
@@ -39,15 +38,14 @@ class WC_Frenet_Labels_Auto {
 	const WHY_UNAVAILABLE     = 'unavailable';
 
 	/**
-	 * Hooks: orders are queued when they are paid (never on a later status change); the queue runs later.
+	 * Hooks: orders are queued when they reach the entry status of the Frenet status flow (Processing by default) or
+	 * are paid; the queue runs later.
 	 *
 	 * @return void
 	 */
 	public static function init() {
 		add_action( 'woocommerce_payment_complete', array( __CLASS__, 'schedule' ) );
-		foreach ( self::PAID_FROM as $from ) {
-			add_action( 'woocommerce_order_status_' . $from . '_to_processing', array( __CLASS__, 'schedule' ) );
-		}
+		add_action( 'woocommerce_order_status_' . WC_Frenet_Status_Flow::entry(), array( __CLASS__, 'schedule' ) );
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
 		add_action( 'add_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_added' ), 10, 2 );
 		add_action( 'update_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_updated' ), 10, 2 );
@@ -425,14 +423,14 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
-	 * Whether an order is one the automation handles: paid after the automation was turned on, ships to Brazil and
-	 * was never shipped.
+	 * Whether an order is one the automation handles: in the entry status of the status flow (or completed), paid
+	 * after the automation was turned on, ships to Brazil and was never shipped.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return bool
 	 */
 	public static function applies( WC_Order $order ) {
-		if ( ! in_array( $order->get_status(), array( 'processing', 'completed' ), true ) ) {
+		if ( ! in_array( $order->get_status(), array( WC_Frenet_Status_Flow::entry(), 'completed' ), true ) ) {
 			return false;
 		}
 		if ( ! $order->needs_shipping_address() ) {

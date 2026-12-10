@@ -10,6 +10,7 @@
  * @var string   $tracking_url
  * @var array    $events
  * @var string   $additional_content
+ * @var bool     $sent_to_admin
  * @var WC_Email $email
  */
 
@@ -18,8 +19,10 @@ defined( 'ABSPATH' ) || exit;
 do_action( 'woocommerce_email_header', $email_heading, $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WooCommerce.Commenting.CommentHooks.MissingHookComment -- WooCommerce core e-mail hook.
 $frenet_last = $events ? end( $events ) : null;
 ?>
-<?php /* translators: %s: customer first name */ ?>
-<p><?php printf( esc_html__( 'Hi %s,', 'woo-shipping-gateway' ), esc_html( $order->get_billing_first_name() ) ); ?></p>
+<?php if ( empty( $sent_to_admin ) ) : ?>
+	<?php /* translators: %s: customer first name */ ?>
+	<p><?php printf( esc_html__( 'Hi %s,', 'woo-shipping-gateway' ), esc_html( $order->get_billing_first_name() ) ); ?></p>
+<?php endif; ?>
 <?php /* translators: 1: order number, 2: order status */ ?>
 <p><?php printf( esc_html__( 'Order #%1$s: %2$s.', 'woo-shipping-gateway' ), esc_html( $order->get_order_number() ), esc_html( $status_label ) ); ?></p>
 <?php if ( $frenet_last ) : ?>

@@ -264,6 +264,18 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 * Nas variações, campo em branco usa o valor do produto principal. Se o produto principal tem limite de unidades por pacote e uma variação deve ir sem limite, informe nela um número maior que qualquer pedido, como 9999.
 * Na exportação CSV de produtos, marque "Exportar todos os metadados personalizados" para levar os campos de empilhamento (metadados _frenet_stackable, _frenet_stack_max, _frenet_stack_height e _frenet_stack_weight). Na importação, "Empilhável" aceita yes, 1 ou true, e as medidas aceitam vírgula ou ponto.
 
+= Como os status da Frenet aparecem nos pedidos do WooCommerce? =
+
+* Os status das etiquetas e do rastreio (Etiqueta gerada, Aguardando postagem, Postado, Em transporte, Atrasado, Saiu para entrega, Aguardando retirada, Em devolução e Extraviado) só entram na loja se você quiser: com as etiquetas da Frenet ligadas, clique uma vez em "Importar status da Frenet", em Frenet > Configurações > Status do pedido. Sem importar, os pedidos seguem com os seus status e nada muda sozinho.
+* Depois de importados, eles aparecem logo depois do status de entrada, na lista de status e nas ações em massa, e podem ser usados manualmente a qualquer momento.
+* Em Frenet > Configurações > Status do pedido, ligue "Mover o pedido pelos status da Frenet automaticamente" para o pedido andar sozinho: ele acompanha a etiqueta (gerada, paga, postada) e os eventos de rastreio, que precisam de "Consultar o rastreio automaticamente a cada hora".
+* Status de entrada (padrão: Processando): o fluxo começa quando o pedido chega a ele, e a criação automática de envios (Automação) também. Status de saída (padrão: Concluído): para onde o pedido vai quando a Frenet informa a entrega. Escolha "Entregue" para o pedido terminar nesse status da Frenet.
+* Na mesma tela, desligue os status que não quiser usar. Um status desligado é pulado: o pedido fica onde está até chegar um status ligado. Ele some das listas quando não houver mais pedidos nele.
+* O pedido nunca volta para uma etapa anterior. Uma etiqueta com pagamento recusado ou cancelada antes da postagem leva o pedido de volta ao status de entrada, e um pacote deixado no ponto de postagem fica em "Aguardando postagem" até a transportadora postá-lo.
+* "Atrasado" só a loja vê: o cliente continua vendo "Em transporte" em Minha conta, e o e-mail desse status vai para a loja.
+* Alterar manualmente o status de um pedido (na tela do pedido ou em massa) desliga a automação nesse pedido: a partir daí, todas as mudanças dele são manuais. A tela do pedido mostra se a automação está ligada ou pausada.
+* Cada status tem o seu e-mail, ligado, desligado e editado em WooCommerce > Configurações > E-mails. Começam ligados os de Saiu para entrega, Aguardando retirada, Entregue e o de Atrasado (para a loja).
+
 = A Frenet é uma transportadora? =
 
 Não somos uma transportadora. A Frenet é uma plataforma completa de frete que conecta sua loja às principais transportadoras do mercado, automatizando o cálculo, emissão de etiquetas, rastreio e gestão logística, tudo em um só lugar, com foco em performance, economia e simplicidade.
@@ -293,6 +305,9 @@ Não. Com as etiquetas Frenet ativadas, a Frenet adiciona ao checkout os campos 
 * [Create an account](https://cadastro.frenet.com.br/?utm_source=woocommerce&utm_medium=artigo&utm_campaign=parceria) in the Frenet admin panel.
 
 **Note:** Each product must have its weight configured to allow accurate shipping calculations. If dimensions are left blank, the plugin will use the Default Package settings, but it's best to provide weight and dimensions for each product.
+
+**How do the Frenet statuses show in WooCommerce orders?**
+With the Frenet labels on, click "Import Frenet statuses" once in Frenet > Settings > Order status to add the label and tracking statuses to the orders (Label created, Awaiting posting, Posted, In transit, Delayed, Out for delivery, Awaiting pickup, Returning and Lost), right after the entry status; without importing them, the orders keep your own statuses. Then turn on "Move the order through the Frenet statuses automatically", pick the entry status (default: Processing, where automatic shipments start too) and the exit status (default: Completed, where the order goes once Frenet reports the delivery), and turn off the statuses you do not want: they are skipped. The order never goes back a step, "Delayed" is shown to the customer as "In transit", and changing an order's status by hand stops the automation on that order.
 
 **Is Frenet a carrier?**
 We are not a carrier. Frenet is a full-featured shipping platform that connects your store to the leading carriers in the market, automating rate calculation, label printing, tracking, and logistics management, all in one place, with a focus on performance, savings, and simplicity.
@@ -502,6 +517,9 @@ Notes:
 
 = 3.2.0 =
 
+* Novo: status da Frenet nos pedidos. Os status das etiquetas e do rastreio (Etiqueta gerada, Aguardando postagem, Postado, Em transporte, Atrasado, Saiu para entrega, Aguardando retirada, Em devolução e Extraviado) podem ser importados para o WooCommerce com um clique, em Frenet > Configurações > Status do pedido (com as etiquetas ligadas), cada um com o seu e-mail. Na mesma tela, escolha o status de entrada e o de saída do fluxo e ligue ou desligue cada status. O pedido anda sozinho com a etiqueta e o rastreio, e uma alteração manual de status desliga a automação naquele pedido.
+* A criação automática de envios começa no status de entrada do fluxo (padrão: Processando).
+* O rastreio passa a reconhecer os eventos Postado, Atraso, Saiu para entrega e Extravio. Antes, um objeto extraviado aparecia como Em transporte.
 * Novo: produtos empilháveis. Na aba Entrega do produto ("Empilhável (Frenet)"), informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso: as unidades vão para a Frenet empilhadas nesses pacotes, em vez de uma a uma. Vale no checkout, no simulador da página do produto e em Criar envio, com valores próprios por variação se precisar.
 * Criar envio mostra as medidas do pacote ao lado do peso.
 
