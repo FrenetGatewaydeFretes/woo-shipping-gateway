@@ -9,9 +9,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Order statuses that mirror the Frenet label (ShipmentStatus) and tracking (EventType) steps. Slugs stay ≤ 20
- * characters with "wc-". Every status exists from the install; the merchant turns each one off in Frenet > Settings.
- * A status turned off keeps showing while orders are still in it, so they never disappear from the order list.
- * "Delivered" only shows when it is the exit status of the flow (or still has orders).
+ * characters with "wc-". They exist only after the merchant imports them in Frenet > Settings (labels on), or on stores
+ * that already used the automatic status; then each one can be turned off there. A status turned off keeps showing
+ * while orders are still in it, so they never disappear from the order list. "Delivered" only shows when it is the
+ * exit status of the flow (or still has orders).
  */
 class WC_Frenet_Order_Statuses {
 
@@ -26,6 +27,7 @@ class WC_Frenet_Order_Statuses {
 	const RETURNING  = 'wc-frenet-returning';
 	const LOST       = 'wc-frenet-lost';
 	const KEPT       = 'woocommerce_frenet_statuses_kept';
+	const IMPORTED   = 'woocommerce_frenet_statuses_used';
 
 	/**
 	 * How far each status is in the flow: the automation never moves an order to a lower step.
@@ -58,6 +60,9 @@ class WC_Frenet_Order_Statuses {
 	 * @return void
 	 */
 	public static function init() {
+		if ( ! self::imported() ) {
+			return;
+		}
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_filter( 'wc_order_statuses', array( __CLASS__, 'add_to_list' ) );
 		add_filter( 'woocommerce_order_is_paid_statuses', array( __CLASS__, 'paid' ) );
@@ -65,6 +70,24 @@ class WC_Frenet_Order_Statuses {
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'left' ), 10, 2 );
+	}
+
+	/**
+	 * Whether the Frenet statuses exist on this store: imported by the merchant, or used by the automatic status before.
+	 *
+	 * @return bool
+	 */
+	public static function imported() {
+		return (bool) get_option( self::IMPORTED ) || WC_Frenet_Labels_Settings::on( 'tracking_status' );
+	}
+
+	/**
+	 * Imports the Frenet statuses into the store: from the next request on they are registered and listed.
+	 *
+	 * @return void
+	 */
+	public static function import() {
+		update_option( self::IMPORTED, 1, true );
 	}
 
 	/**
@@ -167,12 +190,16 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Whether the flow may move orders to a status: on in the settings, and "Delivered" only as the exit status.
+	 * Whether the flow may move orders to a status: imported, on in the settings, and "Delivered" only as the exit
+	 * status.
 	 *
 	 * @param string $status Status with or without "wc-".
 	 * @return bool
 	 */
 	public static function enabled( $status ) {
+		if ( ! self::imported() ) {
+			return false;
+		}
 		$status = self::with_prefix( $status );
 		if ( self::DELIVERED === $status ) {
 			return self::DELIVERED === self::with_prefix( WC_Frenet_Status_Flow::exit_status() );
@@ -196,6 +223,9 @@ class WC_Frenet_Order_Statuses {
 	 * @return array<int, string>
 	 */
 	public static function listed() {
+		if ( ! self::imported() ) {
+			return array();
+		}
 		$kept = self::kept();
 		return array_values(
 			array_filter(
