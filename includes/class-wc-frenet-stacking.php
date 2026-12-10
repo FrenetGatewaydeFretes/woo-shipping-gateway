@@ -119,7 +119,7 @@ class WC_Frenet_Stacking {
 	 * @return array<string, string>
 	 */
 	private static function attributes( $kind ) {
-		return 'max' === $kind ? array( 'min' => '0', 'step' => '1' ) : array( 'inputmode' => 'decimal' );
+		return 'max' === $kind ? array( 'min' => '1', 'step' => '1' ) : array( 'inputmode' => 'decimal' );
 	}
 
 	/**
