@@ -323,7 +323,7 @@ if ( $frenet_left ) :
 				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_entry, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when a paid order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it. "On hold" is not offered: it means the payment has not arrived yet.', 'woo-shipping-gateway' ); ?></p>
+		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when a paid order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it. "On hold" (the payment has not arrived yet) and "Completed" (the end of the order) are not offered.', 'woo-shipping-gateway' ); ?></p>
 
 		<label class="frenet-field" for="frenet-flow-exit"><?php esc_html_e( 'Exit status', 'woo-shipping-gateway' ); ?></label>
 		<select id="frenet-flow-exit" name="frenet_labels[flow_exit]" aria-describedby="frenet-flow-exit-help">

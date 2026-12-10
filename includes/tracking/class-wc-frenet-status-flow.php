@@ -25,7 +25,7 @@ class WC_Frenet_Status_Flow {
 	const DEFAULT_IN    = 'processing';
 	const DEFAULT_OUT   = 'completed';
 	const NEVER_IN      = array( 'pending', 'failed', 'cancelled', 'refunded', 'checkout-draft' );
-	const NOT_ENTRY     = array( 'on-hold' );
+	const NOT_ENTRY     = array( 'on-hold', 'completed' );
 	const BACK_TO_ENTRY = 2;
 
 	/**
@@ -81,8 +81,8 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Whether a status (without "wc-") can be the entry: a WooCommerce status of a paid order that is not waiting for
-	 * anything, never "On hold" (awaiting payment), an unpaid or cancelled one, nor a Frenet one.
+	 * Whether a status (without "wc-") can be the entry: never "On hold" (awaiting payment), "Completed" (the end of the
+	 * order and the default exit), an unpaid or cancelled status, nor a Frenet one.
 	 *
 	 * @param string $status Status without "wc-".
 	 * @return bool
