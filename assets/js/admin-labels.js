@@ -1586,6 +1586,15 @@
 		} );
 	}
 
+	document.querySelectorAll( '[data-frenet-flow-on]' ).forEach( function ( box ) {
+		box.addEventListener( 'change', function () {
+			var row = box.closest( '[data-frenet-flow-row]' );
+			if ( row ) {
+				row.classList.toggle( 'is-off', ! box.checked );
+			}
+		} );
+	} );
+
 	/* ---------------------------------------------------------------- Impressão: select all */
 
 	var printForm = document.querySelector( '[data-frenet-print-form]' );

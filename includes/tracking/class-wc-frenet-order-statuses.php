@@ -55,6 +55,20 @@ class WC_Frenet_Order_Statuses {
 	const NOT_PAID = array( self::RETURNING, self::LOST );
 
 	/**
+	 * Statuses whose e-mail starts on: the ones a customer usually waits for, and "Delayed" for the store.
+	 *
+	 * @var array<int, string>
+	 */
+	const MAIL_ON = array( self::DELAYED, self::DELIVERING, self::PICKUP, self::DELIVERED );
+
+	/**
+	 * Names given by the merchant (slug with "wc-" → name), by the saved value they come from.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private static $names = array();
+
+	/**
 	 * Listed statuses of this request, by the settings they come from.
 	 *
 	 * @var array<string, array<int, string>>
@@ -72,8 +86,8 @@ class WC_Frenet_Order_Statuses {
 		}
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_filter( 'wc_order_statuses', array( __CLASS__, 'add_to_list' ) );
-		add_filter( 'wc_order_statuses', array( __CLASS__, 'name_apart' ), 999 );
-		add_action( 'init', array( __CLASS__, 'name_apart_counts' ), 999 );
+		add_filter( 'wc_order_statuses', array( __CLASS__, 'admin_names' ), 999 );
+		add_action( 'init', array( __CLASS__, 'admin_names_counts' ), 999 );
 		add_filter( 'woocommerce_order_is_paid_statuses', array( __CLASS__, 'paid' ) );
 		add_filter( 'woocommerce_reports_order_statuses', array( __CLASS__, 'reports' ) );
 		add_filter( 'woocommerce_analytics_excluded_order_statuses', array( __CLASS__, 'analytics_excluded' ) );
@@ -155,11 +169,20 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Slug (with "wc-") → label shown in the admin.
+	 * Slug (with "wc-") → name of the status: the one given by the merchant, else the default one.
 	 *
 	 * @return array<string, string>
 	 */
 	public static function labels() {
+		return array_merge( self::default_labels(), self::names() );
+	}
+
+	/**
+	 * Slug (with "wc-") → default name of the status.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function default_labels() {
 		return array(
 			self::LABEL      => _x( 'Label created', 'Order status', 'woo-shipping-gateway' ),
 			self::AWAITING   => _x( 'Awaiting posting', 'Order status', 'woo-shipping-gateway' ),
@@ -172,6 +195,27 @@ class WC_Frenet_Order_Statuses {
 			self::RETURNING  => _x( 'Returning', 'Order status', 'woo-shipping-gateway' ),
 			self::LOST       => _x( 'Lost', 'Order status', 'woo-shipping-gateway' ),
 		);
+	}
+
+	/**
+	 * Slug (with "wc-") → name given by the merchant in the settings, only for the statuses renamed.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function names() {
+		$raw = WC_Frenet_Labels_Settings::get( 'flow_names' );
+		if ( ! isset( self::$names[ $raw ] ) ) {
+			$saved = json_decode( $raw, true );
+			$out   = array();
+			foreach ( is_array( $saved ) ? $saved : array() as $status => $name ) {
+				$slug = self::with_prefix( (string) $status );
+				if ( isset( self::STEPS[ $slug ] ) && is_string( $name ) && '' !== trim( $name ) ) {
+					$out[ $slug ] = trim( $name );
+				}
+			}
+			self::$names[ $raw ] = $out;
+		}
+		return self::$names[ $raw ];
 	}
 
 	/**
@@ -215,8 +259,28 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Whether the flow may move orders to a status: imported, on in the settings, and "Delivered" only as the exit
-	 * status.
+	 * Statuses set to "Manual" in the settings (with "wc-"): listed in the store, but the flow never moves an order to
+	 * them.
+	 *
+	 * @return array<int, string>
+	 */
+	public static function manual() {
+		$saved = array_filter( array_map( 'trim', explode( ',', WC_Frenet_Labels_Settings::get( 'flow_manual' ) ) ) );
+		return array_values( array_intersect( self::optional(), array_map( array( __CLASS__, 'with_prefix' ), $saved ) ) );
+	}
+
+	/**
+	 * Whether the flow moves orders to a status by itself: on, and not set to "Manual".
+	 *
+	 * @param string $status Status with or without "wc-".
+	 * @return bool
+	 */
+	public static function automatic( $status ) {
+		return self::enabled( $status ) && ! in_array( self::with_prefix( $status ), self::manual(), true );
+	}
+
+	/**
+	 * Whether a status is in the store: imported, on in the settings, and "Delivered" only as the exit status.
 	 *
 	 * @param string $status Status with or without "wc-".
 	 * @return bool
@@ -335,7 +399,7 @@ class WC_Frenet_Order_Statuses {
 		foreach ( self::slugs() as $slug ) {
 			if ( self::enabled( $slug ) ) {
 				/* translators: %s: order status */
-				$ours[ 'mark_' . self::without_prefix( $slug ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) );
+				$ours[ 'mark_' . self::without_prefix( $slug ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), self::in_admin( function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) ) );
 			}
 		}
 		$out = array();
@@ -411,49 +475,37 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * In the admin, adds "(Frenet)" to a Frenet status whose name another plugin also uses for its own status (e.g.
-	 * "Returning"), so the two are told apart in the lists and filters. Customers keep seeing the plain name.
+	 * In the admin, adds "(Frenet)" to every Frenet status, so they are told apart from the store's own statuses and
+	 * from other plugins' ones in the lists and filters. Customers keep seeing the plain name.
 	 *
 	 * @param array<string, string> $statuses WooCommerce statuses.
 	 * @return array<string, string>
 	 */
-	public static function name_apart( $statuses ) {
+	public static function admin_names( $statuses ) {
 		if ( ! is_array( $statuses ) || self::customer_screen() ) {
 			return $statuses;
 		}
-		$others = array();
 		foreach ( $statuses as $slug => $label ) {
-			if ( ! self::is_frenet( $slug ) ) {
-				$others[ self::name_key( $label ) ] = true;
-			}
-		}
-		foreach ( $statuses as $slug => $label ) {
-			if ( self::is_frenet( $slug ) && isset( $others[ self::name_key( $label ) ] ) ) {
-				$statuses[ $slug ] = self::apart( $label );
+			if ( self::is_frenet( $slug ) ) {
+				$statuses[ $slug ] = self::in_admin( $label );
 			}
 		}
 		return $statuses;
 	}
 
 	/**
-	 * Same as name_apart() for the counts of the order list without HPOS, which read the registered post statuses.
+	 * Same as admin_names() for the counts of the order list without HPOS, which read the registered post statuses.
 	 *
 	 * @return void
 	 */
-	public static function name_apart_counts() {
+	public static function admin_names_counts() {
 		if ( ! is_admin() || self::customer_screen() ) {
 			return;
 		}
-		$others = array();
-		foreach ( get_post_stati( array(), 'objects' ) as $slug => $object ) {
-			if ( ! self::is_frenet( $slug ) && 0 === strpos( $slug, 'wc-' ) ) {
-				$others[ self::name_key( $object->label ) ] = true;
-			}
-		}
 		foreach ( self::labels() as $slug => $label ) {
 			$object = get_post_status_object( $slug );
-			if ( $object && isset( $others[ self::name_key( $label ) ] ) ) {
-				$name                = self::apart( $label );
+			if ( $object ) {
+				$name                = self::in_admin( $label );
 				$object->label       = $name;
 				$object->label_count = array(
 					0          => $name . ' <span class="count">(%s)</span>',
@@ -468,25 +520,67 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Status name as compared between plugins: no tags, no spaces around, lower case.
+	 * Name of a Frenet status in the admin: with "(Frenet)" after it, once.
 	 *
 	 * @param string $label Status name.
 	 * @return string
 	 */
-	private static function name_key( $label ) {
-		$label = trim( wp_strip_all_tags( (string) $label ) );
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $label ) : strtolower( $label );
+	public static function in_admin( $label ) {
+		$label = (string) $label;
+		if ( ' (Frenet)' === substr( $label, -9 ) ) {
+			return $label;
+		}
+		/* translators: %s: order status name, e.g. "In transit" */
+		return sprintf( _x( '%s (Frenet)', 'Frenet order status in the admin', 'woo-shipping-gateway' ), $label );
 	}
 
 	/**
-	 * Frenet status name told apart from another plugin's status with the same name.
+	 * Name of the WooCommerce option of a Frenet status e-mail.
 	 *
-	 * @param string $label Status name.
+	 * @param string $status Status with or without "wc-".
 	 * @return string
 	 */
-	private static function apart( $label ) {
-		/* translators: %s: order status name, e.g. "Returning" */
-		return sprintf( _x( '%s (Frenet)', 'Order status whose name another plugin also uses', 'woo-shipping-gateway' ), $label );
+	public static function mail_option( $status ) {
+		return 'woocommerce_frenet_status_' . str_replace( '-', '_', self::without_prefix( $status ) ) . '_settings';
+	}
+
+	/**
+	 * Whether the e-mail of a Frenet status is on: as saved in WooCommerce > Settings > Emails, else its default.
+	 *
+	 * @param string $status Status with or without "wc-".
+	 * @return bool
+	 */
+	public static function mail_on( $status ) {
+		$saved = get_option( self::mail_option( $status ) );
+		if ( is_array( $saved ) && isset( $saved['enabled'] ) ) {
+			return 'yes' === $saved['enabled'];
+		}
+		return in_array( self::with_prefix( $status ), self::MAIL_ON, true );
+	}
+
+	/**
+	 * Turns each Frenet status e-mail on or off, as ticked in the status table of the settings.
+	 *
+	 * @param array<string, mixed> $ticked Status without "wc-" → ticked.
+	 * @return void
+	 */
+	public static function save_mails( array $ticked ) {
+		foreach ( self::slugs() as $slug ) {
+			$saved            = get_option( self::mail_option( $slug ) );
+			$saved            = is_array( $saved ) ? $saved : array();
+			$saved['enabled'] = empty( $ticked[ self::without_prefix( $slug ) ] ) ? 'no' : 'yes';
+			update_option( self::mail_option( $slug ), $saved );
+		}
+	}
+
+	/**
+	 * WooCommerce > Settings > Emails section of a Frenet status e-mail.
+	 *
+	 * @param string $status Status with or without "wc-".
+	 * @return string
+	 */
+	public static function mail_url( $status ) {
+		return admin_url( 'admin.php?page=wc-settings&tab=email&section=wc_frenet_email_status_' . str_replace( 'frenet-', '', self::without_prefix( $status ) ) );
 	}
 
 	/**

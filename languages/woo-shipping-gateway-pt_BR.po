@@ -3865,3 +3865,55 @@ msgstr "O fluxo começa quando um pedido pago chega a este status, e os envios a
 #: includes/labels/views/settings.php:337
 msgid "When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status. \"On hold\" and \"Processing\" are not offered: the order is not finished there."
 msgstr "Quando a Frenet informa a entrega, o pedido vai para este status e sai do fluxo. Ele precisa ser diferente do status de entrada. \"Aguardando\" e \"Processando\" não aparecem: o pedido ainda não terminou nesses status."
+
+msgid "Enabled"
+msgstr "Habilitado"
+
+msgid "Status name"
+msgstr "Nome do status"
+
+msgid "Change status"
+msgstr "Alterar status"
+
+msgid "Notification"
+msgstr "Notificação"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Send e-mail to the customer"
+msgstr "Enviar e-mail para o cliente"
+
+msgid "Send e-mail to the store"
+msgstr "Enviar e-mail para a loja"
+
+msgid "Customize e-mail"
+msgstr "Personalizar e-mail"
+
+msgid "Automatic: Frenet moves the order to this status. Manual: the status stays in the store for you to pick on the order, and Frenet never moves an order to it."
+msgstr "Automático: a Frenet move o pedido para este status. Manual: o status fica na loja para você escolher no pedido, e a Frenet nunca move um pedido para ele."
+
+msgid "Sent when the order reaches this status, moved by Frenet or by hand."
+msgstr "Enviado quando o pedido chega a este status, movido pela Frenet ou à mão."
+
+#, php-format
+msgid "Comes from Frenet: %s."
+msgstr "Vem da Frenet: %s."
+
+#, php-format
+msgid "Only the store sees it: the customer sees \"%s\"."
+msgstr "Só a loja vê: o cliente vê \"%s\"."
+
+msgid "It is in the store when it is the exit status."
+msgstr "Fica na loja quando é o status de saída."
+
+msgid "A new name is used in the store, for the customer and in the e-mails; in the admin it shows with \"(Frenet)\" after it. Clear it to go back to the default name."
+msgstr "Um nome novo vale na loja, para o cliente e nos e-mails; no painel ele aparece com \"(Frenet)\" depois. Apague o nome para voltar ao padrão."
+
+#, php-format
+msgctxt "Frenet order status in the admin"
+msgid "%s (Frenet)"
+msgstr "%s (Frenet)"
