@@ -3365,3 +3365,8 @@ msgstr ""
 msgctxt "Frenet order status in the admin"
 msgid "%s (Frenet)"
 msgstr ""
+
+#. translators: %s: name of the "Delivered" status
+#, php-format
+msgid "On when \"%s\" is the exit status."
+msgstr ""

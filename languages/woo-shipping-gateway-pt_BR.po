@@ -3917,3 +3917,8 @@ msgstr "Um nome novo vale na loja, para o cliente e nos e-mails; no painel ele a
 msgctxt "Frenet order status in the admin"
 msgid "%s (Frenet)"
 msgstr "%s (Frenet)"
+
+#. translators: %s: name of the "Delivered" status
+#, php-format
+msgid "On when \"%s\" is the exit status."
+msgstr "Ligado quando \"%s\" é o status de saída."
