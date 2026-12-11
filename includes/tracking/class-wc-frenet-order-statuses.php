@@ -72,8 +72,8 @@ class WC_Frenet_Order_Statuses {
 		}
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_filter( 'wc_order_statuses', array( __CLASS__, 'add_to_list' ) );
-		add_filter( 'wc_order_statuses', array( __CLASS__, 'name_apart' ), 999 );
-		add_action( 'init', array( __CLASS__, 'name_apart_counts' ), 999 );
+		add_filter( 'wc_order_statuses', array( __CLASS__, 'admin_names' ), 999 );
+		add_action( 'init', array( __CLASS__, 'admin_names_counts' ), 999 );
 		add_filter( 'woocommerce_order_is_paid_statuses', array( __CLASS__, 'paid' ) );
 		add_filter( 'woocommerce_reports_order_statuses', array( __CLASS__, 'reports' ) );
 		add_filter( 'woocommerce_analytics_excluded_order_statuses', array( __CLASS__, 'analytics_excluded' ) );
@@ -335,7 +335,7 @@ class WC_Frenet_Order_Statuses {
 		foreach ( self::slugs() as $slug ) {
 			if ( self::enabled( $slug ) ) {
 				/* translators: %s: order status */
-				$ours[ 'mark_' . self::without_prefix( $slug ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) );
+				$ours[ 'mark_' . self::without_prefix( $slug ) ] = sprintf( __( 'Change status to %s', 'woo-shipping-gateway' ), self::in_admin( function_exists( 'mb_strtolower' ) ? mb_strtolower( $labels[ $slug ] ) : strtolower( $labels[ $slug ] ) ) );
 			}
 		}
 		$out = array();
@@ -411,49 +411,37 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * In the admin, adds "(Frenet)" to a Frenet status whose name another plugin also uses for its own status (e.g.
-	 * "Returning"), so the two are told apart in the lists and filters. Customers keep seeing the plain name.
+	 * In the admin, adds "(Frenet)" to every Frenet status, so they are told apart from the store's own statuses and
+	 * from other plugins' ones in the lists and filters. Customers keep seeing the plain name.
 	 *
 	 * @param array<string, string> $statuses WooCommerce statuses.
 	 * @return array<string, string>
 	 */
-	public static function name_apart( $statuses ) {
+	public static function admin_names( $statuses ) {
 		if ( ! is_array( $statuses ) || self::customer_screen() ) {
 			return $statuses;
 		}
-		$others = array();
 		foreach ( $statuses as $slug => $label ) {
-			if ( ! self::is_frenet( $slug ) ) {
-				$others[ self::name_key( $label ) ] = true;
-			}
-		}
-		foreach ( $statuses as $slug => $label ) {
-			if ( self::is_frenet( $slug ) && isset( $others[ self::name_key( $label ) ] ) ) {
-				$statuses[ $slug ] = self::apart( $label );
+			if ( self::is_frenet( $slug ) ) {
+				$statuses[ $slug ] = self::in_admin( $label );
 			}
 		}
 		return $statuses;
 	}
 
 	/**
-	 * Same as name_apart() for the counts of the order list without HPOS, which read the registered post statuses.
+	 * Same as admin_names() for the counts of the order list without HPOS, which read the registered post statuses.
 	 *
 	 * @return void
 	 */
-	public static function name_apart_counts() {
+	public static function admin_names_counts() {
 		if ( ! is_admin() || self::customer_screen() ) {
 			return;
 		}
-		$others = array();
-		foreach ( get_post_stati( array(), 'objects' ) as $slug => $object ) {
-			if ( ! self::is_frenet( $slug ) && 0 === strpos( $slug, 'wc-' ) ) {
-				$others[ self::name_key( $object->label ) ] = true;
-			}
-		}
 		foreach ( self::labels() as $slug => $label ) {
 			$object = get_post_status_object( $slug );
-			if ( $object && isset( $others[ self::name_key( $label ) ] ) ) {
-				$name                = self::apart( $label );
+			if ( $object ) {
+				$name                = self::in_admin( $label );
 				$object->label       = $name;
 				$object->label_count = array(
 					0          => $name . ' <span class="count">(%s)</span>',
@@ -468,25 +456,18 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Status name as compared between plugins: no tags, no spaces around, lower case.
+	 * Name of a Frenet status in the admin: with "(Frenet)" after it, once.
 	 *
 	 * @param string $label Status name.
 	 * @return string
 	 */
-	private static function name_key( $label ) {
-		$label = trim( wp_strip_all_tags( (string) $label ) );
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $label ) : strtolower( $label );
-	}
-
-	/**
-	 * Frenet status name told apart from another plugin's status with the same name.
-	 *
-	 * @param string $label Status name.
-	 * @return string
-	 */
-	private static function apart( $label ) {
-		/* translators: %s: order status name, e.g. "Returning" */
-		return sprintf( _x( '%s (Frenet)', 'Order status whose name another plugin also uses', 'woo-shipping-gateway' ), $label );
+	public static function in_admin( $label ) {
+		$label = (string) $label;
+		if ( ' (Frenet)' === substr( $label, -9 ) ) {
+			return $label;
+		}
+		/* translators: %s: order status name, e.g. "In transit" */
+		return sprintf( _x( '%s (Frenet)', 'Frenet order status in the admin', 'woo-shipping-gateway' ), $label );
 	}
 
 	/**

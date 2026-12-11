@@ -203,7 +203,7 @@ class WC_Frenet_Status_Flow {
 	public static function exit_options() {
 		$labels = WC_Frenet_Order_Statuses::labels();
 		$out    = array();
-		foreach ( WC_Frenet_Order_Statuses::name_apart( self::store_options() + array( WC_Frenet_Order_Statuses::DELIVERED => $labels[ WC_Frenet_Order_Statuses::DELIVERED ] ) ) as $slug => $label ) {
+		foreach ( WC_Frenet_Order_Statuses::admin_names( self::store_options() + array( WC_Frenet_Order_Statuses::DELIVERED => $labels[ WC_Frenet_Order_Statuses::DELIVERED ] ) ) as $slug => $label ) {
 			if ( self::can_exit( self::bare( $slug ) ) ) {
 				$out[ $slug ] = $label;
 			}
