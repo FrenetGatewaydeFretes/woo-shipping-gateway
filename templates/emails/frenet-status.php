@@ -31,7 +31,7 @@ $frenet_last = $events ? end( $events ) : null;
 <?php if ( $tracking_code ) : ?>
 	<p><?php esc_html_e( 'Tracking code:', 'woo-shipping-gateway' ); ?> <strong><?php echo esc_html( $tracking_code ); ?></strong>
 	<?php if ( $tracking_url ) : ?>
-		· <a href="<?php echo esc_url( $tracking_url ); ?>"><?php esc_html_e( 'Track my order', 'woo-shipping-gateway' ); ?></a>
+		· <a href="<?php echo esc_url( $tracking_url ); ?>"><?php echo empty( $sent_to_admin ) ? esc_html__( 'Track my order', 'woo-shipping-gateway' ) : esc_html__( 'Track the order', 'woo-shipping-gateway' ); ?></a>
 	<?php endif; ?>
 	</p>
 <?php endif; ?>

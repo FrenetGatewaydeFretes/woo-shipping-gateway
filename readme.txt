@@ -527,6 +527,8 @@ Notes:
 * Em devolução e Extraviado não contam como venda nos relatórios do WooCommerce, inclusive no Analytics.
 * O rastreio automático para de consultar os pacotes já entregues, devolvidos ou extraviados.
 * O rastreio passa a reconhecer os eventos Postado, Atraso, Saiu para entrega e Extravio. Antes, um objeto extraviado aparecia como Em transporte.
+* Quando outro plugin da loja tem um status com o mesmo nome de um status da Frenet (por exemplo "Em devolução"), o da Frenet aparece no painel com "(Frenet)" no fim, para não confundir os dois. O cliente continua vendo o nome normal.
+* O e-mail de pedido atrasado, que vai para a loja, mostra o link "Rastrear o pedido" em vez de "Rastrear meu pedido".
 * Novo: produtos empilháveis. Na aba Entrega do produto ("Empilhável (Frenet)"), informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso: as unidades vão para a Frenet empilhadas nesses pacotes, em vez de uma a uma. Vale no checkout, no simulador da página do produto e em Criar envio, com valores próprios por variação se precisar.
 * Criar envio mostra as medidas do pacote ao lado do peso.
 

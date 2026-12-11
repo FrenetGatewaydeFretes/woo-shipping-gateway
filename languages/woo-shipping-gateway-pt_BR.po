@@ -3491,6 +3491,10 @@ msgstr "Código de rastreio:"
 msgid "Track my order"
 msgstr "Rastrear meu pedido"
 
+#: templates/emails/frenet-status.php:34
+msgid "Track the order"
+msgstr "Rastrear o pedido"
+
 #. translators: %s: order number
 #: templates/emails/frenet-tracking.php:21
 #: templates/emails/plain/frenet-tracking.php:17
@@ -3667,6 +3671,13 @@ msgstr "Saiu para entrega"
 msgctxt "Order status"
 msgid "Lost"
 msgstr "Extraviado"
+
+#. translators: %s: order status name, e.g. "Returning"
+#: includes/tracking/class-wc-frenet-order-statuses.php:489
+#, php-format
+msgctxt "Order status whose name another plugin also uses"
+msgid "%s (Frenet)"
+msgstr "%s (Frenet)"
 
 #: includes/tracking/class-wc-frenet-order-statuses.php:182
 msgid "Label created or awaiting payment"

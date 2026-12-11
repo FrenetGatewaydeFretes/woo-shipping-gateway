@@ -2953,6 +2953,10 @@ msgstr ""
 msgid "Track my order"
 msgstr ""
 
+#: templates/emails/frenet-status.php:34
+msgid "Track the order"
+msgstr ""
+
 #. translators: %s: order number
 #: templates/emails/frenet-tracking.php:21
 #: templates/emails/plain/frenet-tracking.php:17
@@ -3114,6 +3118,13 @@ msgstr ""
 #: includes/tracking/class-wc-frenet-order-statuses.php:171
 msgctxt "Order status"
 msgid "Lost"
+msgstr ""
+
+#. translators: %s: order status name, e.g. "Returning"
+#: includes/tracking/class-wc-frenet-order-statuses.php:489
+#, php-format
+msgctxt "Order status whose name another plugin also uses"
+msgid "%s (Frenet)"
 msgstr ""
 
 #: includes/tracking/class-wc-frenet-order-statuses.php:182
