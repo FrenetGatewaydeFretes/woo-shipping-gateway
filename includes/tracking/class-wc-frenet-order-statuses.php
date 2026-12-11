@@ -74,6 +74,7 @@ class WC_Frenet_Order_Statuses {
 		add_filter( 'wc_order_statuses', array( __CLASS__, 'add_to_list' ) );
 		add_filter( 'woocommerce_order_is_paid_statuses', array( __CLASS__, 'paid' ) );
 		add_filter( 'woocommerce_reports_order_statuses', array( __CLASS__, 'reports' ) );
+		add_filter( 'woocommerce_analytics_excluded_order_statuses', array( __CLASS__, 'analytics_excluded' ) );
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'left' ), 10, 2 );
@@ -89,11 +90,15 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Imports the Frenet statuses into the store: from the next request on they are registered and listed.
+	 * Imports the Frenet statuses into the store: from the next request on they are registered and listed, all of them
+	 * on (the flow settings are saved first, so the store is not taken for one that used the statuses before the flow).
 	 *
 	 * @return void
 	 */
 	public static function import() {
+		if ( ! self::imported() ) {
+			WC_Frenet_Labels_Settings::update( array( 'flow_disabled' => WC_Frenet_Labels_Settings::get( 'flow_disabled' ) ) );
+		}
 		update_option( self::IMPORTED, 1, true );
 	}
 
@@ -429,6 +434,20 @@ class WC_Frenet_Order_Statuses {
 			}
 		}
 		return array_values( array_unique( $statuses ) );
+	}
+
+	/**
+	 * Statuses WooCommerce Analytics leaves out of its reports: "Returning" and "Lost" are not counted as a sale there
+	 * either.
+	 *
+	 * @param mixed $statuses Statuses without "wc-".
+	 * @return mixed
+	 */
+	public static function analytics_excluded( $statuses ) {
+		if ( ! is_array( $statuses ) ) {
+			return $statuses;
+		}
+		return array_values( array_unique( array_merge( $statuses, array_map( array( __CLASS__, 'without_prefix' ), self::NOT_PAID ) ) ) );
 	}
 
 	/**

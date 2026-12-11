@@ -540,7 +540,7 @@ msgstr "Abrindo o Mercado Pago…"
 
 #. translators: %s: maximum amount, e.g. R$ 11.800,00
 #: includes/labels/class-wc-frenet-labels-admin.php:245
-#: includes/labels/class-wc-frenet-labels-service.php:1127
+#: includes/labels/class-wc-frenet-labels-service.php:1128
 #, php-format
 msgid "Your Frenet wallet takes up to %s more right now."
 msgstr "Sua carteira Frenet aceita até %s a mais agora."
@@ -1279,24 +1279,24 @@ msgstr[1] ""
 "%d etiquetas não couberam no saldo da carteira e continuam sem pagamento: "
 "adicione saldo e pague-as em Etiquetas."
 
-#: includes/labels/class-wc-frenet-labels-service.php:776
+#: includes/labels/class-wc-frenet-labels-service.php:777
 msgid "Frenet label ready to print."
 msgstr "Etiqueta Frenet pronta para imprimir."
 
 #. translators: %s: tracking code
-#: includes/labels/class-wc-frenet-labels-service.php:780
+#: includes/labels/class-wc-frenet-labels-service.php:781
 #: includes/tracking/class-wc-frenet-tracking.php:226
 #, php-format
 msgid "Tracking code added: %s"
 msgstr "Código de rastreio adicionado: %s"
 
 #. translators: %s: tracking code
-#: includes/labels/class-wc-frenet-labels-service.php:818
+#: includes/labels/class-wc-frenet-labels-service.php:819
 #, php-format
 msgid "Tracking code %s removed: its Frenet label was cancelled."
 msgstr "Código de rastreio %s removido: a etiqueta Frenet foi cancelada."
 
-#: includes/labels/class-wc-frenet-labels-service.php:928
+#: includes/labels/class-wc-frenet-labels-service.php:929
 msgid ""
 "The Frenet label was not paid: Frenet did not charge it. Check the wallet "
 "balance and pay it in Labels."
@@ -1304,7 +1304,7 @@ msgstr ""
 "A etiqueta Frenet não foi paga: a Frenet não a cobrou. Confira o saldo da "
 "carteira e pague-a em Etiquetas."
 
-#: includes/labels/class-wc-frenet-labels-service.php:933
+#: includes/labels/class-wc-frenet-labels-service.php:934
 msgid ""
 "Frenet has not released the label after 10 minutes. Check the shipment in "
 "the Frenet panel."
@@ -1313,12 +1313,12 @@ msgstr ""
 "Frenet."
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1006
+#: includes/labels/class-wc-frenet-labels-service.php:1007
 #, php-format
 msgid "Frenet created shipment %s although it did not answer at the time."
 msgstr "A Frenet criou o envio %s, embora não tenha respondido na hora."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1011
+#: includes/labels/class-wc-frenet-labels-service.php:1012
 msgid ""
 "Frenet did not create the shipment that went unanswered. Nothing was "
 "charged; the label can be created again."
@@ -1326,7 +1326,7 @@ msgstr ""
 "A Frenet não criou o envio que ficou sem resposta. Nada foi cobrado; a "
 "etiqueta pode ser criada de novo."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1030
+#: includes/labels/class-wc-frenet-labels-service.php:1031
 msgid ""
 "The order has no valid CPF or CNPJ, and Frenet requires it on the label. "
 "Click the recipient under the destination and complete it. If the checkout "
@@ -1338,7 +1338,7 @@ msgstr ""
 "o checkout pede o documento com outro nome, escolha esse campo em Frenet > "
 "Configurações > Campos do checkout. Nada foi cobrado."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1034
+#: includes/labels/class-wc-frenet-labels-service.php:1035
 msgid ""
 "The shipping address has no house number, and Frenet requires it. Click the "
 "recipient under the destination and complete it (\"S/N\" when there is "
@@ -1349,7 +1349,7 @@ msgstr ""
 "houver). Nada foi cobrado."
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1073
+#: includes/labels/class-wc-frenet-labels-service.php:1074
 #, php-format
 msgid ""
 "Frenet did not confirm whether shipment %s was cancelled. Nothing changed in "
@@ -1359,7 +1359,7 @@ msgstr ""
 "tente novamente em instantes."
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1077
+#: includes/labels/class-wc-frenet-labels-service.php:1078
 #, php-format
 msgid ""
 "Frenet holds the wallet balance for shipment %s, whose payment did not go "
@@ -1372,7 +1372,7 @@ msgstr ""
 "liberá-lo."
 
 #. translators: 1: shipment id, 2: status name
-#: includes/labels/class-wc-frenet-labels-service.php:1081
+#: includes/labels/class-wc-frenet-labels-service.php:1082
 #, php-format
 msgid ""
 "Frenet did not cancel shipment %1$s (%2$s). Cancel it in the Frenet panel."
@@ -1380,7 +1380,7 @@ msgstr ""
 "A Frenet não cancelou o envio %1$s (%2$s). Cancele no painel da Frenet."
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1096
+#: includes/labels/class-wc-frenet-labels-service.php:1097
 #, php-format
 msgid ""
 "Frenet label %s cancelled. Frenet returns the amount to the wallet (usually "
@@ -1390,18 +1390,18 @@ msgstr ""
 "(normalmente durante a madrugada)."
 
 #. translators: %s: shipment id
-#: includes/labels/class-wc-frenet-labels-service.php:1098
+#: includes/labels/class-wc-frenet-labels-service.php:1099
 #, php-format
 msgid "Unpaid Frenet shipment %s deleted."
 msgstr "Envio Frenet %s (não pago) excluído."
 
 #. translators: %s: minimum amount, e.g. R$ 5,00
-#: includes/labels/class-wc-frenet-labels-service.php:1121
+#: includes/labels/class-wc-frenet-labels-service.php:1122
 #, php-format
 msgid "Type an amount of at least %s."
 msgstr "Digite um valor de pelo menos %s."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1155
+#: includes/labels/class-wc-frenet-labels-service.php:1156
 #: includes/labels/views/deposit-notice.php:16
 msgid ""
 "Frenet did not start the payment. Nothing was charged; try again or add "
@@ -1410,19 +1410,19 @@ msgstr ""
 "A Frenet não iniciou o pagamento. Nada foi cobrado; tente de novo ou "
 "adicione saldo no painel Frenet."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1226
+#: includes/labels/class-wc-frenet-labels-service.php:1227
 msgid "Frenet did not return the wallet balance."
 msgstr "A Frenet não devolveu o saldo da carteira."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1291
+#: includes/labels/class-wc-frenet-labels-service.php:1292
 msgid "Frenet did not return the wallet statement."
 msgstr "A Frenet não devolveu o extrato da carteira."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1370
+#: includes/labels/class-wc-frenet-labels-service.php:1371
 msgid "Select at least one paid label."
 msgstr "Selecione ao menos uma etiqueta paga."
 
-#: includes/labels/class-wc-frenet-labels-service.php:1384
+#: includes/labels/class-wc-frenet-labels-service.php:1385
 msgid ""
 "Frenet did not generate the PDF. Only paid labels can be printed; try again "
 "in a minute."
@@ -1431,44 +1431,44 @@ msgstr ""
 "novo em um minuto."
 
 #. translators: %d: status number
-#: includes/labels/class-wc-frenet-labels-service.php:1418
+#: includes/labels/class-wc-frenet-labels-service.php:1419
 #, php-format
 msgid "Status %d"
 msgstr "Status %d"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1428
+#: includes/labels/class-wc-frenet-labels-service.php:1429
 msgid "Created"
 msgstr "Criada"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1429
+#: includes/labels/class-wc-frenet-labels-service.php:1430
 msgid "Awaiting payment"
 msgstr "Aguardando pagamento"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1430
+#: includes/labels/class-wc-frenet-labels-service.php:1431
 msgid "Payment not completed"
 msgstr "Pagamento não concluído"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1431
+#: includes/labels/class-wc-frenet-labels-service.php:1432
 msgid "Paid"
 msgstr "Paga"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1432
+#: includes/labels/class-wc-frenet-labels-service.php:1433
 msgid "Posted"
 msgstr "Postada"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1433
+#: includes/labels/class-wc-frenet-labels-service.php:1434
 msgid "Cancellation scheduled"
 msgstr "Cancelamento agendado"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1434
+#: includes/labels/class-wc-frenet-labels-service.php:1435
 msgid "Cancelled"
 msgstr "Cancelada"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1435
+#: includes/labels/class-wc-frenet-labels-service.php:1436
 msgid "Deleted"
 msgstr "Excluída"
 
-#: includes/labels/class-wc-frenet-labels-service.php:1436
+#: includes/labels/class-wc-frenet-labels-service.php:1437
 msgid "Delivered at the drop-off point"
 msgstr "Entregue no ponto de postagem"
 
@@ -3233,22 +3233,22 @@ msgstr "CEP não encontrado."
 msgid "Too many lookups. Wait a minute and try again."
 msgstr "Muitas consultas. Aguarde um minuto e tente de novo."
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:160
+#: includes/tracking/class-wc-frenet-order-statuses.php:165
 msgctxt "Order status"
 msgid "In transit"
 msgstr "Em transporte"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:163
+#: includes/tracking/class-wc-frenet-order-statuses.php:168
 msgctxt "Order status"
 msgid "Awaiting pickup"
 msgstr "Aguardando retirada"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:164
+#: includes/tracking/class-wc-frenet-order-statuses.php:169
 msgctxt "Order status"
 msgid "Delivered"
 msgstr "Entregue"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:165
+#: includes/tracking/class-wc-frenet-order-statuses.php:170
 msgctxt "Order status"
 msgid "Returning"
 msgstr "Em devolução"
@@ -3610,10 +3610,6 @@ msgstr "Status de entrada"
 msgid "Exit status"
 msgstr "Status de saída"
 
-#: includes/labels/views/settings.php:337
-msgid "When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status."
-msgstr "Quando a Frenet informa a entrega, o pedido vai para este status e sai do fluxo. Ele precisa ser diferente do status de entrada."
-
 #: includes/labels/views/settings.php:339
 msgid "Frenet statuses"
 msgstr "Status da Frenet"
@@ -3642,87 +3638,87 @@ msgstr "Um status desligado é pulado: o pedido fica onde está até chegar um s
 msgid "Each status has its own e-mail, turned on or off and edited in"
 msgstr "Cada status tem seu próprio e-mail, ligado, desligado e editado em"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:157
+#: includes/tracking/class-wc-frenet-order-statuses.php:162
 msgctxt "Order status"
 msgid "Label created"
 msgstr "Etiqueta gerada"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:158
+#: includes/tracking/class-wc-frenet-order-statuses.php:163
 msgctxt "Order status"
 msgid "Awaiting posting"
 msgstr "Aguardando postagem"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:159
+#: includes/tracking/class-wc-frenet-order-statuses.php:164
 msgctxt "Order status"
 msgid "Posted"
 msgstr "Postado"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:161
+#: includes/tracking/class-wc-frenet-order-statuses.php:166
 msgctxt "Order status"
 msgid "Delayed"
 msgstr "Atrasado"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:162
+#: includes/tracking/class-wc-frenet-order-statuses.php:167
 msgctxt "Order status"
 msgid "Out for delivery"
 msgstr "Saiu para entrega"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:166
+#: includes/tracking/class-wc-frenet-order-statuses.php:171
 msgctxt "Order status"
 msgid "Lost"
 msgstr "Extraviado"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:177
+#: includes/tracking/class-wc-frenet-order-statuses.php:182
 msgid "Label created or awaiting payment"
 msgstr "Etiqueta criada ou aguardando pagamento"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:178
+#: includes/tracking/class-wc-frenet-order-statuses.php:183
 msgid "Label paid"
 msgstr "Etiqueta paga"
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:179
+#: includes/tracking/class-wc-frenet-order-statuses.php:184
 msgid "Label posted, or the \"Posted\" tracking event"
 msgstr "Etiqueta postada, ou o evento de rastreio \"Postado\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:180
+#: includes/tracking/class-wc-frenet-order-statuses.php:185
 msgid "Tracking event \"In transit\""
 msgstr "Evento de rastreio \"Em trânsito\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:181
+#: includes/tracking/class-wc-frenet-order-statuses.php:186
 msgid "Tracking event \"Delay\""
 msgstr "Evento de rastreio \"Atraso\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:182
+#: includes/tracking/class-wc-frenet-order-statuses.php:187
 msgid "Tracking event \"Out for delivery\""
 msgstr "Evento de rastreio \"Saiu para entrega\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:183
+#: includes/tracking/class-wc-frenet-order-statuses.php:188
 msgid "Carrier event \"Awaiting pickup\""
 msgstr "Evento da transportadora \"Aguardando retirada\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:184
+#: includes/tracking/class-wc-frenet-order-statuses.php:189
 msgid "Tracking event \"Delivered\""
 msgstr "Evento de rastreio \"Objeto entregue\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:185
+#: includes/tracking/class-wc-frenet-order-statuses.php:190
 msgid "Tracking event \"Returned to sender\""
 msgstr "Evento de rastreio \"Objeto devolvido\""
 
-#: includes/tracking/class-wc-frenet-order-statuses.php:186
+#: includes/tracking/class-wc-frenet-order-statuses.php:191
 msgid "Tracking event \"Lost\""
 msgstr "Evento de rastreio \"Extravio\""
 
 #. translators: %s: order status
-#: includes/tracking/class-wc-frenet-order-statuses.php:331
+#: includes/tracking/class-wc-frenet-order-statuses.php:336
 msgid "Change status to %s"
 msgstr "Alterar status para %s"
 
 #. translators: %s: Frenet label status
-#: includes/tracking/class-wc-frenet-status-flow.php:339
+#: includes/tracking/class-wc-frenet-status-flow.php:408
 msgid "Frenet label: %s."
 msgstr "Etiqueta Frenet: %s."
 
-#: includes/tracking/class-wc-frenet-status-flow.php:368
+#: includes/tracking/class-wc-frenet-status-flow.php:437
 msgid "Frenet automatic status paused on this order: its status was changed by hand. From now on, change it by hand."
 msgstr "Status automático da Frenet pausado neste pedido: o status foi alterado manualmente. Daqui em diante, altere-o manualmente."
 
@@ -3854,3 +3850,7 @@ msgstr "Os status de entrada e de saída precisam ser diferentes: o status de sa
 #: includes/labels/views/settings.php:329
 msgid "The flow starts when a paid order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it. \"On hold\" (the payment has not arrived yet) and \"Completed\" (the end of the order) are not offered."
 msgstr "O fluxo começa quando um pedido pago chega a este status, e os envios automáticos (Automação) também começam aqui. Os status da Frenet aparecem logo depois dele na lista. \"Aguardando\" (o pagamento ainda não chegou) e \"Concluído\" (o fim do pedido) não aparecem como opção."
+
+#: includes/labels/views/settings.php:337
+msgid "When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status. \"On hold\" and \"Processing\" are not offered: the order is not finished there."
+msgstr "Quando a Frenet informa a entrega, o pedido vai para este status e sai do fluxo. Ele precisa ser diferente do status de entrada. \"Aguardando\" e \"Processando\" não aparecem: o pedido ainda não terminou nesses status."
