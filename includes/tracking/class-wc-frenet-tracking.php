@@ -122,10 +122,9 @@ class WC_Frenet_Tracking {
 		require_once __DIR__ . '/emails/class-wc-frenet-email-tracking.php';
 		require_once __DIR__ . '/emails/class-wc-frenet-email-status.php';
 		$emails['WC_Frenet_Email_Tracking'] = new WC_Frenet_Email_Tracking();
-		$on                                 = array( WC_Frenet_Order_Statuses::DELAYED, WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED );
 		foreach ( WC_Frenet_Order_Statuses::listed() as $slug ) {
 			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );
-			$emails[ 'WC_Frenet_Email_Status_' . ucfirst( str_replace( 'frenet-', '', $status ) ) ] = new WC_Frenet_Email_Status( $status, in_array( $slug, $on, true ) ? 'yes' : 'no' );
+			$emails[ 'WC_Frenet_Email_Status_' . ucfirst( str_replace( 'frenet-', '', $status ) ) ] = new WC_Frenet_Email_Status( $status, in_array( $slug, WC_Frenet_Order_Statuses::MAIL_ON, true ) ? 'yes' : 'no' );
 		}
 		return $emails;
 	}

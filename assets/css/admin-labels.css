@@ -536,3 +536,27 @@
 @media (max-width: 600px) {
 	.frenet-steps__text strong { font-size: 12px; }
 }
+.frenet-flow-table td { vertical-align: middle; }
+.frenet-flow-table select { min-width: 150px; }
+.frenet-flow-row.is-off .frenet-float,
+.frenet-flow-row.is-off select,
+.frenet-flow-row.is-off .frenet-check,
+.frenet-flow-row.is-off .frenet-small { opacity: .5; }
+.frenet-toggle { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.frenet-labels .frenet-toggle input[type="checkbox"] { position: absolute; z-index: 1; width: 44px; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
+.frenet-labels .frenet-toggle input[type="checkbox"]:disabled { cursor: not-allowed; }
+.frenet-toggle__track { position: relative; display: inline-block; width: 44px; height: 24px; border-radius: 12px; background: var(--fl-field); transition: background .15s; }
+.frenet-toggle__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(12, 0, 90, .25); transition: transform .15s; }
+.frenet-toggle input:checked + .frenet-toggle__track { background: var(--fl-violet); }
+.frenet-toggle input:checked + .frenet-toggle__track::after { transform: translateX(20px); }
+.frenet-toggle input:focus-visible + .frenet-toggle__track { outline: 2px solid var(--fl-violet); outline-offset: 2px; }
+.frenet-toggle input:disabled + .frenet-toggle__track { opacity: .55; }
+.frenet-float { position: relative; display: flex; flex-direction: column; min-width: 200px; max-width: 260px; padding: 4px 10px 2px; border: 1px solid var(--fl-field); border-radius: var(--fl-radius); background: #fff; }
+.frenet-float:focus-within { border-color: var(--fl-violet); box-shadow: 0 0 0 3px rgba(123, 63, 243, .18); }
+.frenet-float__label { display: flex; align-items: center; gap: 6px; color: var(--fl-muted); font-size: 11px; line-height: 1.3; }
+.frenet-float__label .frenet-tip { width: 14px; height: 14px; font-size: 10px; }
+.frenet-labels .frenet-float input[type="text"] { min-height: 0; padding: 0 0 2px; border: 0; background: transparent; box-shadow: none; font-size: 14px; }
+.frenet-labels .frenet-float input[type="text"]:focus { box-shadow: none; }
+.frenet-check { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.frenet-flow-table .frenet-small { display: inline-block; margin-top: 4px; }
+@media (min-width: 1000px) { .frenet-flow-wrap { overflow: visible; } }

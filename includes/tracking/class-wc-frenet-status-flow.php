@@ -278,7 +278,7 @@ class WC_Frenet_Status_Flow {
 	 * tested.
 	 *
 	 * "frenet-delivered" means the exit status and "entry" the entry status (the label failed or was cancelled, only
-	 * before the label was posted). A Frenet status turned off is skipped, and the flow never goes back a step.
+	 * before the label was posted). A Frenet status turned off or set to "Manual" is skipped, and the flow never goes back a step.
 	 *
 	 * @param string $current Current status without "wc-".
 	 * @param string $target  Frenet status without "wc-", or "entry".
@@ -290,7 +290,7 @@ class WC_Frenet_Status_Flow {
 		}
 		if ( WC_Frenet_Order_Statuses::DELIVERED === WC_Frenet_Order_Statuses::with_prefix( $target ) ) {
 			$target = self::exit_status();
-		} elseif ( ! WC_Frenet_Order_Statuses::is_frenet( $target ) || ! WC_Frenet_Order_Statuses::enabled( $target ) ) {
+		} elseif ( ! WC_Frenet_Order_Statuses::is_frenet( $target ) || ! WC_Frenet_Order_Statuses::automatic( $target ) ) {
 			return '';
 		}
 		if ( $target === $current || self::step( $target ) < self::step( $current ) ) {
