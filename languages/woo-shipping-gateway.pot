@@ -3313,3 +3313,55 @@ msgstr ""
 #: includes/labels/views/settings.php:337
 msgid "When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status. \"On hold\" and \"Processing\" are not offered: the order is not finished there."
 msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Status name"
+msgstr ""
+
+msgid "Change status"
+msgstr ""
+
+msgid "Notification"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Send e-mail to the customer"
+msgstr ""
+
+msgid "Send e-mail to the store"
+msgstr ""
+
+msgid "Customize e-mail"
+msgstr ""
+
+msgid "Automatic: Frenet moves the order to this status. Manual: the status stays in the store for you to pick on the order, and Frenet never moves an order to it."
+msgstr ""
+
+msgid "Sent when the order reaches this status, moved by Frenet or by hand."
+msgstr ""
+
+#, php-format
+msgid "Comes from Frenet: %s."
+msgstr ""
+
+#, php-format
+msgid "Only the store sees it: the customer sees \"%s\"."
+msgstr ""
+
+msgid "It is in the store when it is the exit status."
+msgstr ""
+
+msgid "A new name is used in the store, for the customer and in the e-mails; in the admin it shows with \"(Frenet)\" after it. Clear it to go back to the default name."
+msgstr ""
+
+#, php-format
+msgctxt "Frenet order status in the admin"
+msgid "%s (Frenet)"
+msgstr ""
