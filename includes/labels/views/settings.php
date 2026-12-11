@@ -379,7 +379,7 @@ if ( $frenet_left ) :
 							<td>
 								<label class="frenet-toggle">
 									<?php if ( $frenet_is_exit ) : ?>
-										<input type="checkbox" disabled <?php checked( $frenet_on ); ?> aria-label="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>">
+										<input type="checkbox" disabled <?php checked( $frenet_on ); ?> data-frenet-flow-exit-on="<?php echo esc_attr( $frenet_slug ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>">
 									<?php else : ?>
 										<input type="checkbox" id="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_on][<?php echo esc_attr( $frenet_key ); ?>]" value="1" <?php checked( $frenet_on ); ?> data-frenet-flow-on aria-label="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>">
 									<?php endif; ?>
@@ -395,6 +395,17 @@ if ( $frenet_left ) :
 							<td>
 								<?php if ( $frenet_is_exit ) : ?>
 									<select disabled aria-label="<?php esc_attr_e( 'Change status', 'woo-shipping-gateway' ); ?>"><option><?php esc_html_e( 'Automatic', 'woo-shipping-gateway' ); ?></option></select>
+									<span class="frenet-small frenet-flow-exit-note">
+										<?php
+										echo esc_html(
+											sprintf(
+												/* translators: %s: name of the "Delivered" status */
+												__( 'On when "%s" is the exit status.', 'woo-shipping-gateway' ),
+												$frenet_flow_labels[ $frenet_slug ]
+											)
+										);
+										?>
+									</span>
 								<?php else : ?>
 									<select name="frenet_labels[flow_mode][<?php echo esc_attr( $frenet_key ); ?>]" aria-label="<?php esc_attr_e( 'Change status', 'woo-shipping-gateway' ); ?>">
 										<option value="auto"><?php esc_html_e( 'Automatic', 'woo-shipping-gateway' ); ?></option>

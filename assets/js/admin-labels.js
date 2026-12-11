@@ -1595,6 +1595,18 @@
 		} );
 	} );
 
+	var flowExit = document.getElementById( 'frenet-flow-exit' );
+	var flowExitBox = document.querySelector( '[data-frenet-flow-exit-on]' );
+	if ( flowExit && flowExitBox ) {
+		flowExit.addEventListener( 'change', function () {
+			var row = flowExitBox.closest( '[data-frenet-flow-row]' );
+			flowExitBox.checked = flowExit.value === flowExitBox.getAttribute( 'data-frenet-flow-exit-on' );
+			if ( row ) {
+				row.classList.toggle( 'is-off', ! flowExitBox.checked );
+			}
+		} );
+	}
+
 	/* ---------------------------------------------------------------- Impressão: select all */
 
 	var printForm = document.querySelector( '[data-frenet-print-form]' );

@@ -542,6 +542,8 @@
 .frenet-flow-row.is-off select,
 .frenet-flow-row.is-off .frenet-check,
 .frenet-flow-row.is-off .frenet-small { opacity: .5; }
+.frenet-flow-table .frenet-small.frenet-flow-exit-note { display: block; max-width: 220px; margin-top: 4px; color: var(--fl-muted); white-space: normal; }
+.frenet-flow-row.is-off .frenet-flow-exit-note { opacity: 1; }
 .frenet-toggle { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .frenet-labels .frenet-toggle input[type="checkbox"] { position: absolute; z-index: 1; width: 44px; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
 .frenet-labels .frenet-toggle input[type="checkbox"]:disabled { cursor: not-allowed; }
