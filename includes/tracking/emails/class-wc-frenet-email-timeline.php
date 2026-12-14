@@ -5,6 +5,8 @@
  * @package woo-shipping-gateway
  */
 
+use Automattic\WooCommerce\Internal\Email\EmailColors;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -82,19 +84,36 @@ class WC_Frenet_Email_Timeline {
 	 * @return array{done: string, todo: string, alert: string, text: string, muted: string, tone: string}
 	 */
 	public static function palette() {
-		$base = (string) get_option( 'woocommerce_email_base_color', '#7f54b3' );
-		$base = '' !== $base ? $base : '#7f54b3';
-		$text = (string) get_option( 'woocommerce_email_text_color', '#3c3c3c' );
+		$base = self::color( 'woocommerce_email_base_color', 'base', '#7f54b3' );
+		$text = self::color( 'woocommerce_email_text_color', 'body_text', '#3c3c3c' );
 		$hex  = ltrim( $base, '#' );
 		$hex  = 3 === strlen( $hex ) ? $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2] : $hex;
 		return array(
 			'done'  => $base,
 			'todo'  => '#e0e0e0',
 			'alert' => '#d63638',
-			'text'  => '' !== $text ? $text : '#3c3c3c',
+			'text'  => $text,
 			'muted' => '#8c8f94',
 			'tone'  => wc_hex_is_light( '#' . $hex ) ? 'dark' : 'white',
 		);
+	}
+
+	/**
+	 * Color of the store's e-mails: the unsaved one while previewing, else the saved one, else WooCommerce's default.
+	 *
+	 * @param string $option   Option of the color.
+	 * @param string $key      Key of the color among WooCommerce's defaults.
+	 * @param string $fallback Color when WooCommerce has no defaults.
+	 * @return string
+	 */
+	private static function color( $option, $key, $fallback ) {
+		$color = apply_filters( 'woocommerce_is_email_preview', false ) ? (string) get_transient( $option ) : '';
+		$color = '' !== $color ? $color : (string) get_option( $option, '' );
+		if ( '' !== $color ) {
+			return $color;
+		}
+		$defaults = class_exists( EmailColors::class ) && method_exists( EmailColors::class, 'get_default_colors' ) ? EmailColors::get_default_colors() : array();
+		return (string) ( $defaults[ $key ] ?? $fallback );
 	}
 
 	/**
