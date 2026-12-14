@@ -1607,6 +1607,34 @@
 		} );
 	}
 
+	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
+		var label = button.textContent;
+		var done = function () {
+			button.textContent = button.getAttribute( 'data-frenet-copied' );
+			window.setTimeout( function () {
+				button.textContent = label;
+			}, 1500 );
+		};
+		var fallback = function () {
+			var code = button.parentNode.querySelector( 'code' );
+			var range = document.createRange();
+			range.selectNodeContents( code );
+			window.getSelection().removeAllRanges();
+			window.getSelection().addRange( range );
+			if ( document.execCommand( 'copy' ) ) {
+				done();
+			}
+		};
+		button.addEventListener( 'click', function () {
+			var slug = button.getAttribute( 'data-frenet-copy' );
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				navigator.clipboard.writeText( slug ).then( done, fallback );
+			} else {
+				fallback();
+			}
+		} );
+	} );
+
 	/* ---------------------------------------------------------------- Impressão: select all */
 
 	var printForm = document.querySelector( '[data-frenet-print-form]' );

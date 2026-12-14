@@ -342,13 +342,14 @@ if ( $frenet_left ) :
 		$frenet_flow_manual_on = WC_Frenet_Order_Statuses::manual();
 		$frenet_flow_mode_tip  = __( 'Automatic: Frenet moves the order to this status. Manual: the status stays in the store for you to pick on the order, and Frenet never moves an order to it.', 'woo-shipping-gateway' );
 		$frenet_flow_mail_tip  = __( 'Sent when the order reaches this status, moved by Frenet or by hand.', 'woo-shipping-gateway' );
+		$frenet_flow_slug_tip  = __( 'Under each name, the slug: the WooCommerce API, webhooks and integrations (ERPs, marketing e-mails) find the status by it, with "wc-" in front in the database. It never changes, even when the name is changed.', 'woo-shipping-gateway' );
 		?>
 		<div class="frenet-table-wrap frenet-flow-wrap">
 			<table class="frenet-table frenet-flow-table">
 				<thead>
 					<tr>
 						<th scope="col"><?php esc_html_e( 'Enabled', 'woo-shipping-gateway' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Status name', 'woo-shipping-gateway' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Status name', 'woo-shipping-gateway' ); ?> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_slug_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_slug_tip ); ?>">?</span></th>
 						<th scope="col"><?php esc_html_e( 'Change status', 'woo-shipping-gateway' ); ?> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_mode_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_mode_tip ); ?>">?</span></th>
 						<th scope="col"><?php esc_html_e( 'Notification', 'woo-shipping-gateway' ); ?> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_mail_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_mail_tip ); ?>">?</span></th>
 					</tr>
@@ -391,6 +392,7 @@ if ( $frenet_left ) :
 									<span class="frenet-float__label"><label for="frenet-flow-name-<?php echo esc_attr( $frenet_key ); ?>"><?php echo esc_html( $frenet_flow_defaults[ $frenet_slug ] ); ?></label> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_name_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_name_tip ); ?>">?</span></span>
 									<input type="text" id="frenet-flow-name-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_name][<?php echo esc_attr( $frenet_key ); ?>]" value="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>" placeholder="<?php echo esc_attr( $frenet_flow_defaults[ $frenet_slug ] ); ?>" maxlength="40">
 								</div>
+								<span class="frenet-small frenet-flow-slug"><?php esc_html_e( 'Slug:', 'woo-shipping-gateway' ); ?> <code><?php echo esc_html( $frenet_key ); ?></code> <button type="button" class="button-link" data-frenet-copy="<?php echo esc_attr( $frenet_key ); ?>" data-frenet-copied="<?php esc_attr_e( 'Copied', 'woo-shipping-gateway' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: status slug */ __( 'Copy the slug %s', 'woo-shipping-gateway' ), $frenet_key ) ); ?>"><?php esc_html_e( 'Copy', 'woo-shipping-gateway' ); ?></button></span>
 							</td>
 							<td>
 								<?php if ( $frenet_is_exit ) : ?>
