@@ -21,7 +21,7 @@ $frenet_last_step = count( $steps ) - 1;
 			$frenet_right = $frenet_last_step === $frenet_i ? 'transparent' : $palette[ $steps[ $frenet_i + 1 ]['state'] ];
 			?>
 			<td valign="top" align="center" style="padding: 0; text-align: center; vertical-align: top;">
-				<div style="height: 20px; line-height: 20px; font-size: 15px; font-weight: bold; color: <?php echo esc_attr( $palette['done'] ); ?>;"><?php echo 'done' === $frenet_step['state'] ? '&#10003;' : '&nbsp;'; ?></div>
+				<div style="height: 20px; line-height: 20px; font-size: 15px; font-weight: bold; color: <?php echo esc_attr( $palette['text'] ); ?>;"><?php echo 'done' === $frenet_step['state'] ? '&#10003;' : '&nbsp;'; ?></div>
 				<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse;">
 					<tr>
 						<td style="padding: 0;"><div style="height: 4px; line-height: 4px; font-size: 0; background-color: <?php echo esc_attr( $frenet_left ); ?>;">&nbsp;</div></td>
