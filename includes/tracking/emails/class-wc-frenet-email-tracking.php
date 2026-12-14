@@ -40,7 +40,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	 * @return string
 	 */
 	public function get_default_subject() {
-		return __( 'Your order #{order_number} has been shipped', 'woo-shipping-gateway' );
+		return __( 'Tracking code of your order #{order_number}', 'woo-shipping-gateway' );
 	}
 
 	/**
@@ -49,7 +49,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	 * @return string
 	 */
 	public function get_default_heading() {
-		return __( 'Your order is on its way', 'woo-shipping-gateway' );
+		return __( 'Your tracking code', 'woo-shipping-gateway' );
 	}
 
 	/**
@@ -97,14 +97,16 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	 * @return array<string, mixed>
 	 */
 	private function args( $plain ) {
-		$t = WC_Frenet_Tracking::get( $this->object );
+		$t      = WC_Frenet_Tracking::get( $this->object );
+		$status = $this->timeline_status( $this->object );
 		return array(
 			'order'              => $this->object,
 			'email_heading'      => $this->get_heading(),
 			'additional_content' => $this->get_additional_content(),
 			'tracking_code'      => $t['code'],
 			'tracking_url'       => $t['url'],
-			'timeline'           => WC_Frenet_Email_Timeline::steps( $this->timeline_status( $this->object ), $this->object ),
+			'shipped'            => WC_Frenet_Order_Statuses::STEPS[ $status ] >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ],
+			'timeline'           => WC_Frenet_Email_Timeline::steps( $status, $this->object ),
 			'palette'            => WC_Frenet_Email_Timeline::palette(),
 			'email_improvements' => class_exists( FeaturesUtil::class ) && FeaturesUtil::feature_is_enabled( 'email_improvements' ),
 			'sent_to_admin'      => false,

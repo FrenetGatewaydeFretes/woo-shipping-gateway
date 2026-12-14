@@ -7,6 +7,7 @@
  * @var string   $email_heading
  * @var string   $tracking_code
  * @var string   $tracking_url
+ * @var bool     $shipped
  * @var array    $timeline
  * @var string   $additional_content
  * @var bool     $sent_to_admin
@@ -28,8 +29,13 @@ if ( '' !== $order->get_billing_first_name() ) {
 } else {
 	echo esc_html__( 'Hi,', 'woo-shipping-gateway' ) . "\n\n";
 }
-/* translators: %s: order number */
-printf( esc_html__( 'Your order #%s has been shipped.', 'woo-shipping-gateway' ) . "\n\n", esc_html( $order->get_order_number() ) );
+if ( $shipped ) {
+	/* translators: %s: order number */
+	printf( esc_html__( 'Your order #%s has been shipped.', 'woo-shipping-gateway' ) . "\n\n", esc_html( $order->get_order_number() ) );
+} else {
+	/* translators: %s: order number */
+	printf( esc_html__( 'Your order #%s is being prepared for shipping and already has a tracking code.', 'woo-shipping-gateway' ) . "\n\n", esc_html( $order->get_order_number() ) );
+}
 if ( $tracking_code ) {
 	echo esc_html__( 'Tracking code:', 'woo-shipping-gateway' ) . ' ' . esc_html( $tracking_code ) . "\n";
 	if ( $tracking_url ) {

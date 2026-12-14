@@ -9,6 +9,7 @@
  * @var string   $email_heading
  * @var string   $tracking_code
  * @var string   $tracking_url
+ * @var bool     $shipped
  * @var array    $timeline
  * @var array    $palette Colors: done, todo, alert, text, muted and tone (dark or white).
  * @var string   $additional_content
@@ -44,8 +45,17 @@ if ( '' !== $order->get_billing_first_name() ) {
 }
 ?>
 </p>
-<?php /* translators: %s: order number */ ?>
-<p><?php printf( esc_html__( 'Your order #%s has been shipped.', 'woo-shipping-gateway' ), esc_html( $order->get_order_number() ) ); ?></p>
+<p>
+<?php
+if ( $shipped ) {
+	/* translators: %s: order number */
+	printf( esc_html__( 'Your order #%s has been shipped.', 'woo-shipping-gateway' ), esc_html( $order->get_order_number() ) );
+} else {
+	/* translators: %s: order number */
+	printf( esc_html__( 'Your order #%s is being prepared for shipping and already has a tracking code.', 'woo-shipping-gateway' ), esc_html( $order->get_order_number() ) );
+}
+?>
+</p>
 <?php if ( $tracking_code ) : ?>
 	<p><?php esc_html_e( 'Tracking code:', 'woo-shipping-gateway' ); ?> <strong><?php echo esc_html( $tracking_code ); ?></strong></p>
 	<?php if ( $tracking_url ) : ?>
