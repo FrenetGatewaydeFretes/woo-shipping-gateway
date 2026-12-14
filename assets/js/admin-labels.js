@@ -1609,9 +1609,11 @@
 
 	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
 		var label = button.textContent;
+		var timer = 0;
 		var show = function ( text, time ) {
+			window.clearTimeout( timer );
 			button.textContent = text;
-			window.setTimeout( function () {
+			timer = window.setTimeout( function () {
 				button.textContent = label;
 			}, time );
 		};
