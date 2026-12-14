@@ -175,12 +175,14 @@ class WC_Frenet_Email_Status extends WC_Email {
 	public function trigger( $order_id ) {
 		$this->setup_locale();
 		$order = wc_get_order( $order_id );
-		if ( $order instanceof WC_Order ) {
-			$this->object                         = $order;
-			$this->placeholders['{order_number}'] = $order->get_order_number();
-			if ( $this->customer_email ) {
-				$this->recipient = $order->get_billing_email();
-			}
+		if ( ! $order instanceof WC_Order ) {
+			$this->restore_locale();
+			return;
+		}
+		$this->object                         = $order;
+		$this->placeholders['{order_number}'] = $order->get_order_number();
+		if ( $this->customer_email ) {
+			$this->recipient = $order->get_billing_email();
 		}
 		if ( $this->is_enabled() && $this->get_recipient() ) {
 			$this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
