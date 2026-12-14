@@ -104,7 +104,7 @@ class WC_Frenet_Email_Timeline {
 	 *
 	 * @param string $option   Option of the color.
 	 * @param string $key      Key of the color among WooCommerce's defaults.
-	 * @param string $fallback Color when WooCommerce has no defaults.
+	 * @param string $fallback Color when WooCommerce has no usable defaults.
 	 * @return string
 	 */
 	private static function color( $option, $key, $fallback ) {
@@ -113,8 +113,16 @@ class WC_Frenet_Email_Timeline {
 		if ( '' !== $color ) {
 			return $color;
 		}
-		$defaults = class_exists( EmailColors::class ) && method_exists( EmailColors::class, 'get_default_colors' ) ? EmailColors::get_default_colors() : array();
-		return (string) ( $defaults[ $key ] ?? $fallback );
+		$defaults = array();
+		if ( class_exists( EmailColors::class ) && method_exists( EmailColors::class, 'get_default_colors' ) ) {
+			try {
+				$defaults = EmailColors::get_default_colors();
+			} catch ( Throwable $e ) {
+				$defaults = array();
+			}
+		}
+		$color = is_array( $defaults ) ? ( $defaults[ $key ] ?? '' ) : '';
+		return is_string( $color ) && '' !== $color ? $color : $fallback;
 	}
 
 	/**
