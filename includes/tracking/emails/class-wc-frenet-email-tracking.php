@@ -31,6 +31,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			'{tracking_code}' => '',
 		);
 		add_action( 'wc_frenet_tracking_email', array( $this, 'trigger' ) );
+		add_filter( 'woocommerce_prepare_email_for_preview', array( $this, 'preview' ) );
 		parent::__construct();
 	}
 
@@ -50,6 +51,20 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	 */
 	public function get_default_heading() {
 		return __( 'Your tracking code', 'woo-shipping-gateway' );
+	}
+
+	/**
+	 * Sample tracking code on the order of the WooCommerce e-mail preview.
+	 *
+	 * @param WC_Email $email E-mail.
+	 * @return WC_Email
+	 */
+	public function preview( $email ) {
+		if ( $email instanceof self && $email->object instanceof WC_Order && '' === (string) $email->object->get_meta( '_frenet_tracking_code' ) ) {
+			$email->object->update_meta_data( '_frenet_tracking_code', 'AA123456789BR' );
+			$email->placeholders['{tracking_code}'] = 'AA123456789BR';
+		}
+		return $email;
 	}
 
 	/**
