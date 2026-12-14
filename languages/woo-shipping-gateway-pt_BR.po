@@ -3949,3 +3949,20 @@ msgstr "Entregue"
 
 msgid "Hi,"
 msgstr "Olá,"
+
+msgid "Under each name, the slug: the WooCommerce API, webhooks and integrations (ERPs, marketing e-mails) find the status by it, with \"wc-\" in front in the database. It never changes, even when the name is changed."
+msgstr "Embaixo de cada nome, o slug: é por ele que a API do WooCommerce, os webhooks e as integrações (ERPs, e-mail marketing) encontram o status, com \"wc-\" na frente no banco de dados. Ele nunca muda, mesmo quando o nome é trocado."
+
+msgid "Slug:"
+msgstr "Slug:"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy"
+msgstr "Copiar"
+
+#. translators: %s: status slug
+#, php-format
+msgid "Copy the slug %s"
+msgstr "Copiar o slug %s"
