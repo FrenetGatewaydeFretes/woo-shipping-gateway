@@ -5,6 +5,8 @@
  * @package woo-shipping-gateway
  */
 
+use Automattic\WooCommerce\Utilities\FeaturesUtil;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -85,6 +87,9 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			'additional_content' => $this->get_additional_content(),
 			'tracking_code'      => $t['code'],
 			'tracking_url'       => $t['url'],
+			'timeline'           => WC_Frenet_Email_Timeline::steps( WC_Frenet_Order_Statuses::POSTED, $this->object ),
+			'palette'            => WC_Frenet_Email_Timeline::palette(),
+			'email_improvements' => class_exists( FeaturesUtil::class ) && FeaturesUtil::feature_is_enabled( 'email_improvements' ),
 			'sent_to_admin'      => false,
 			'plain_text'         => $plain,
 			'email'              => $this,
