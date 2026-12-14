@@ -88,13 +88,15 @@ class WC_Frenet_Email_Timeline {
 		$base = (string) get_option( 'woocommerce_email_base_color', '#7f54b3' );
 		$base = '' !== $base ? $base : '#7f54b3';
 		$text = (string) get_option( 'woocommerce_email_text_color', '#3c3c3c' );
+		$hex  = ltrim( $base, '#' );
+		$hex  = 3 === strlen( $hex ) ? $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2] : $hex;
 		return array(
 			'done'  => $base,
 			'todo'  => '#e0e0e0',
 			'alert' => '#d63638',
 			'text'  => '' !== $text ? $text : '#3c3c3c',
 			'muted' => '#8c8f94',
-			'tone'  => wc_hex_is_light( $base ) ? 'dark' : 'white',
+			'tone'  => wc_hex_is_light( '#' . $hex ) ? 'dark' : 'white',
 		);
 	}
 
