@@ -76,12 +76,14 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	public function trigger( $order_id ) {
 		$this->setup_locale();
 		$order = wc_get_order( $order_id );
-		if ( $order instanceof WC_Order ) {
-			$this->object                          = $order;
-			$this->recipient                       = $order->get_billing_email();
-			$this->placeholders['{order_number}']  = $order->get_order_number();
-			$this->placeholders['{tracking_code}'] = (string) $order->get_meta( '_frenet_tracking_code' );
+		if ( ! $order instanceof WC_Order ) {
+			$this->restore_locale();
+			return;
 		}
+		$this->object                          = $order;
+		$this->recipient                       = $order->get_billing_email();
+		$this->placeholders['{order_number}']  = $order->get_order_number();
+		$this->placeholders['{tracking_code}'] = (string) $order->get_meta( '_frenet_tracking_code' );
 		if ( $this->is_enabled() && $this->get_recipient() ) {
 			$this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
 		}
