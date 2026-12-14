@@ -121,6 +121,7 @@ class WC_Frenet_Tracking {
 	public static function emails( $emails ) {
 		require_once __DIR__ . '/emails/class-wc-frenet-email-tracking.php';
 		require_once __DIR__ . '/emails/class-wc-frenet-email-status.php';
+		require_once __DIR__ . '/emails/class-wc-frenet-email-timeline.php';
 		$emails['WC_Frenet_Email_Tracking'] = new WC_Frenet_Email_Tracking();
 		foreach ( WC_Frenet_Order_Statuses::listed() as $slug ) {
 			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );

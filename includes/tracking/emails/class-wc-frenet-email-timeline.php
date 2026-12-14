@@ -1,0 +1,89 @@
+<?php
+/**
+ * Delivery timeline of the Frenet status e-mails.
+ *
+ * @package woo-shipping-gateway
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Steps of the order up to the delivery, painted as they are done, in the colors of the store's e-mails.
+ */
+class WC_Frenet_Email_Timeline {
+
+	const DONE  = 'done';
+	const TODO  = 'todo';
+	const ALERT = 'alert';
+
+	/**
+	 * Steps of the order for an e-mail of the given status.
+	 *
+	 * @param string        $status Status with or without "wc-".
+	 * @param WC_Order|null $order  Order.
+	 * @return array<int, array{label: string, icon: string, state: string}>
+	 */
+	public static function steps( $status, $order ) {
+		$slug    = WC_Frenet_Order_Statuses::with_prefix( $status );
+		$step    = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
+		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
+		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true );
+		$paid    = $order instanceof WC_Order && ( null !== $order->get_date_paid() || $order->is_paid() || $problem );
+		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug;
+		$labels  = WC_Frenet_Order_Statuses::labels();
+		$steps   = array(
+			array( _x( 'Order placed', 'Delivery timeline', 'woo-shipping-gateway' ), 'cart', true ),
+			array( _x( 'Payment approved', 'Delivery timeline', 'woo-shipping-gateway' ), 'card', $paid ),
+			array( _x( 'Shipped', 'Delivery timeline', 'woo-shipping-gateway' ), 'box', $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ] ),
+			$pickup
+				? array( _x( 'Awaiting pickup', 'Delivery timeline', 'woo-shipping-gateway' ), 'store', true )
+				: array( _x( 'Out for delivery', 'Delivery timeline', 'woo-shipping-gateway' ), 'truck', $near ),
+			$problem
+				? array( $labels[ $slug ], 'alert', null )
+				: array( _x( 'Delivered', 'Delivery timeline', 'woo-shipping-gateway' ), 'home', WC_Frenet_Order_Statuses::DELIVERED === $slug ),
+		);
+		$tones   = self::palette();
+		$out     = array();
+		foreach ( $steps as $item ) {
+			$state = null === $item[2] ? self::ALERT : ( $item[2] ? self::DONE : self::TODO );
+			$tone  = self::DONE === $state ? $tones['tone'] : ( self::ALERT === $state ? 'white' : 'grey' );
+			$out[] = array(
+				'label' => $item[0],
+				'icon'  => self::icon( $item[1], $tone ),
+				'state' => $state,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Colors of the timeline: the base and text colors of the store's e-mails, a grey for the steps to come and a red
+	 * for a delivery that went wrong; "tone" is the color of the icons on the base color.
+	 *
+	 * @return array{done: string, todo: string, alert: string, text: string, muted: string, tone: string}
+	 */
+	public static function palette() {
+		$base = (string) get_option( 'woocommerce_email_base_color', '#7f54b3' );
+		$base = '' !== $base ? $base : '#7f54b3';
+		$text = (string) get_option( 'woocommerce_email_text_color', '#3c3c3c' );
+		return array(
+			'done'  => $base,
+			'todo'  => '#e0e0e0',
+			'alert' => '#d63638',
+			'text'  => '' !== $text ? $text : '#3c3c3c',
+			'muted' => '#8c8f94',
+			'tone'  => wc_hex_is_light( $base ) ? 'dark' : 'white',
+		);
+	}
+
+	/**
+	 * Address of an icon of the timeline.
+	 *
+	 * @param string $name Icon.
+	 * @param string $tone white, dark or grey.
+	 * @return string
+	 */
+	private static function icon( $name, $tone ) {
+		return plugins_url( 'assets/images/email/' . $name . '-' . $tone . '.png', WOO_FRENET_PATH . 'woo-shipping-gateway.php' );
+	}
+}
