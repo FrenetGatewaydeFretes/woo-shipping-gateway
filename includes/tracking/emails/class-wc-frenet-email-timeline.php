@@ -64,10 +64,7 @@ class WC_Frenet_Email_Timeline {
 	 * @return string
 	 */
 	private static function last_mile( WC_Order $order ) {
-		$miles  = array(
-			WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::DELIVERING ) => 'delivering',
-			WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::PICKUP )     => 'pickup',
-		);
+		$miles  = WC_Frenet_Order_Statuses::miles();
 		$events = $order->get_meta( '_frenet_tracking_events' );
 		foreach ( array_reverse( is_array( $events ) ? $events : array() ) as $event ) {
 			$status = is_array( $event ) ? WC_Frenet_Tracking::status_for_event( $event ) : '';

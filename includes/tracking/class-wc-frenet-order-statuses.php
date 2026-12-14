@@ -396,10 +396,7 @@ class WC_Frenet_Order_Statuses {
 	 * @return void
 	 */
 	public static function last_mile( $order_id, $from, $to, $order = null ) {
-		$miles = array(
-			self::without_prefix( self::DELIVERING ) => 'delivering',
-			self::without_prefix( self::PICKUP )     => 'pickup',
-		);
+		$miles = self::miles();
 		if ( ! isset( $miles[ (string) $to ] ) ) {
 			return;
 		}
@@ -408,6 +405,18 @@ class WC_Frenet_Order_Statuses {
 			$order->update_meta_data( self::LAST_MILE, $miles[ (string) $to ] );
 			$order->save_meta_data();
 		}
+	}
+
+	/**
+	 * Last-mile statuses (without "wc-") and how the timeline names them.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function miles() {
+		return array(
+			self::without_prefix( self::DELIVERING ) => 'delivering',
+			self::without_prefix( self::PICKUP )     => 'pickup',
+		);
 	}
 
 	/**
