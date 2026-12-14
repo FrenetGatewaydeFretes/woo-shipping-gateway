@@ -91,7 +91,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	}
 
 	/**
-	 * Status of the timeline: the order's own, or the least its code implies (a label not posted yet: Label created).
+	 * Status of the timeline for a new code: the order's own up to In transit, or the least its code implies.
 	 *
 	 * @param WC_Order|null $order Order.
 	 * @return string
@@ -105,7 +105,8 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 		$minimum = '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code && ! $posted ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
 		$current = WC_Frenet_Order_Statuses::with_prefix( $order->get_status() );
 		$steps   = WC_Frenet_Order_Statuses::STEPS;
-		return isset( $steps[ $current ] ) && $steps[ $current ] >= $steps[ $minimum ] ? $current : $minimum;
+		$step    = $steps[ $current ] ?? 0;
+		return $step >= $steps[ $minimum ] && $step <= $steps[ WC_Frenet_Order_Statuses::TRANSIT ] ? $current : $minimum;
 	}
 
 	/**
