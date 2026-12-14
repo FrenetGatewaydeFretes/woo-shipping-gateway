@@ -449,6 +449,9 @@ class WC_Frenet_Order_Statuses {
 			return;
 		}
 		$from = is_array( $transition ) ? (string) ( $transition['from'] ?? '' ) : '';
+		if ( in_array( self::with_prefix( $from ), self::NOT_PAID, true ) && '' !== (string) $order->get_meta( self::WAS_PAID ) ) {
+			return;
+		}
 		$paid = null !== $order->get_date_paid() || ( '' !== $from && in_array( $from, wc_get_is_paid_statuses(), true ) );
 		$order->update_meta_data( self::WAS_PAID, $paid ? 'yes' : 'no' );
 		$order->save_meta_data();
