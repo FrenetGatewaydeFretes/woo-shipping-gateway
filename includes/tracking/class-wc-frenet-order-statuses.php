@@ -96,6 +96,9 @@ class WC_Frenet_Order_Statuses {
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'left' ), 10, 2 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'last_mile' ), 10, 4 );
+		foreach ( array( self::RETURNING, self::LOST, self::DELIVERED ) as $slug ) {
+			add_action( 'woocommerce_order_status_' . self::without_prefix( $slug ), array( __CLASS__, 'last_mile_from' ), 5, 3 );
+		}
 	}
 
 	/**
@@ -403,6 +406,27 @@ class WC_Frenet_Order_Statuses {
 		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
 		if ( $order instanceof WC_Order && $order->get_meta( self::LAST_MILE ) !== $miles[ (string) $to ] ) {
 			$order->update_meta_data( self::LAST_MILE, $miles[ (string) $to ] );
+			$order->save_meta_data();
+		}
+	}
+
+	/**
+	 * Remembers the last mile of an order leaving Out for delivery or Awaiting pickup with none kept (set before 3.2.0).
+	 *
+	 * @param int                   $order_id   Order id.
+	 * @param WC_Order|null         $order      Order.
+	 * @param array<string, string> $transition Status change (from, to).
+	 * @return void
+	 */
+	public static function last_mile_from( $order_id, $order = null, $transition = array() ) {
+		$miles = self::miles();
+		$from  = is_array( $transition ) ? (string) ( $transition['from'] ?? '' ) : '';
+		if ( ! isset( $miles[ $from ] ) ) {
+			return;
+		}
+		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+		if ( $order instanceof WC_Order && '' === (string) $order->get_meta( self::LAST_MILE ) ) {
+			$order->update_meta_data( self::LAST_MILE, $miles[ $from ] );
 			$order->save_meta_data();
 		}
 	}
