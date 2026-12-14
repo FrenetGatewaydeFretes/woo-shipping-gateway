@@ -31,7 +31,7 @@ class WC_Frenet_Email_Timeline {
 		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
 		$mile    = $order instanceof WC_Order && $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::RETURNING ] ? self::last_mile( $order ) : '';
 		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true ) || '' !== $mile;
-		$paid    = $order instanceof WC_Order && WC_Frenet_Status_Flow::paid( $order );
+		$paid    = $order instanceof WC_Order && ( WC_Frenet_Status_Flow::paid( $order ) || ( $problem && 'yes' === $order->get_meta( WC_Frenet_Order_Statuses::WAS_PAID ) ) );
 		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug || 'pickup' === $mile;
 		$labels  = WC_Frenet_Order_Statuses::labels();
 		$steps   = array(
