@@ -3969,3 +3969,18 @@ msgstr "Copiar"
 #, php-format
 msgid "Copy the slug %s"
 msgstr "Copiar o slug %s"
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Tracking code of your order #{order_number}"
+msgstr "Código de rastreio do seu pedido #{order_number}"
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Your tracking code"
+msgstr "Seu código de rastreio"
+
+#. translators: %s: order number
+#: templates/emails/frenet-tracking.php
+#: templates/emails/plain/frenet-tracking.php
+#, php-format
+msgid "Your order #%s is being prepared for shipping and already has a tracking code."
+msgstr "Seu pedido #%s está sendo preparado para envio e já tem código de rastreio."

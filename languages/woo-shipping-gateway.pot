@@ -3417,3 +3417,18 @@ msgstr ""
 #, php-format
 msgid "Copy the slug %s"
 msgstr ""
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Tracking code of your order #{order_number}"
+msgstr ""
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Your tracking code"
+msgstr ""
+
+#. translators: %s: order number
+#: templates/emails/frenet-tracking.php
+#: templates/emails/plain/frenet-tracking.php
+#, php-format
+msgid "Your order #%s is being prepared for shipping and already has a tracking code."
+msgstr ""
