@@ -547,6 +547,7 @@ Notes:
 * A tabela de status da Frenet mostra o slug de cada status, usado pela API do WooCommerce, pelos webhooks e pelas integrações, com um botão para copiar. O slug não muda quando o nome é trocado.
 * Novo: produtos empilháveis. Na aba Entrega do produto ("Empilhável (Frenet)"), informe quantas unidades vão em cada pacote e quanto cada unidade a mais acrescenta de altura e de peso: as unidades vão para a Frenet empilhadas nesses pacotes, em vez de uma a uma. Vale no checkout, no simulador da página do produto e em Criar envio, com valores próprios por variação se precisar.
 * Criar envio mostra as medidas do pacote ao lado do peso.
+* Cancelar uma etiqueta que ainda não trouxe o código de rastreio não apaga mais o código digitado à mão no pedido. O código que veio da própria etiqueta continua sendo apagado no cancelamento.
 
 = 3.1.0 - 02/12/2026 =
 
