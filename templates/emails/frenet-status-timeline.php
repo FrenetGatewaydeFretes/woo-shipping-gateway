@@ -5,7 +5,7 @@
  *
  * @package woo-shipping-gateway
  * @var array $steps   Steps: label, icon (address) and state (done, todo or alert).
- * @var array $palette Colors: done, todo, alert, text and muted.
+ * @var array $palette Colors: done, todo, alert, text and muted, and tone (dark or white: the icons on the done color).
  */
 
 defined( 'ABSPATH' ) || exit;

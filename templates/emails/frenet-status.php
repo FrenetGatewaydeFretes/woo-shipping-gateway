@@ -12,7 +12,7 @@
  * @var string   $tracking_url
  * @var array    $events
  * @var array    $timeline
- * @var array    $palette
+ * @var array    $palette Colors: done, todo, alert, text, muted and tone (dark or white).
  * @var string   $additional_content
  * @var bool     $sent_to_admin
  * @var bool     $plain_text
