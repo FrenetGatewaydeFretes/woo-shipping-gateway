@@ -28,6 +28,7 @@ class WC_Frenet_Order_Statuses {
 	const LOST       = 'wc-frenet-lost';
 	const KEPT       = 'woocommerce_frenet_statuses_kept';
 	const IMPORTED   = 'woocommerce_frenet_statuses_used';
+	const WAS_PICKUP = '_frenet_was_pickup';
 
 	/**
 	 * How far each status is in the flow: the automation never moves an order to a lower step.
@@ -94,6 +95,7 @@ class WC_Frenet_Order_Statuses {
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'left' ), 10, 2 );
+		add_action( 'woocommerce_order_status_frenet-pickup', array( __CLASS__, 'picked' ), 10, 2 );
 	}
 
 	/**
@@ -380,6 +382,21 @@ class WC_Frenet_Order_Statuses {
 		$from = self::with_prefix( $from );
 		if ( in_array( $from, self::kept(), true ) && 0 === self::count( $from ) ) {
 			update_option( self::KEPT, array_values( array_diff( self::kept(), array( $from ) ) ), true );
+		}
+	}
+
+	/**
+	 * Marks an order that went to Awaiting pickup, so its later e-mails show the pickup step.
+	 *
+	 * @param int           $order_id Order id.
+	 * @param WC_Order|null $order    Order.
+	 * @return void
+	 */
+	public static function picked( $order_id, $order = null ) {
+		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+		if ( $order instanceof WC_Order && ! $order->get_meta( self::WAS_PICKUP ) ) {
+			$order->update_meta_data( self::WAS_PICKUP, '1' );
+			$order->save_meta_data();
 		}
 	}
 

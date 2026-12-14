@@ -29,7 +29,7 @@ class WC_Frenet_Email_Timeline {
 		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
 		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true );
 		$paid    = $order instanceof WC_Order && ( null !== $order->get_date_paid() || $order->is_paid() || $problem );
-		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug;
+		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug || ( WC_Frenet_Order_Statuses::DELIVERING !== $slug && $order instanceof WC_Order && $order->get_meta( WC_Frenet_Order_Statuses::WAS_PICKUP ) );
 		$labels  = WC_Frenet_Order_Statuses::labels();
 		$steps   = array(
 			array( _x( 'Order placed', 'Delivery timeline', 'woo-shipping-gateway' ), 'cart', true ),
