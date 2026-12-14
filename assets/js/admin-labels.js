@@ -1609,20 +1609,31 @@
 
 	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
 		var label = button.textContent;
-		var done = function () {
-			button.textContent = button.getAttribute( 'data-frenet-copied' );
+		var show = function ( text, time ) {
+			button.textContent = text;
 			window.setTimeout( function () {
 				button.textContent = label;
-			}, 1500 );
+			}, time );
+		};
+		var done = function () {
+			show( button.getAttribute( 'data-frenet-copied' ), 1500 );
 		};
 		var fallback = function () {
 			var code = button.parentNode.querySelector( 'code' );
 			var range = document.createRange();
+			var copied = false;
 			range.selectNodeContents( code );
 			window.getSelection().removeAllRanges();
 			window.getSelection().addRange( range );
-			if ( document.execCommand( 'copy' ) ) {
+			try {
+				copied = document.execCommand( 'copy' );
+			} catch ( e ) {
+				copied = false;
+			}
+			if ( copied ) {
 				done();
+			} else {
+				show( button.getAttribute( 'data-frenet-copy-failed' ), 4000 );
 			}
 		};
 		button.addEventListener( 'click', function () {
