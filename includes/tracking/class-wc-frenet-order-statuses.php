@@ -405,7 +405,8 @@ class WC_Frenet_Order_Statuses {
 	public static function last_mile( $order_id, $from, $to, $order = null ) {
 		$miles = self::miles();
 		$mile  = $miles[ (string) $to ] ?? '';
-		$step  = self::STEPS[ self::with_prefix( $to ) ] ?? self::STEPS[ self::DELIVERING ];
+		$exit  = WC_Frenet_Status_Flow::exit_status() === (string) $to;
+		$step  = self::STEPS[ self::with_prefix( $to ) ] ?? ( $exit ? self::STEPS[ self::DELIVERED ] : 0 );
 		if ( '' === $mile && $step >= self::STEPS[ self::DELIVERING ] ) {
 			return;
 		}
