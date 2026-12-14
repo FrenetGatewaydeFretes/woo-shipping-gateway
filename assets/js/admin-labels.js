@@ -1607,6 +1607,7 @@
 		} );
 	}
 
+	var mac = /Mac|iPhone|iPad|iPod/.test( ( navigator.userAgentData && navigator.userAgentData.platform ) || navigator.platform || '' );
 	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
 		var label = button.textContent;
 		var timer = 0;
@@ -1638,7 +1639,7 @@
 			if ( copied ) {
 				done();
 			} else {
-				show( button.getAttribute( 'data-frenet-copy-failed' ), 4000 );
+				show( button.getAttribute( mac ? 'data-frenet-copy-failed-mac' : 'data-frenet-copy-failed' ), 4000 );
 			}
 		};
 		button.addEventListener( 'click', function () {
