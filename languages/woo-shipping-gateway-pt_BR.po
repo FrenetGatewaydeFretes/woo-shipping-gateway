@@ -3962,6 +3962,9 @@ msgstr "Copiado"
 msgid "Press Ctrl+C"
 msgstr "Pressione Ctrl+C"
 
+msgid "Press Cmd+C"
+msgstr "Pressione Cmd+C"
+
 msgid "Copy"
 msgstr "Copiar"
 
