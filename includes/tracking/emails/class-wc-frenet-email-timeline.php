@@ -21,11 +21,12 @@ class WC_Frenet_Email_Timeline {
 	/**
 	 * Steps of the order for an e-mail of the given status.
 	 *
-	 * @param string        $status Status with or without "wc-".
-	 * @param WC_Order|null $order  Order.
+	 * @param string                $status  Status with or without "wc-".
+	 * @param WC_Order|null         $order   Order.
+	 * @param array<string, string> $palette Colors from palette(), when the caller already has them.
 	 * @return array<int, array{label: string, icon: string, state: string}>
 	 */
-	public static function steps( $status, $order ) {
+	public static function steps( $status, $order, $palette = array() ) {
 		$slug    = WC_Frenet_Order_Statuses::with_prefix( $status );
 		$step    = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
 		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
@@ -45,7 +46,7 @@ class WC_Frenet_Email_Timeline {
 				? array( $labels[ $slug ], 'alert', null )
 				: array( _x( 'Delivered', 'Delivery timeline', 'woo-shipping-gateway' ), 'home', WC_Frenet_Order_Statuses::DELIVERED === $slug ),
 		);
-		$tones   = self::palette();
+		$tones   = $palette ? $palette : self::palette();
 		$out     = array();
 		foreach ( $steps as $item ) {
 			$state = null === $item[2] ? self::ALERT : ( $item[2] ? self::DONE : self::TODO );

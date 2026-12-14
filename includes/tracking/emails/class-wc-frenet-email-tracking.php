@@ -115,8 +115,9 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	 * @return array<string, mixed>
 	 */
 	private function args( $plain ) {
-		$t      = WC_Frenet_Tracking::get( $this->object );
-		$status = $this->timeline_status( $this->object );
+		$t       = WC_Frenet_Tracking::get( $this->object );
+		$status  = $this->timeline_status( $this->object );
+		$palette = WC_Frenet_Email_Timeline::palette();
 		return array(
 			'order'              => $this->object,
 			'email_heading'      => $this->get_heading(),
@@ -124,8 +125,8 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			'tracking_code'      => $t['code'],
 			'tracking_url'       => $t['url'],
 			'shipped'            => WC_Frenet_Order_Statuses::STEPS[ $status ] >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ],
-			'timeline'           => WC_Frenet_Email_Timeline::steps( $status, $this->object ),
-			'palette'            => WC_Frenet_Email_Timeline::palette(),
+			'timeline'           => WC_Frenet_Email_Timeline::steps( $status, $this->object, $palette ),
+			'palette'            => $palette,
 			'email_improvements' => class_exists( FeaturesUtil::class ) && FeaturesUtil::feature_is_enabled( 'email_improvements' ),
 			'sent_to_admin'      => false,
 			'plain_text'         => $plain,
