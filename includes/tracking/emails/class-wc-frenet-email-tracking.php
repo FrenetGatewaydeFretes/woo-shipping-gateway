@@ -91,7 +91,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	}
 
 	/**
-	 * Status of the timeline: the order's own (the exit is Delivered once tracking shows it), or the least its code implies.
+	 * Status of the timeline: the order's own, or the least its code implies.
 	 *
 	 * @param WC_Order|null $order Order.
 	 * @return string
@@ -102,25 +102,9 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 		}
 		$code    = (string) $order->get_meta( '_frenet_tracking_code' );
 		$minimum = '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
-		$current = WC_Frenet_Status_Flow::exit_status() === $order->get_status() && $this->delivered( $order ) ? WC_Frenet_Order_Statuses::DELIVERED : WC_Frenet_Order_Statuses::with_prefix( $order->get_status() );
+		$current = WC_Frenet_Order_Statuses::with_prefix( $order->get_status() );
 		$steps   = WC_Frenet_Order_Statuses::STEPS;
 		return isset( $steps[ $current ] ) && $steps[ $current ] >= $steps[ $minimum ] ? $current : $minimum;
-	}
-
-	/**
-	 * Whether the tracking events of the order report the delivery.
-	 *
-	 * @param WC_Order $order Order.
-	 * @return bool
-	 */
-	private function delivered( WC_Order $order ) {
-		$events = $order->get_meta( '_frenet_tracking_events' );
-		foreach ( is_array( $events ) ? $events : array() as $event ) {
-			if ( is_array( $event ) && WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::DELIVERED ) === WC_Frenet_Tracking::status_for_event( $event ) ) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/**
