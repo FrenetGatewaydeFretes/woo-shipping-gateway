@@ -1613,6 +1613,9 @@
 		var show = function ( text, time ) {
 			window.clearTimeout( timer );
 			button.textContent = text;
+			if ( window.wp && window.wp.a11y && window.wp.a11y.speak ) {
+				window.wp.a11y.speak( text );
+			}
 			timer = window.setTimeout( function () {
 				button.textContent = label;
 			}, time );
