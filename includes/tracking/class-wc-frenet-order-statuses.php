@@ -28,7 +28,7 @@ class WC_Frenet_Order_Statuses {
 	const LOST       = 'wc-frenet-lost';
 	const KEPT       = 'woocommerce_frenet_statuses_kept';
 	const IMPORTED   = 'woocommerce_frenet_statuses_used';
-	const WAS_PICKUP = '_frenet_was_pickup';
+	const LAST_MILE  = '_frenet_last_mile';
 
 	/**
 	 * How far each status is in the flow: the automation never moves an order to a lower step.
@@ -95,7 +95,7 @@ class WC_Frenet_Order_Statuses {
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'left' ), 10, 2 );
-		add_action( 'woocommerce_order_status_frenet-pickup', array( __CLASS__, 'picked' ), 10, 2 );
+		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'last_mile' ), 10, 4 );
 	}
 
 	/**
@@ -386,16 +386,26 @@ class WC_Frenet_Order_Statuses {
 	}
 
 	/**
-	 * Marks an order that went to Awaiting pickup, so its later e-mails show the pickup step.
+	 * Remembers how the last mile of an order went (out for delivery or awaiting pickup), for the timeline of its later
+	 * e-mails; a new or removed tracking code clears it.
 	 *
 	 * @param int           $order_id Order id.
+	 * @param string        $from     Previous status without "wc-".
+	 * @param string        $to       New status without "wc-".
 	 * @param WC_Order|null $order    Order.
 	 * @return void
 	 */
-	public static function picked( $order_id, $order = null ) {
+	public static function last_mile( $order_id, $from, $to, $order = null ) {
+		$miles = array(
+			self::without_prefix( self::DELIVERING ) => 'delivering',
+			self::without_prefix( self::PICKUP )     => 'pickup',
+		);
+		if ( ! isset( $miles[ (string) $to ] ) ) {
+			return;
+		}
 		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
-		if ( $order instanceof WC_Order && ! $order->get_meta( self::WAS_PICKUP ) ) {
-			$order->update_meta_data( self::WAS_PICKUP, '1' );
+		if ( $order instanceof WC_Order && $order->get_meta( self::LAST_MILE ) !== $miles[ (string) $to ] ) {
+			$order->update_meta_data( self::LAST_MILE, $miles[ (string) $to ] );
 			$order->save_meta_data();
 		}
 	}

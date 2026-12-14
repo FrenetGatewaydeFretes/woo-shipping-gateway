@@ -205,7 +205,7 @@ class WC_Frenet_Tracking {
 		$code = self::clean_code( $code );
 		$old  = (string) $order->get_meta( '_frenet_tracking_code' );
 		if ( '' === $code ) {
-			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', self::DONE ) as $key ) {
+			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', self::DONE, WC_Frenet_Order_Statuses::LAST_MILE ) as $key ) {
 				$order->delete_meta_data( $key );
 			}
 			$order->save();
@@ -225,6 +225,7 @@ class WC_Frenet_Tracking {
 		$order->delete_meta_data( '_frenet_tracking_events' );
 		$order->delete_meta_data( '_frenet_tracking_url' );
 		$order->delete_meta_data( self::DONE );
+		$order->delete_meta_data( WC_Frenet_Order_Statuses::LAST_MILE );
 		/* translators: %s: tracking code */
 		$order->add_order_note( sprintf( __( 'Tracking code added: %s', 'woo-shipping-gateway' ), $code ) );
 		$order->save();

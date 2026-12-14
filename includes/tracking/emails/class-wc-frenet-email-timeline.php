@@ -27,9 +27,10 @@ class WC_Frenet_Email_Timeline {
 		$slug    = WC_Frenet_Order_Statuses::with_prefix( $status );
 		$step    = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
 		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
-		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true );
+		$mile    = $order instanceof WC_Order && $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::RETURNING ] ? (string) $order->get_meta( WC_Frenet_Order_Statuses::LAST_MILE ) : '';
+		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true ) || '' !== $mile;
 		$paid    = $order instanceof WC_Order && ( null !== $order->get_date_paid() || $order->is_paid() );
-		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug || ( WC_Frenet_Order_Statuses::DELIVERING !== $slug && $order instanceof WC_Order && $order->get_meta( WC_Frenet_Order_Statuses::WAS_PICKUP ) );
+		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug || 'pickup' === $mile;
 		$labels  = WC_Frenet_Order_Statuses::labels();
 		$steps   = array(
 			array( _x( 'Order placed', 'Delivery timeline', 'woo-shipping-gateway' ), 'cart', true ),
