@@ -74,6 +74,23 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	}
 
 	/**
+	 * Status of the timeline: the order's own, or the least its code implies (label bought, or In transit when typed).
+	 *
+	 * @param WC_Order|null $order Order.
+	 * @return string
+	 */
+	private function timeline_status( $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return WC_Frenet_Order_Statuses::TRANSIT;
+		}
+		$code    = (string) $order->get_meta( '_frenet_tracking_code' );
+		$minimum = '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
+		$current = WC_Frenet_Order_Statuses::with_prefix( $order->get_status() );
+		$steps   = WC_Frenet_Order_Statuses::STEPS;
+		return isset( $steps[ $current ] ) && $steps[ $current ] >= $steps[ $minimum ] ? $current : $minimum;
+	}
+
+	/**
 	 * Template variables.
 	 *
 	 * @param bool $plain Plain text.
@@ -87,7 +104,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			'additional_content' => $this->get_additional_content(),
 			'tracking_code'      => $t['code'],
 			'tracking_url'       => $t['url'],
-			'timeline'           => WC_Frenet_Email_Timeline::steps( WC_Frenet_Order_Statuses::POSTED, $this->object ),
+			'timeline'           => WC_Frenet_Email_Timeline::steps( $this->timeline_status( $this->object ), $this->object ),
 			'palette'            => WC_Frenet_Email_Timeline::palette(),
 			'email_improvements' => class_exists( FeaturesUtil::class ) && FeaturesUtil::feature_is_enabled( 'email_improvements' ),
 			'sent_to_admin'      => false,
