@@ -394,7 +394,7 @@ class WC_Frenet_Order_Statuses {
 
 	/**
 	 * Remembers how the last mile of an order went (out for delivery or awaiting pickup), for the timeline of its later
-	 * e-mails; a new or removed tracking code clears it.
+	 * e-mails; a status before Out for delivery or a new or removed tracking code clears it.
 	 *
 	 * @param int           $order_id Order id.
 	 * @param string        $from     Previous status without "wc-".
@@ -404,14 +404,21 @@ class WC_Frenet_Order_Statuses {
 	 */
 	public static function last_mile( $order_id, $from, $to, $order = null ) {
 		$miles = self::miles();
-		if ( ! isset( $miles[ (string) $to ] ) ) {
+		$mile  = $miles[ (string) $to ] ?? '';
+		$step  = self::STEPS[ self::with_prefix( $to ) ] ?? self::STEPS[ self::DELIVERING ];
+		if ( '' === $mile && $step >= self::STEPS[ self::DELIVERING ] ) {
 			return;
 		}
 		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
-		if ( $order instanceof WC_Order && $order->get_meta( self::LAST_MILE ) !== $miles[ (string) $to ] ) {
-			$order->update_meta_data( self::LAST_MILE, $miles[ (string) $to ] );
-			$order->save_meta_data();
+		if ( ! $order instanceof WC_Order || (string) $order->get_meta( self::LAST_MILE ) === $mile ) {
+			return;
 		}
+		if ( '' === $mile ) {
+			$order->delete_meta_data( self::LAST_MILE );
+		} else {
+			$order->update_meta_data( self::LAST_MILE, $mile );
+		}
+		$order->save_meta_data();
 	}
 
 	/**
