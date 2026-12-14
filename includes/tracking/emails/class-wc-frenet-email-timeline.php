@@ -27,7 +27,7 @@ class WC_Frenet_Email_Timeline {
 		$slug    = WC_Frenet_Order_Statuses::with_prefix( $status );
 		$step    = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
 		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
-		$mile    = $order instanceof WC_Order && $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::RETURNING ] ? (string) $order->get_meta( WC_Frenet_Order_Statuses::LAST_MILE ) : '';
+		$mile    = $order instanceof WC_Order && $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::RETURNING ] ? self::last_mile( $order ) : '';
 		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true ) || '' !== $mile;
 		$paid    = $order instanceof WC_Order && ( null !== $order->get_date_paid() || $order->is_paid() );
 		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug || 'pickup' === $mile;
@@ -55,6 +55,27 @@ class WC_Frenet_Email_Timeline {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Last mile of the order ('delivering', 'pickup' or ''): the latest such tracking event, else the status it went through.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return string
+	 */
+	private static function last_mile( WC_Order $order ) {
+		$miles  = array(
+			WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::DELIVERING ) => 'delivering',
+			WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::PICKUP )     => 'pickup',
+		);
+		$events = $order->get_meta( '_frenet_tracking_events' );
+		foreach ( array_reverse( is_array( $events ) ? $events : array() ) as $event ) {
+			$status = is_array( $event ) ? WC_Frenet_Tracking::status_for_event( $event ) : '';
+			if ( isset( $miles[ $status ] ) ) {
+				return $miles[ $status ];
+			}
+		}
+		return (string) $order->get_meta( WC_Frenet_Order_Statuses::LAST_MILE );
 	}
 
 	/**
