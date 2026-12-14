@@ -3407,6 +3407,9 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
+msgid "Press Ctrl+C"
+msgstr ""
+
 msgid "Copy"
 msgstr ""
 
