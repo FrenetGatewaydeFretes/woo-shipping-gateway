@@ -19,6 +19,18 @@ class WC_Frenet_Email_Timeline {
 	const ALERT = 'alert';
 
 	/**
+	 * Status the code of the order implies: Label created for a label not yet posted, else In transit.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return string
+	 */
+	public static function shipped_status( WC_Order $order ) {
+		$code   = (string) $order->get_meta( '_frenet_tracking_code' );
+		$posted = in_array( (int) $order->get_meta( '_frenet_shipment_status' ), array( WC_Frenet_Labels_Service::STATUS_POSTED, WC_Frenet_Labels_Service::STATUS_AT_DROP_OFF ), true );
+		return '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code && ! $posted ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
+	}
+
+	/**
 	 * Steps of the order for an e-mail of the given status.
 	 *
 	 * @param string                $status  Status with or without "wc-".

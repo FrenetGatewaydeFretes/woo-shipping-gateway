@@ -99,9 +99,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 		if ( ! $order instanceof WC_Order ) {
 			return WC_Frenet_Order_Statuses::TRANSIT;
 		}
-		$code    = (string) $order->get_meta( '_frenet_tracking_code' );
-		$posted  = in_array( (int) $order->get_meta( '_frenet_shipment_status' ), array( WC_Frenet_Labels_Service::STATUS_POSTED, WC_Frenet_Labels_Service::STATUS_AT_DROP_OFF ), true );
-		$minimum = '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code && ! $posted ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
+		$minimum = WC_Frenet_Email_Timeline::shipped_status( $order );
 		$current = WC_Frenet_Order_Statuses::with_prefix( $order->get_status() );
 		$steps   = WC_Frenet_Order_Statuses::STEPS;
 		$step    = $steps[ $current ] ?? 0;
