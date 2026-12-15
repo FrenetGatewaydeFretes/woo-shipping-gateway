@@ -54,15 +54,14 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	}
 
 	/**
-	 * Sample tracking code on the order of the WooCommerce e-mail preview.
+	 * Sample tracking code and page on the order of the WooCommerce e-mail preview.
 	 *
 	 * @param WC_Email $email E-mail.
 	 * @return WC_Email
 	 */
 	public function preview( $email ) {
-		if ( $email instanceof self && $email->object instanceof WC_Order && '' === (string) $email->object->get_meta( '_frenet_tracking_code' ) ) {
-			$email->object->update_meta_data( '_frenet_tracking_code', 'AA123456789BR' );
-			$email->placeholders['{tracking_code}'] = 'AA123456789BR';
+		if ( $email === $this && WC_Frenet_Email_Timeline::sample( $email->object ) ) {
+			$email->placeholders['{tracking_code}'] = (string) $email->object->get_meta( '_frenet_tracking_code' );
 		}
 		return $email;
 	}

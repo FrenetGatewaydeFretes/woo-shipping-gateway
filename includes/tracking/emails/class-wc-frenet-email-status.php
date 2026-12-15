@@ -49,6 +49,7 @@ class WC_Frenet_Email_Status extends WC_Email {
 		$this->placeholders    = array( '{order_number}' => '' );
 		$this->enabled_default = $enabled_default;
 		add_action( 'wc_frenet_status_email_' . $status, array( $this, 'trigger' ) );
+		add_filter( 'woocommerce_prepare_email_for_preview', array( $this, 'preview' ) );
 		parent::__construct();
 		if ( ! $this->customer_email ) {
 			$this->recipient = $this->get_option( 'recipient', get_option( 'admin_email' ) );
@@ -164,6 +165,19 @@ class WC_Frenet_Email_Status extends WC_Email {
 	 */
 	public function get_default_heading() {
 		return $this->texts()['heading'];
+	}
+
+	/**
+	 * Gives the order of the WooCommerce e-mail preview a sample tracking code and page.
+	 *
+	 * @param WC_Email $email E-mail being previewed.
+	 * @return WC_Email
+	 */
+	public function preview( $email ) {
+		if ( $email === $this ) {
+			WC_Frenet_Email_Timeline::sample( $email->object );
+		}
+		return $email;
 	}
 
 	/**

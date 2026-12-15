@@ -100,6 +100,21 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
+	 * Gives the WooCommerce preview order, which has no tracking, a sample code and tracking page.
+	 *
+	 * @param WC_Order $order Preview order.
+	 * @return bool
+	 */
+	public static function sample( $order ) {
+		if ( ! $order instanceof WC_Order || '' !== (string) $order->get_meta( '_frenet_tracking_code' ) ) {
+			return false;
+		}
+		$order->update_meta_data( '_frenet_tracking_code', 'AA123456789BR' );
+		$order->update_meta_data( '_frenet_tracking_url', home_url( '/' ) );
+		return true;
+	}
+
+	/**
 	 * Color of the store's e-mails: the unsaved one while previewing, else the saved one, else WooCommerce's default.
 	 *
 	 * @param string $option   Option of the color.
