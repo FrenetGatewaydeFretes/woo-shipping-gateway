@@ -26,13 +26,6 @@ class WC_Frenet_Email_Timeline {
 	const STORE_EMAILS = array( 'customer_processing_order', 'customer_completed_order' );
 
 	/**
-	 * Order meta with the Frenet status the timeline of the completed e-mail shows, kept when the order is completed.
-	 *
-	 * @var string
-	 */
-	const COMPLETED_STEP = '_frenet_completed_step';
-
-	/**
 	 * Hooks the timeline into the store's own processing and completed e-mails.
 	 *
 	 * @return void
@@ -40,40 +33,6 @@ class WC_Frenet_Email_Timeline {
 	public static function init() {
 		add_action( 'woocommerce_email_header', array( __CLASS__, 'store_html' ), 20, 2 );
 		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'store_plain' ), 5, 4 );
-		add_action( 'woocommerce_order_status_completed', array( __CLASS__, 'completed' ), 5, 3 );
-	}
-
-	/**
-	 * Keeps where the order was when completed: Delivered by the flow or from the exit status, else its Frenet status.
-	 *
-	 * @param int                   $order_id   Order id.
-	 * @param WC_Order|null         $order      Order.
-	 * @param array<string, string> $transition Status change (from, to).
-	 * @return void
-	 */
-	public static function completed( $order_id, $order = null, $transition = array() ) {
-		$flow = 'completed' === WC_Frenet_Status_Flow::moving_to();
-		$from = is_array( $transition ) && isset( $transition['from'] ) ? (string) $transition['from'] : '';
-		if ( ! $flow && '' === $from ) {
-			return;
-		}
-		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
-		if ( ! $order instanceof WC_Order ) {
-			return;
-		}
-		$slug    = WC_Frenet_Order_Statuses::with_prefix( $from );
-		$step    = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
-		$shipped = $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ];
-		$reached = $flow || WC_Frenet_Status_Flow::exit_status() === $from ? WC_Frenet_Order_Statuses::DELIVERED : ( $shipped ? $slug : '' );
-		if ( (string) $order->get_meta( self::COMPLETED_STEP ) === $reached ) {
-			return;
-		}
-		if ( '' === $reached ) {
-			$order->delete_meta_data( self::COMPLETED_STEP );
-		} else {
-			$order->update_meta_data( self::COMPLETED_STEP, $reached );
-		}
-		$order->save_meta_data();
 	}
 
 	/**
@@ -118,15 +77,14 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Status the code of the order implies: Label created for a label not yet posted, else In transit.
+	 * Status the timeline of an order shows: exactly its own, with Completed as Delivered.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return string
 	 */
-	public static function shipped_status( WC_Order $order ) {
-		$code   = (string) $order->get_meta( '_frenet_tracking_code' );
-		$posted = in_array( (int) $order->get_meta( '_frenet_shipment_status' ), array( WC_Frenet_Labels_Service::STATUS_POSTED, WC_Frenet_Labels_Service::STATUS_AT_DROP_OFF ), true );
-		return '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code && ! $posted ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
+	public static function status( WC_Order $order ) {
+		$status = $order->get_status();
+		return 'completed' === $status ? WC_Frenet_Order_Statuses::DELIVERED : $status;
 	}
 
 	/**
@@ -145,22 +103,17 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Status of the timeline in a store e-mail: Processing as is, else the Frenet status the order is or was in.
+	 * Status of the timeline in a store e-mail: the order's own, or the e-mail's in the preview.
 	 *
 	 * @param string   $id    E-mail id.
 	 * @param WC_Order $order Order.
 	 * @return string
 	 */
 	private static function store_status( $id, WC_Order $order ) {
-		if ( 'customer_processing_order' === $id ) {
-			return 'processing';
+		if ( ! apply_filters( 'woocommerce_is_email_preview', false ) ) {
+			return self::status( $order );
 		}
-		$status = $order->get_status();
-		if ( WC_Frenet_Order_Statuses::is_frenet( $status ) ) {
-			return $status;
-		}
-		$reached = 'completed' === $status ? (string) $order->get_meta( self::COMPLETED_STEP ) : '';
-		return '' !== $reached ? $reached : self::shipped_status( $order );
+		return 'customer_completed_order' === $id ? WC_Frenet_Order_Statuses::DELIVERED : 'processing';
 	}
 
 	/**
@@ -183,7 +136,7 @@ class WC_Frenet_Email_Timeline {
 		$steps   = array(
 			array( _x( 'Order placed', 'Delivery timeline', 'woo-shipping-gateway' ), 'cart', true ),
 			array( _x( 'Payment approved', 'Delivery timeline', 'woo-shipping-gateway' ), 'card', $paid ),
-			array( _x( 'Shipped', 'Delivery timeline', 'woo-shipping-gateway' ), 'box', $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ] ),
+			array( _x( 'Shipped', 'Delivery timeline', 'woo-shipping-gateway' ), 'box', $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::LABEL ] ),
 			$pickup
 				? array( _x( 'Awaiting pickup', 'Delivery timeline', 'woo-shipping-gateway' ), 'store', true )
 				: array( _x( 'Out for delivery', 'Delivery timeline', 'woo-shipping-gateway' ), 'truck', $near ),
