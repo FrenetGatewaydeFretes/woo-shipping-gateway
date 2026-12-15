@@ -3370,3 +3370,68 @@ msgstr ""
 #, php-format
 msgid "On when \"%s\" is the exit status."
 msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "Order placed"
+msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "Payment approved"
+msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "Shipped"
+msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "Awaiting pickup"
+msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "Out for delivery"
+msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "Delivered"
+msgstr ""
+
+msgid "Hi,"
+msgstr ""
+
+msgid "Under each name, the slug: the WooCommerce API, webhooks and integrations (ERPs, marketing e-mails) find the status by it, with \"wc-\" in front in the database. It never changes, even when the name is changed."
+msgstr ""
+
+msgid "Slug:"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Press Ctrl+C"
+msgstr ""
+
+msgid "Press Cmd+C"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+#. translators: %s: status slug
+#, php-format
+msgid "Copy the slug %s"
+msgstr ""
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Tracking code of your order #{order_number}"
+msgstr ""
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Your tracking code"
+msgstr ""
+
+#. translators: %s: order number
+#: templates/emails/frenet-tracking.php
+#: templates/emails/plain/frenet-tracking.php
+#, php-format
+msgid "Your order #%s is being prepared for shipping and already has a tracking code."
+msgstr ""

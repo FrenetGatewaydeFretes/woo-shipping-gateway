@@ -5,6 +5,8 @@
  * @package woo-shipping-gateway
  */
 
+use Automattic\WooCommerce\Utilities\FeaturesUtil;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -47,6 +49,7 @@ class WC_Frenet_Email_Status extends WC_Email {
 		$this->placeholders    = array( '{order_number}' => '' );
 		$this->enabled_default = $enabled_default;
 		add_action( 'wc_frenet_status_email_' . $status, array( $this, 'trigger' ) );
+		add_filter( 'woocommerce_prepare_email_for_preview', array( $this, 'preview' ) );
 		parent::__construct();
 		if ( ! $this->customer_email ) {
 			$this->recipient = $this->get_option( 'recipient', get_option( 'admin_email' ) );
@@ -165,6 +168,19 @@ class WC_Frenet_Email_Status extends WC_Email {
 	}
 
 	/**
+	 * Gives the order of the WooCommerce e-mail preview a sample tracking code and page.
+	 *
+	 * @param WC_Email $email E-mail being previewed.
+	 * @return WC_Email
+	 */
+	public function preview( $email ) {
+		if ( $email === $this ) {
+			WC_Frenet_Email_Timeline::sample( $email->object );
+		}
+		return $email;
+	}
+
+	/**
 	 * Sends the e-mail.
 	 *
 	 * @param int $order_id Order id.
@@ -173,12 +189,14 @@ class WC_Frenet_Email_Status extends WC_Email {
 	public function trigger( $order_id ) {
 		$this->setup_locale();
 		$order = wc_get_order( $order_id );
-		if ( $order instanceof WC_Order ) {
-			$this->object                         = $order;
-			$this->placeholders['{order_number}'] = $order->get_order_number();
-			if ( $this->customer_email ) {
-				$this->recipient = $order->get_billing_email();
-			}
+		if ( ! $order instanceof WC_Order ) {
+			$this->restore_locale();
+			return;
+		}
+		$this->object                         = $order;
+		$this->placeholders['{order_number}'] = $order->get_order_number();
+		if ( $this->customer_email ) {
+			$this->recipient = $order->get_billing_email();
 		}
 		if ( $this->is_enabled() && $this->get_recipient() ) {
 			$this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
@@ -193,9 +211,10 @@ class WC_Frenet_Email_Status extends WC_Email {
 	 * @return array<string, mixed>
 	 */
 	private function args( $plain ) {
-		$order  = $this->object;
-		$labels = WC_Frenet_Order_Statuses::labels();
-		$t      = WC_Frenet_Tracking::get( $order );
+		$order   = $this->object;
+		$labels  = WC_Frenet_Order_Statuses::labels();
+		$t       = WC_Frenet_Tracking::get( $order );
+		$palette = WC_Frenet_Email_Timeline::palette();
 		return array(
 			'order'              => $order,
 			'email_heading'      => $this->get_heading(),
@@ -204,6 +223,9 @@ class WC_Frenet_Email_Status extends WC_Email {
 			'tracking_code'      => $t['code'],
 			'tracking_url'       => $t['url'],
 			'events'             => $t['events'],
+			'timeline'           => WC_Frenet_Email_Timeline::steps( $this->status, $order, $palette ),
+			'palette'            => $palette,
+			'email_improvements' => class_exists( FeaturesUtil::class ) && FeaturesUtil::feature_is_enabled( 'email_improvements' ),
 			'sent_to_admin'      => ! $this->customer_email,
 			'plain_text'         => $plain,
 			'email'              => $this,

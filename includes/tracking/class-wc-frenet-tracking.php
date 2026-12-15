@@ -121,10 +121,14 @@ class WC_Frenet_Tracking {
 	public static function emails( $emails ) {
 		require_once __DIR__ . '/emails/class-wc-frenet-email-tracking.php';
 		require_once __DIR__ . '/emails/class-wc-frenet-email-status.php';
+		require_once __DIR__ . '/emails/class-wc-frenet-email-timeline.php';
 		$emails['WC_Frenet_Email_Tracking'] = new WC_Frenet_Email_Tracking();
 		foreach ( WC_Frenet_Order_Statuses::listed() as $slug ) {
 			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );
-			$emails[ 'WC_Frenet_Email_Status_' . ucfirst( str_replace( 'frenet-', '', $status ) ) ] = new WC_Frenet_Email_Status( $status, in_array( $slug, WC_Frenet_Order_Statuses::MAIL_ON, true ) ? 'yes' : 'no' );
+			$name   = str_replace( 'frenet-', '', $status );
+			require_once __DIR__ . '/emails/statuses/class-wc-frenet-email-status-' . $name . '.php';
+			$class            = 'WC_Frenet_Email_Status_' . ucfirst( $name );
+			$emails[ $class ] = new $class( $status, in_array( $slug, WC_Frenet_Order_Statuses::MAIL_ON, true ) ? 'yes' : 'no' );
 		}
 		return $emails;
 	}
@@ -201,7 +205,7 @@ class WC_Frenet_Tracking {
 		$code = self::clean_code( $code );
 		$old  = (string) $order->get_meta( '_frenet_tracking_code' );
 		if ( '' === $code ) {
-			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', self::DONE ) as $key ) {
+			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', self::DONE, WC_Frenet_Order_Statuses::LAST_MILE ) as $key ) {
 				$order->delete_meta_data( $key );
 			}
 			$order->save();
@@ -221,6 +225,7 @@ class WC_Frenet_Tracking {
 		$order->delete_meta_data( '_frenet_tracking_events' );
 		$order->delete_meta_data( '_frenet_tracking_url' );
 		$order->delete_meta_data( self::DONE );
+		$order->delete_meta_data( WC_Frenet_Order_Statuses::LAST_MILE );
 		/* translators: %s: tracking code */
 		$order->add_order_note( sprintf( __( 'Tracking code added: %s', 'woo-shipping-gateway' ), $code ) );
 		$order->save();

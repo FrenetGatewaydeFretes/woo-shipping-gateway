@@ -28,6 +28,8 @@ class WC_Frenet_Order_Statuses {
 	const LOST       = 'wc-frenet-lost';
 	const KEPT       = 'woocommerce_frenet_statuses_kept';
 	const IMPORTED   = 'woocommerce_frenet_statuses_used';
+	const LAST_MILE  = '_frenet_last_mile';
+	const WAS_PAID   = '_frenet_was_paid';
 
 	/**
 	 * How far each status is in the flow: the automation never moves an order to a lower step.
@@ -94,6 +96,13 @@ class WC_Frenet_Order_Statuses {
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'bulk_actions' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'left' ), 10, 2 );
+		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'last_mile' ), 10, 4 );
+		foreach ( array( self::RETURNING, self::LOST, self::DELIVERED ) as $slug ) {
+			add_action( 'woocommerce_order_status_' . self::without_prefix( $slug ), array( __CLASS__, 'last_mile_from' ), 5, 3 );
+		}
+		foreach ( self::NOT_PAID as $slug ) {
+			add_action( 'woocommerce_order_status_' . self::without_prefix( $slug ), array( __CLASS__, 'was_paid' ), 5, 3 );
+		}
 	}
 
 	/**
@@ -381,6 +390,92 @@ class WC_Frenet_Order_Statuses {
 		if ( in_array( $from, self::kept(), true ) && 0 === self::count( $from ) ) {
 			update_option( self::KEPT, array_values( array_diff( self::kept(), array( $from ) ) ), true );
 		}
+	}
+
+	/**
+	 * Remembers how the last mile of an order went (out for delivery or awaiting pickup), for the timeline of its later
+	 * e-mails; a move back to the entry status or a Frenet status before Out for delivery, or a new or removed tracking
+	 * code, clears it.
+	 *
+	 * @param int           $order_id Order id.
+	 * @param string        $from     Previous status without "wc-".
+	 * @param string        $to       New status without "wc-".
+	 * @param WC_Order|null $order    Order.
+	 * @return void
+	 */
+	public static function last_mile( $order_id, $from, $to, $order = null ) {
+		$miles = self::miles();
+		$mile  = $miles[ (string) $to ] ?? '';
+		$step  = self::STEPS[ self::with_prefix( $to ) ] ?? 0;
+		$back  = ( $step > 0 && $step < self::STEPS[ self::DELIVERING ] ) || WC_Frenet_Status_Flow::entry() === (string) $to;
+		if ( '' === $mile && ! $back ) {
+			return;
+		}
+		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+		if ( ! $order instanceof WC_Order || (string) $order->get_meta( self::LAST_MILE ) === $mile ) {
+			return;
+		}
+		if ( '' === $mile ) {
+			$order->delete_meta_data( self::LAST_MILE );
+		} else {
+			$order->update_meta_data( self::LAST_MILE, $mile );
+		}
+		$order->save_meta_data();
+	}
+
+	/**
+	 * Remembers the last mile of an order leaving Out for delivery or Awaiting pickup with none kept (set before 3.2.0).
+	 *
+	 * @param int                   $order_id   Order id.
+	 * @param WC_Order|null         $order      Order.
+	 * @param array<string, string> $transition Status change (from, to).
+	 * @return void
+	 */
+	public static function last_mile_from( $order_id, $order = null, $transition = array() ) {
+		$miles = self::miles();
+		$from  = is_array( $transition ) ? (string) ( $transition['from'] ?? '' ) : '';
+		if ( ! isset( $miles[ $from ] ) ) {
+			return;
+		}
+		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+		if ( $order instanceof WC_Order && '' === (string) $order->get_meta( self::LAST_MILE ) ) {
+			$order->update_meta_data( self::LAST_MILE, $miles[ $from ] );
+			$order->save_meta_data();
+		}
+	}
+
+	/**
+	 * Remembers whether an order going to Returning or Lost was paid until then, for the payment step of its e-mail.
+	 *
+	 * @param int                   $order_id   Order id.
+	 * @param WC_Order|null         $order      Order.
+	 * @param array<string, string> $transition Status change (from, to).
+	 * @return void
+	 */
+	public static function was_paid( $order_id, $order = null, $transition = array() ) {
+		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+		$from = is_array( $transition ) ? (string) ( $transition['from'] ?? '' ) : '';
+		if ( in_array( self::with_prefix( $from ), self::NOT_PAID, true ) && '' !== (string) $order->get_meta( self::WAS_PAID ) ) {
+			return;
+		}
+		$paid = null !== $order->get_date_paid() || ( '' !== $from && in_array( $from, wc_get_is_paid_statuses(), true ) );
+		$order->update_meta_data( self::WAS_PAID, $paid ? 'yes' : 'no' );
+		$order->save_meta_data();
+	}
+
+	/**
+	 * Last-mile statuses (without "wc-") and how the timeline names them.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function miles() {
+		return array(
+			self::without_prefix( self::DELIVERING ) => 'delivering',
+			self::without_prefix( self::PICKUP )     => 'pickup',
+		);
 	}
 
 	/**

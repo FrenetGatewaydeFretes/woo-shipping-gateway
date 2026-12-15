@@ -206,7 +206,7 @@ class WC_Frenet_Labels_Admin {
 		}
 		$base = plugins_url( '/', WOO_FRENET_PATH . 'woo-shipping-gateway.php' );
 		wp_enqueue_style( 'frenet-labels', $base . 'assets/css/admin-labels.css', array(), WC_Frenet_Main::VERSION . '.' . filemtime( WOO_FRENET_PATH . 'assets/css/admin-labels.css' ) );
-		wp_enqueue_script( 'frenet-labels', $base . 'assets/js/admin-labels.js', array(), WC_Frenet_Main::VERSION . '.' . filemtime( WOO_FRENET_PATH . 'assets/js/admin-labels.js' ), true );
+		wp_enqueue_script( 'frenet-labels', $base . 'assets/js/admin-labels.js', array( 'wp-a11y' ), WC_Frenet_Main::VERSION . '.' . filemtime( WOO_FRENET_PATH . 'assets/js/admin-labels.js' ), true );
 		wp_localize_script(
 			'frenet-labels',
 			'frenetLabels',

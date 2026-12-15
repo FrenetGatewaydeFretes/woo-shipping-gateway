@@ -1607,6 +1607,57 @@
 		} );
 	}
 
+	var mac = /mac|iphone|ipad|ipod/i.test( ( navigator.userAgentData && navigator.userAgentData.platform ) || navigator.platform || '' );
+	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
+		var label = button.textContent;
+		var timer = 0;
+		var show = function ( text, time ) {
+			window.clearTimeout( timer );
+			button.textContent = text;
+			if ( window.wp && window.wp.a11y && window.wp.a11y.speak ) {
+				window.wp.a11y.speak( text );
+			}
+			timer = window.setTimeout( function () {
+				button.textContent = label;
+			}, time );
+		};
+		var done = function () {
+			show( button.getAttribute( 'data-frenet-copied' ), 1500 );
+		};
+		var select = function () {
+			var range = document.createRange();
+			range.selectNodeContents( button.parentNode.querySelector( 'code' ) );
+			window.getSelection().removeAllRanges();
+			window.getSelection().addRange( range );
+		};
+		var failed = function () {
+			select();
+			show( button.getAttribute( mac ? 'data-frenet-copy-failed-mac' : 'data-frenet-copy-failed' ), 4000 );
+		};
+		var fallback = function () {
+			var copied = false;
+			select();
+			try {
+				copied = document.execCommand( 'copy' );
+			} catch ( e ) {
+				copied = false;
+			}
+			if ( copied ) {
+				done();
+			} else {
+				failed();
+			}
+		};
+		button.addEventListener( 'click', function () {
+			var slug = button.getAttribute( 'data-frenet-copy' );
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				navigator.clipboard.writeText( slug ).then( done, failed );
+			} else {
+				fallback();
+			}
+		} );
+	} );
+
 	/* ---------------------------------------------------------------- Impressão: select all */
 
 	var printForm = document.querySelector( '[data-frenet-print-form]' );

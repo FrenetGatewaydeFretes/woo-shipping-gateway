@@ -3922,3 +3922,68 @@ msgstr "%s (Frenet)"
 #, php-format
 msgid "On when \"%s\" is the exit status."
 msgstr "Ligado quando \"%s\" é o status de saída."
+
+msgctxt "Delivery timeline"
+msgid "Order placed"
+msgstr "Pedido realizado"
+
+msgctxt "Delivery timeline"
+msgid "Payment approved"
+msgstr "Pagamento aprovado"
+
+msgctxt "Delivery timeline"
+msgid "Shipped"
+msgstr "Pedido enviado"
+
+msgctxt "Delivery timeline"
+msgid "Awaiting pickup"
+msgstr "Aguardando retirada"
+
+msgctxt "Delivery timeline"
+msgid "Out for delivery"
+msgstr "Saiu para entrega"
+
+msgctxt "Delivery timeline"
+msgid "Delivered"
+msgstr "Entregue"
+
+msgid "Hi,"
+msgstr "Olá,"
+
+msgid "Under each name, the slug: the WooCommerce API, webhooks and integrations (ERPs, marketing e-mails) find the status by it, with \"wc-\" in front in the database. It never changes, even when the name is changed."
+msgstr "Embaixo de cada nome, o slug: é por ele que a API do WooCommerce, os webhooks e as integrações (ERPs, e-mail marketing) encontram o status, com \"wc-\" na frente no banco de dados. Ele nunca muda, mesmo quando o nome é trocado."
+
+msgid "Slug:"
+msgstr "Slug:"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Press Ctrl+C"
+msgstr "Pressione Ctrl+C"
+
+msgid "Press Cmd+C"
+msgstr "Pressione Cmd+C"
+
+msgid "Copy"
+msgstr "Copiar"
+
+#. translators: %s: status slug
+#, php-format
+msgid "Copy the slug %s"
+msgstr "Copiar o slug %s"
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Tracking code of your order #{order_number}"
+msgstr "Código de rastreio do seu pedido #{order_number}"
+
+#: includes/tracking/emails/class-wc-frenet-email-tracking.php
+msgid "Your tracking code"
+msgstr "Seu código de rastreio"
+
+#. translators: %s: order number
+#: templates/emails/frenet-tracking.php
+#: templates/emails/plain/frenet-tracking.php
+#, php-format
+msgid "Your order #%s is being prepared for shipping and already has a tracking code."
+msgstr "Seu pedido #%s está sendo preparado para envio e já tem código de rastreio."

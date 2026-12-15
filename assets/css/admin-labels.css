@@ -561,4 +561,8 @@
 .frenet-labels .frenet-float input[type="text"]:focus { box-shadow: none; }
 .frenet-check { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .frenet-flow-table .frenet-small { display: inline-block; margin-top: 4px; }
+.frenet-flow-table .frenet-small.frenet-flow-slug { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--fl-muted); white-space: nowrap; }
+.frenet-flow-slug code { padding: 1px 6px; border-radius: 4px; background: var(--fl-row); color: var(--fl-ink); font-size: 11px; user-select: all; }
+.frenet-flow-slug .button-link { color: var(--fl-violet-dark); font-size: 12px; text-decoration: underline; }
+.frenet-flow-row.is-off .frenet-flow-slug { opacity: 1; }
 @media (min-width: 1000px) { .frenet-flow-wrap { overflow: visible; } }
