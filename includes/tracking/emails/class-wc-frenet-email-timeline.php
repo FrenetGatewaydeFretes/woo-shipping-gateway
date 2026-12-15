@@ -19,64 +19,6 @@ class WC_Frenet_Email_Timeline {
 	const ALERT = 'alert';
 
 	/**
-	 * WooCommerce e-mails of the customer that show the timeline of orders shipped with Frenet.
-	 *
-	 * @var array<int, string>
-	 */
-	const STORE_EMAILS = array( 'customer_on_hold_order', 'customer_processing_order', 'customer_completed_order' );
-
-	/**
-	 * Hooks the timeline into the store's own on-hold, processing and completed e-mails.
-	 *
-	 * @return void
-	 */
-	public static function init() {
-		add_action( 'woocommerce_email_header', array( __CLASS__, 'store_html' ), 20, 2 );
-		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'store_plain' ), 5, 4 );
-	}
-
-	/**
-	 * Timeline below the heading of a store e-mail of an order shipped with Frenet.
-	 *
-	 * @param string        $heading Heading.
-	 * @param WC_Email|null $email   E-mail.
-	 * @return void
-	 */
-	public static function store_html( $heading, $email = null ) {
-		$order = self::store_order( $email );
-		if ( null === $order ) {
-			return;
-		}
-		$palette = self::palette();
-		wc_get_template(
-			'emails/frenet-status-timeline.php',
-			array(
-				'steps'   => self::steps( self::store_status( $email->id, $order ), $order, $palette ),
-				'palette' => $palette,
-			),
-			'',
-			WOO_FRENET_PATH . 'templates/'
-		);
-	}
-
-	/**
-	 * Timeline above the order details of a plain text store e-mail of an order shipped with Frenet.
-	 *
-	 * @param WC_Order      $order         Order.
-	 * @param bool          $sent_to_admin Sent to the store.
-	 * @param bool          $plain_text    Plain text.
-	 * @param WC_Email|null $email         E-mail.
-	 * @return void
-	 */
-	public static function store_plain( $order, $sent_to_admin = false, $plain_text = false, $email = null ) {
-		$shipped = $plain_text && ! $sent_to_admin ? self::store_order( $email ) : null;
-		if ( null === $shipped ) {
-			return;
-		}
-		wc_get_template( 'emails/plain/frenet-status-timeline.php', array( 'steps' => self::steps( self::store_status( $email->id, $shipped ), $shipped ) ), '', WOO_FRENET_PATH . 'templates/' );
-	}
-
-	/**
 	 * Status the timeline of an order shows: exactly its own, with Completed and the exit status as Delivered.
 	 *
 	 * @param WC_Order $order Order.
@@ -85,39 +27,6 @@ class WC_Frenet_Email_Timeline {
 	public static function status( WC_Order $order ) {
 		$status = $order->get_status();
 		return 'completed' === $status || WC_Frenet_Status_Flow::exit_status() === $status ? WC_Frenet_Order_Statuses::DELIVERED : $status;
-	}
-
-	/**
-	 * Order of a store e-mail with the timeline, shipped with Frenet (any in the preview), if the store uses the statuses.
-	 *
-	 * @param WC_Email|null $email E-mail.
-	 * @return WC_Order|null
-	 */
-	private static function store_order( $email ) {
-		if ( ! $email instanceof WC_Email || ! in_array( $email->id, self::STORE_EMAILS, true ) || ! $email->object instanceof WC_Order || ! WC_Frenet_Order_Statuses::imported() ) {
-			return null;
-		}
-		$order  = $email->object;
-		$frenet = '' !== WC_Frenet_Tracking::service_from_rate( $order ) || '' !== (string) $order->get_meta( '_frenet_tracking_code' );
-		return $frenet || apply_filters( 'woocommerce_is_email_preview', false ) ? $order : null;
-	}
-
-	/**
-	 * Status of the timeline in a store e-mail: the order's own, or the e-mail's in the preview.
-	 *
-	 * @param string   $id    E-mail id.
-	 * @param WC_Order $order Order.
-	 * @return string
-	 */
-	private static function store_status( $id, WC_Order $order ) {
-		if ( ! apply_filters( 'woocommerce_is_email_preview', false ) ) {
-			return self::status( $order );
-		}
-		$preview = array(
-			'customer_on_hold_order'   => 'on-hold',
-			'customer_completed_order' => WC_Frenet_Order_Statuses::DELIVERED,
-		);
-		return $preview[ $id ] ?? 'processing';
 	}
 
 	/**

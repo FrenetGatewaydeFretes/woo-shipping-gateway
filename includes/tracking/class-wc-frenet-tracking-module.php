@@ -16,13 +16,11 @@ require_once __DIR__ . '/class-wc-frenet-order-statuses.php';
 require_once __DIR__ . '/class-wc-frenet-status-flow.php';
 require_once __DIR__ . '/class-wc-frenet-tracking.php';
 require_once __DIR__ . '/class-wc-frenet-tracking-admin.php';
-require_once __DIR__ . '/emails/class-wc-frenet-email-timeline.php';
 
 WC_Frenet_Autofill::init();
 WC_Frenet_Order_Statuses::init();
 WC_Frenet_Status_Flow::init();
 WC_Frenet_Tracking::init();
-WC_Frenet_Email_Timeline::init();
 if ( is_admin() ) {
 	WC_Frenet_Tracking_Admin::init();
 }
