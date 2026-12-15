@@ -10,7 +10,7 @@ use Automattic\WooCommerce\Internal\Email\EmailColors;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Steps of the order up to the delivery, painted as they are done, in the colors of the store's e-mails.
+ * Steps of the order from its posting to the delivery, painted as they are done, in the colors of the store's e-mails.
  */
 class WC_Frenet_Email_Timeline {
 
@@ -30,7 +30,7 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Steps of the order for an e-mail of the given status.
+	 * Steps of the order from its posting to the delivery for an e-mail of the given status; none before it is posted.
 	 *
 	 * @param string                $status  Status with or without "wc-".
 	 * @param WC_Order|null         $order   Order.
@@ -38,22 +38,22 @@ class WC_Frenet_Email_Timeline {
 	 * @return array<int, array{label: string, icon: string, state: string}>
 	 */
 	public static function steps( $status, $order, $palette = array() ) {
-		$slug    = WC_Frenet_Order_Statuses::with_prefix( $status );
-		$step    = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
+		$slug = WC_Frenet_Order_Statuses::with_prefix( $status );
+		$step = WC_Frenet_Order_Statuses::STEPS[ $slug ] ?? 0;
+		if ( $step < WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ] ) {
+			return array();
+		}
 		$problem = in_array( $slug, WC_Frenet_Order_Statuses::NOT_PAID, true );
 		$mile    = $order instanceof WC_Order && $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::RETURNING ] ? self::last_mile( $order ) : '';
 		$near    = in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERING, WC_Frenet_Order_Statuses::PICKUP, WC_Frenet_Order_Statuses::DELIVERED ), true ) || '' !== $mile;
-		$waiting = in_array( WC_Frenet_Order_Statuses::without_prefix( $slug ), array( 'pending', 'on-hold' ), true );
-		$paid    = $order instanceof WC_Order && ! $waiting && ( WC_Frenet_Status_Flow::paid( $order ) || ( $problem && 'yes' === $order->get_meta( WC_Frenet_Order_Statuses::WAS_PAID ) ) );
 		$pickup  = WC_Frenet_Order_Statuses::PICKUP === $slug || 'pickup' === $mile;
 		$labels  = WC_Frenet_Order_Statuses::labels();
 		$steps   = array(
-			array( _x( 'Order placed', 'Delivery timeline', 'woo-shipping-gateway' ), 'cart', true ),
-			array( _x( 'Payment approved', 'Delivery timeline', 'woo-shipping-gateway' ), 'card', $paid ),
-			array( _x( 'Shipped', 'Delivery timeline', 'woo-shipping-gateway' ), 'box', $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::LABEL ] ),
+			array( _x( 'Shipped', 'Delivery timeline', 'woo-shipping-gateway' ), 'box', true ),
+			array( _x( 'In transit', 'Delivery timeline', 'woo-shipping-gateway' ), 'truck', $step >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::TRANSIT ] ),
 			$pickup
 				? array( _x( 'Awaiting pickup', 'Delivery timeline', 'woo-shipping-gateway' ), 'store', true )
-				: array( _x( 'Out for delivery', 'Delivery timeline', 'woo-shipping-gateway' ), 'truck', $near ),
+				: array( _x( 'Out for delivery', 'Delivery timeline', 'woo-shipping-gateway' ), 'pin', $near ),
 			$problem
 				? array( $labels[ $slug ], 'alert', null )
 				: array( _x( 'Delivered', 'Delivery timeline', 'woo-shipping-gateway' ), 'home', WC_Frenet_Order_Statuses::DELIVERED === $slug ),
