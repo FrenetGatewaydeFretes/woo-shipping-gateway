@@ -90,13 +90,16 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	}
 
 	/**
-	 * Status of the timeline: exactly the order's own, with Completed as Delivered.
+	 * Status of the timeline: exactly the order's own, or In transit for the preview's sample order.
 	 *
 	 * @param WC_Order|null $order Order.
 	 * @return string
 	 */
 	private function timeline_status( $order ) {
-		return $order instanceof WC_Order ? WC_Frenet_Email_Timeline::status( $order ) : WC_Frenet_Order_Statuses::TRANSIT;
+		if ( ! $order instanceof WC_Order || apply_filters( 'woocommerce_is_email_preview', false ) ) {
+			return WC_Frenet_Order_Statuses::TRANSIT;
+		}
+		return WC_Frenet_Email_Timeline::status( $order );
 	}
 
 	/**
