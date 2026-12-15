@@ -3372,15 +3372,11 @@ msgid "On when \"%s\" is the exit status."
 msgstr ""
 
 msgctxt "Delivery timeline"
-msgid "Order placed"
-msgstr ""
-
-msgctxt "Delivery timeline"
-msgid "Payment approved"
-msgstr ""
-
-msgctxt "Delivery timeline"
 msgid "Shipped"
+msgstr ""
+
+msgctxt "Delivery timeline"
+msgid "In transit"
 msgstr ""
 
 msgctxt "Delivery timeline"
