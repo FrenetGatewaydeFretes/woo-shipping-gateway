@@ -95,7 +95,7 @@ class WC_Frenet_Email_Timeline {
 	 * @return WC_Order|null
 	 */
 	private static function store_order( $email ) {
-		if ( ! WC_Frenet_Order_Statuses::imported() || ! $email instanceof WC_Email || ! in_array( $email->id, self::STORE_EMAILS, true ) || ! $email->object instanceof WC_Order ) {
+		if ( ! $email instanceof WC_Email || ! in_array( $email->id, self::STORE_EMAILS, true ) || ! $email->object instanceof WC_Order || ! WC_Frenet_Order_Statuses::imported() ) {
 			return null;
 		}
 		$order  = $email->object;
