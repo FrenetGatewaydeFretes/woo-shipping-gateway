@@ -77,14 +77,14 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Status the timeline of an order shows: exactly its own, with Completed as Delivered.
+	 * Status the timeline of an order shows: exactly its own, with Completed and the exit status as Delivered.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return string
 	 */
 	public static function status( WC_Order $order ) {
 		$status = $order->get_status();
-		return 'completed' === $status ? WC_Frenet_Order_Statuses::DELIVERED : $status;
+		return 'completed' === $status || WC_Frenet_Status_Flow::exit_status() === $status ? WC_Frenet_Order_Statuses::DELIVERED : $status;
 	}
 
 	/**
