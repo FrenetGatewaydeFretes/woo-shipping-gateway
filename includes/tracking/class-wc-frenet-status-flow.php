@@ -37,13 +37,6 @@ class WC_Frenet_Status_Flow {
 	private static $moving = false;
 
 	/**
-	 * Status (without "wc-") of the flow's change in progress.
-	 *
-	 * @var string
-	 */
-	private static $moving_to = '';
-
-	/**
 	 * Whether the status change in progress must not e-mail the customer.
 	 *
 	 * @var bool
@@ -89,15 +82,6 @@ class WC_Frenet_Status_Flow {
 	 */
 	public static function on() {
 		return WC_Frenet_Labels_Settings::on( 'tracking_status' );
-	}
-
-	/**
-	 * Status (without "wc-") the flow is moving the order to, or '' when the change in progress is not the flow's.
-	 *
-	 * @return string
-	 */
-	public static function moving_to() {
-		return self::$moving_to;
 	}
 
 	/**
@@ -333,15 +317,13 @@ class WC_Frenet_Status_Flow {
 		if ( '' === $to ) {
 			return false;
 		}
-		self::$moving    = true;
-		self::$moving_to = $to;
-		self::$quiet     = ! $notify || self::delay_ended( $from, $to );
+		self::$moving = true;
+		self::$quiet  = ! $notify || self::delay_ended( $from, $to );
 		try {
 			$order->update_status( $to, $note );
 		} finally {
-			self::$moving    = false;
-			self::$moving_to = '';
-			self::$quiet     = false;
+			self::$moving = false;
+			self::$quiet  = false;
 		}
 		return true;
 	}
