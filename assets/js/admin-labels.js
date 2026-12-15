@@ -1624,13 +1624,19 @@
 		var done = function () {
 			show( button.getAttribute( 'data-frenet-copied' ), 1500 );
 		};
-		var fallback = function () {
-			var code = button.parentNode.querySelector( 'code' );
+		var select = function () {
 			var range = document.createRange();
-			var copied = false;
-			range.selectNodeContents( code );
+			range.selectNodeContents( button.parentNode.querySelector( 'code' ) );
 			window.getSelection().removeAllRanges();
 			window.getSelection().addRange( range );
+		};
+		var failed = function () {
+			select();
+			show( button.getAttribute( mac ? 'data-frenet-copy-failed-mac' : 'data-frenet-copy-failed' ), 4000 );
+		};
+		var fallback = function () {
+			var copied = false;
+			select();
 			try {
 				copied = document.execCommand( 'copy' );
 			} catch ( e ) {
@@ -1639,13 +1645,13 @@
 			if ( copied ) {
 				done();
 			} else {
-				show( button.getAttribute( mac ? 'data-frenet-copy-failed-mac' : 'data-frenet-copy-failed' ), 4000 );
+				failed();
 			}
 		};
 		button.addEventListener( 'click', function () {
 			var slug = button.getAttribute( 'data-frenet-copy' );
 			if ( navigator.clipboard && navigator.clipboard.writeText ) {
-				navigator.clipboard.writeText( slug ).then( done, fallback );
+				navigator.clipboard.writeText( slug ).then( done, failed );
 			} else {
 				fallback();
 			}
