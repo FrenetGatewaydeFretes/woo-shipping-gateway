@@ -23,10 +23,10 @@ class WC_Frenet_Email_Timeline {
 	 *
 	 * @var array<int, string>
 	 */
-	const STORE_EMAILS = array( 'customer_processing_order', 'customer_completed_order' );
+	const STORE_EMAILS = array( 'customer_on_hold_order', 'customer_processing_order', 'customer_completed_order' );
 
 	/**
-	 * Hooks the timeline into the store's own processing and completed e-mails.
+	 * Hooks the timeline into the store's own on-hold, processing and completed e-mails.
 	 *
 	 * @return void
 	 */
@@ -88,7 +88,7 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Order of a processing or completed store e-mail shipped with Frenet, any in the preview, if the store uses the statuses.
+	 * Order of a store e-mail with the timeline, shipped with Frenet (any in the preview), if the store uses the statuses.
 	 *
 	 * @param WC_Email|null $email E-mail.
 	 * @return WC_Order|null
@@ -113,7 +113,11 @@ class WC_Frenet_Email_Timeline {
 		if ( ! apply_filters( 'woocommerce_is_email_preview', false ) ) {
 			return self::status( $order );
 		}
-		return 'customer_completed_order' === $id ? WC_Frenet_Order_Statuses::DELIVERED : 'processing';
+		$preview = array(
+			'customer_on_hold_order'   => 'on-hold',
+			'customer_completed_order' => WC_Frenet_Order_Statuses::DELIVERED,
+		);
+		return $preview[ $id ] ?? 'processing';
 	}
 
 	/**
