@@ -89,13 +89,13 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Order of a store processing or completed e-mail shipped with Frenet, any order in the preview, else null.
+	 * Order of a processing or completed store e-mail shipped with Frenet, any in the preview, if the store uses the statuses.
 	 *
 	 * @param WC_Email|null $email E-mail.
 	 * @return WC_Order|null
 	 */
 	private static function store_order( $email ) {
-		if ( ! $email instanceof WC_Email || ! in_array( $email->id, self::STORE_EMAILS, true ) || ! $email->object instanceof WC_Order ) {
+		if ( ! WC_Frenet_Order_Statuses::imported() || ! $email instanceof WC_Email || ! in_array( $email->id, self::STORE_EMAILS, true ) || ! $email->object instanceof WC_Order ) {
 			return null;
 		}
 		$order  = $email->object;
