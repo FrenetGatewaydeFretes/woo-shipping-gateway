@@ -34,6 +34,7 @@ class WC_Frenet_Tracking {
 	const CHECKED     = 'wc_frenet_tracking_checked_';
 	const DONE        = '_frenet_tracking_done';
 	const ENDED       = array( 'frenet-delivered', 'frenet-returning', 'frenet-lost' );
+	const PUBLIC_PAGE = 'https://rastreio.frenet.com.br/';
 
 	/**
 	 * Hooks.
@@ -167,6 +168,37 @@ class WC_Frenet_Tracking {
 			'url'     => (string) $order->get_meta( '_frenet_tracking_url' ),
 			'synced'  => self::checked_at( $order ),
 		);
+	}
+
+	/**
+	 * Rastreio Frenet page of the order (https://rastreio.frenet.com.br/{carrier code}/{tracking code}), only while the
+	 * tracking code is the one of a live Frenet label. A code typed by hand or imported (label bought elsewhere) has none.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return string
+	 */
+	public static function link( WC_Order $order ) {
+		$code = (string) $order->get_meta( '_frenet_tracking_code' );
+		if ( '' === $code || (string) $order->get_meta( '_frenet_label_tracking' ) !== $code || ! WC_Frenet_Labels_Service::has_shipment( $order ) ) {
+			return '';
+		}
+		$carrier = self::carrier_in( (string) $order->get_meta( '_frenet_tracking_url' ), $code );
+		return '' !== $carrier ? self::PUBLIC_PAGE . $carrier . '/' . rawurlencode( $code ) : '';
+	}
+
+	/**
+	 * Carrier code of a Rastreio Frenet address that points to the given tracking code.
+	 *
+	 * @param string $url  Address stored from the label or the tracking check.
+	 * @param string $code Tracking code.
+	 * @return string Carrier code in upper case ('' when the address is not a Rastreio Frenet page of that code).
+	 */
+	public static function carrier_in( $url, $code ) {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || 'https' !== strtolower( (string) ( $parts['scheme'] ?? '' ) ) || wp_parse_url( self::PUBLIC_PAGE, PHP_URL_HOST ) !== strtolower( (string) ( $parts['host'] ?? '' ) ) ) {
+			return '';
+		}
+		return preg_match( '#^/([A-Za-z]{2,10})/' . preg_quote( (string) $code, '#' ) . '/?$#', (string) ( $parts['path'] ?? '' ), $m ) ? strtoupper( $m[1] ) : '';
 	}
 
 	/**
