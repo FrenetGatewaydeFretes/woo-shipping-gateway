@@ -1326,10 +1326,10 @@ msgstr ""
 msgid "Automation on:"
 msgstr ""
 
-#. translators: %s: rule
-#: includes/labels/views/create.php:35
+#. translators: 1: order status, 2: rule
+#: includes/labels/views/create.php
 #, php-format
-msgid "paid orders create their shipment on their own (%s). This screen is for the ones that did not go through or that you want to send by hand."
+msgid "orders that reach \"%1$s\" create their shipment on their own (%2$s). This screen is for the ones that did not go through or that you want to send by hand."
 msgstr ""
 
 #. translators: 1: orders shown, 2: orders selected
@@ -2138,11 +2138,11 @@ msgid "Automation"
 msgstr ""
 
 #: includes/labels/views/settings.php:158
-msgid "Create the shipment automatically when an order is paid"
+msgid "Create the shipment automatically"
 msgstr ""
 
 #: includes/labels/views/settings.php:159
-msgid "A minute after a paid order with delivery in Brazil comes in, the store quotes it, picks the service by the rule below, creates the shipment and pays it with the wallet (when wallet payment is on). The result goes to the order history and to Create shipment > Notes."
+msgid "A minute after an order with delivery in Brazil reaches the status chosen below, the store quotes it, picks the service by the rule below, creates the shipment and pays it with the wallet (when wallet payment is on). The result goes to the order history and to Create shipment > Notes."
 msgstr ""
 
 #: includes/labels/views/settings.php:160
@@ -2304,7 +2304,7 @@ msgid "The store will spend your Frenet balance on its own."
 msgstr ""
 
 #: includes/labels/views/settings.php:390
-msgid "A minute after each paid order with delivery in Brazil, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand."
+msgid "A minute after each order with delivery in Brazil reaches the status chosen, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand."
 msgstr ""
 
 #: includes/labels/views/settings.php:393
@@ -3307,7 +3307,7 @@ msgid "The entry and exit statuses must be different: the exit status was not ch
 msgstr ""
 
 #: includes/labels/views/settings.php:329
-msgid "The flow starts when a paid order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it. \"On hold\" (the payment has not arrived yet) and \"Completed\" (the end of the order) are not offered."
+msgid "The flow starts when a paid order reaches this status. The Frenet statuses are listed right after it. \"On hold\" (the payment has not arrived yet) and \"Completed\" (the end of the order) are not offered."
 msgstr ""
 
 #: includes/labels/views/settings.php:337
@@ -3430,4 +3430,26 @@ msgstr ""
 #: templates/emails/plain/frenet-tracking.php
 #, php-format
 msgid "Your order #%s is being prepared for shipping and already has a tracking code."
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Status that creates the shipment"
+msgstr ""
+
+#. translators: %s: slug of an order status that is no longer registered
+#: includes/labels/views/settings.php
+#, php-format
+msgid "%s (no longer exists)"
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "The status saved here no longer exists in the store (the plugin that added it may be off), so no shipment is created automatically. Pick another status and save."
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Every status of the store is listed, including the ones other plugins add. The order does not need to be paid: reaching this status is enough. Unpaid, cancelled and refunded statuses, \"On hold\" (the payment has not arrived yet) and the Frenet statuses are not offered. With the Frenet statuses on, the shipment created here also moves the order through them."
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Status that creates the shipment:"
 msgstr ""

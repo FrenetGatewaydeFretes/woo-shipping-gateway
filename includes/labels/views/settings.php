@@ -155,10 +155,29 @@ if ( $frenet_left ) :
 
 	<section class="frenet-card" id="frenet-auto-settings">
 		<h2><?php esc_html_e( 'Automation', 'woo-shipping-gateway' ); ?></h2>
-		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[auto_create]" value="1" <?php checked( 'yes', $frenet_s['auto_create'] ); ?> data-frenet-auto-on> <span><?php esc_html_e( 'Create the shipment automatically when an order is paid', 'woo-shipping-gateway' ); ?></span></label>
-		<p class="description"><?php esc_html_e( 'A minute after a paid order with delivery in Brazil comes in, the store quotes it, picks the service by the rule below, creates the shipment and pays it with the wallet (when wallet payment is on). The result goes to the order history and to Create shipment > Notes.', 'woo-shipping-gateway' ); ?></p>
+		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[auto_create]" value="1" <?php checked( 'yes', $frenet_s['auto_create'] ); ?> data-frenet-auto-on> <span><?php esc_html_e( 'Create the shipment automatically', 'woo-shipping-gateway' ); ?></span></label>
+		<p class="description"><?php esc_html_e( 'A minute after an order with delivery in Brazil reaches the status chosen below, the store quotes it, picks the service by the rule below, creates the shipment and pays it with the wallet (when wallet payment is on). The result goes to the order history and to Create shipment > Notes.', 'woo-shipping-gateway' ); ?></p>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[auto_create_consent]" value="1" <?php checked( 'yes', $frenet_s['auto_create_consent'] ); ?> data-frenet-auto-consent> <span><?php esc_html_e( 'I authorise the store to buy labels and debit my Frenet wallet automatically, without confirming each order.', 'woo-shipping-gateway' ); ?></span></label>
 		<p class="description"><?php esc_html_e( 'Without this authorisation the automation stays off. Orders without an NF-e key only go with carriers that accept the DC-e; when none does, nothing is created and the reason stays in Notes.', 'woo-shipping-gateway' ); ?></p>
+		<?php
+		$frenet_auto_status  = 'wc-' . WC_Frenet_Labels_Auto::status();
+		$frenet_auto_options = WC_Frenet_Labels_Auto::status_options();
+		$frenet_auto_missing = ! isset( $frenet_auto_options[ $frenet_auto_status ] );
+		?>
+		<label class="frenet-field" for="frenet-auto-status"><?php esc_html_e( 'Status that creates the shipment', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-auto-status" name="frenet_labels[auto_create_status]" aria-describedby="frenet-auto-status-help">
+			<?php if ( $frenet_auto_missing ) : ?>
+				<?php /* translators: %s: slug of an order status that is no longer registered */ ?>
+				<option value="<?php echo esc_attr( $frenet_auto_status ); ?>" selected><?php echo esc_html( sprintf( __( '%s (no longer exists)', 'woo-shipping-gateway' ), WC_Frenet_Status_Flow::bare( $frenet_auto_status ) ) ); ?></option>
+			<?php endif; ?>
+			<?php foreach ( $frenet_auto_options as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_auto_status, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php if ( $frenet_auto_missing ) : ?>
+			<p class="frenet-note" role="note"><?php esc_html_e( 'The status saved here no longer exists in the store (the plugin that added it may be off), so no shipment is created automatically. Pick another status and save.', 'woo-shipping-gateway' ); ?></p>
+		<?php endif; ?>
+		<p id="frenet-auto-status-help" class="description"><?php esc_html_e( 'Every status of the store is listed, including the ones other plugins add. The order does not need to be paid: reaching this status is enough. Unpaid, cancelled and refunded statuses, "On hold" (the payment has not arrived yet) and the Frenet statuses are not offered. With the Frenet statuses on, the shipment created here also moves the order through them.', 'woo-shipping-gateway' ); ?></p>
 		<?php $frenet_quotes = WC_Frenet_Labels_Settings::quotes_at_checkout(); ?>
 		<fieldset>
 			<legend class="frenet-field"><?php esc_html_e( 'Which service', 'woo-shipping-gateway' ); ?></legend>
@@ -326,7 +345,7 @@ if ( $frenet_left ) :
 				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_entry, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when a paid order reaches this status, and the automatic shipments (Automation) start here too. The Frenet statuses are listed right after it. "On hold" (the payment has not arrived yet) and "Completed" (the end of the order) are not offered.', 'woo-shipping-gateway' ); ?></p>
+		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when a paid order reaches this status. The Frenet statuses are listed right after it. "On hold" (the payment has not arrived yet) and "Completed" (the end of the order) are not offered.', 'woo-shipping-gateway' ); ?></p>
 
 		<label class="frenet-field" for="frenet-flow-exit"><?php esc_html_e( 'Exit status', 'woo-shipping-gateway' ); ?></label>
 		<select id="frenet-flow-exit" name="frenet_labels[flow_exit]" aria-describedby="frenet-flow-exit-help">
@@ -448,9 +467,10 @@ if ( $frenet_left ) :
 		<h2 id="frenet-auto-title"><?php esc_html_e( 'Turn on automatic shipments?', 'woo-shipping-gateway' ); ?></h2>
 		<div class="frenet-note frenet-note--warn" role="alert">
 			<strong><?php esc_html_e( 'The store will spend your Frenet balance on its own.', 'woo-shipping-gateway' ); ?></strong>
-			<p><?php esc_html_e( 'A minute after each paid order with delivery in Brazil, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand.', 'woo-shipping-gateway' ); ?></p>
+			<p><?php esc_html_e( 'A minute after each order with delivery in Brazil reaches the status chosen, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand.', 'woo-shipping-gateway' ); ?></p>
 		</div>
 		<ul class="frenet-list">
+			<li><?php esc_html_e( 'Status that creates the shipment:', 'woo-shipping-gateway' ); ?> <strong data-frenet-auto-status-name></strong></li>
 			<li><?php esc_html_e( 'Service:', 'woo-shipping-gateway' ); ?> <strong data-frenet-auto-rule></strong></li>
 			<li><?php esc_html_e( 'Orders without an NF-e key only go with carriers that accept the DC-e; when none does, nothing is created and the reason stays in Notes.', 'woo-shipping-gateway' ); ?></li>
 			<li><?php esc_html_e( 'A label that should not go out: cancel it in Labels and Frenet returns the amount to the wallet.', 'woo-shipping-gateway' ); ?></li>

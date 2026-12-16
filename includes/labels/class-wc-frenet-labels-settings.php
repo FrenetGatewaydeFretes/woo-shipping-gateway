@@ -89,6 +89,7 @@ class WC_Frenet_Labels_Settings {
 			'auto_create'           => 'no',
 			'auto_create_rule'      => 'customer',
 			'auto_create_consent'   => 'no',
+			'auto_create_status'    => '',
 			'auto_carrier_fallback' => 'best_price',
 			'journey'               => 'here',
 			'label_format'          => 'A4',
@@ -192,6 +193,10 @@ class WC_Frenet_Labels_Settings {
 			$out['auto_create_rule'] = 'best_price';
 		}
 		$out['auto_carrier_fallback'] = 'skip' === ( $input['auto_carrier_fallback'] ?? '' ) ? 'skip' : 'best_price';
+		$trigger                      = WC_Frenet_Status_Flow::bare( (string) ( $input['auto_create_status'] ?? '' ) );
+		if ( isset( WC_Frenet_Labels_Auto::status_options()[ 'wc-' . $trigger ] ) || ( '' !== $trigger && $trigger === $current['auto_create_status'] ) ) {
+			$out['auto_create_status'] = $trigger;
+		}
 		// The automation needs the merchant's explicit authorisation to debit the wallet without confirming each order.
 		if ( 'yes' !== $out['auto_create_consent'] ) {
 			$out['auto_create'] = 'no';
