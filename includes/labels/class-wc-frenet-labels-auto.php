@@ -116,6 +116,17 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
+	 * Status (without "wc-") of the orders still waiting for the automatic shipment, for the lists and the tracking:
+	 * the chosen status, or '' when it is one where the order is already finished ("Completed").
+	 *
+	 * @return string
+	 */
+	public static function open_status() {
+		$status = self::status();
+		return WC_Frenet_Status_Flow::can_enter( $status ) ? $status : '';
+	}
+
+	/**
 	 * Queues the order that reached the status chosen in the settings.
 	 *
 	 * @param int    $order_id Order id.

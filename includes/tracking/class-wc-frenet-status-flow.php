@@ -464,8 +464,8 @@ class WC_Frenet_Status_Flow {
 	 */
 	public static function open_statuses() {
 		$open = array( 'processing', 'on-hold', self::entry() );
-		if ( self::can_enter( WC_Frenet_Labels_Auto::status() ) ) {
-			$open[] = WC_Frenet_Labels_Auto::status();
+		if ( '' !== WC_Frenet_Labels_Auto::open_status() ) {
+			$open[] = WC_Frenet_Labels_Auto::open_status();
 		}
 		foreach ( WC_Frenet_Order_Statuses::slugs() as $slug ) {
 			if ( ! in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERED, WC_Frenet_Order_Statuses::RETURNING ), true ) ) {

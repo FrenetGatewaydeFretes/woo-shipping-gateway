@@ -16,7 +16,7 @@ if ( $frenet_ids ) {
 	$frenet_orders = wc_get_orders(
 		array(
 			'limit'   => $frenet_max,
-			'status'  => array_values( array_unique( array( 'wc-processing', 'wc-on-hold', 'wc-' . WC_Frenet_Status_Flow::entry(), 'wc-' . WC_Frenet_Labels_Auto::status() ) ) ),
+			'status'  => array_values( array_unique( array_filter( array( 'wc-processing', 'wc-on-hold', 'wc-' . WC_Frenet_Status_Flow::entry(), '' !== WC_Frenet_Labels_Auto::open_status() ? 'wc-' . WC_Frenet_Labels_Auto::open_status() : '' ) ) ) ),
 			'orderby' => 'date',
 			'order'   => 'DESC',
 		)
