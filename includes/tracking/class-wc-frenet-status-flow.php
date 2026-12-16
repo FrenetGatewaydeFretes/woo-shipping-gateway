@@ -237,7 +237,8 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Whether the order is where the flow works: paid and in the entry status, or in one of the Frenet statuses.
+	 * Whether the order is where the flow works: paid and in the entry status, in the status that queues the automatic
+	 * shipment, or in one of the Frenet statuses.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return bool
@@ -247,7 +248,24 @@ class WC_Frenet_Status_Flow {
 		if ( self::entry() === $status ) {
 			return self::paid( $order );
 		}
+		if ( self::automation_status( $status ) ) {
+			return true;
+		}
 		return WC_Frenet_Order_Statuses::is_frenet( $status ) && self::exit_status() !== $status;
+	}
+
+	/**
+	 * Whether a status (without "wc-") is the one that queues the automatic shipment, with the automation on, so the
+	 * label bought there moves the order through the Frenet statuses. Never "Completed" nor the exit status.
+	 *
+	 * @param string $status Status without "wc-".
+	 * @return bool
+	 */
+	public static function automation_status( $status ) {
+		return WC_Frenet_Labels_Auto::enabled()
+			&& WC_Frenet_Labels_Auto::status() === $status
+			&& self::can_enter( $status )
+			&& self::exit_status() !== $status;
 	}
 
 	/**
@@ -278,7 +296,7 @@ class WC_Frenet_Status_Flow {
 	 * tested.
 	 *
 	 * "frenet-delivered" means the exit status and "entry" the entry status (the label failed or was cancelled, only
-	 * before the label was posted). A Frenet status turned off or set to "Manual" is skipped, and the flow never goes back a step.
+	 * from a Frenet status before the label was posted). A Frenet status turned off or set to "Manual" is skipped, and the flow never goes back a step.
 	 *
 	 * @param string $current Current status without "wc-".
 	 * @param string $target  Frenet status without "wc-", or "entry".
@@ -286,7 +304,7 @@ class WC_Frenet_Status_Flow {
 	 */
 	public static function destination( $current, $target ) {
 		if ( self::ENTRY === $target ) {
-			return self::entry() !== $current && self::step( $current ) <= self::BACK_TO_ENTRY ? self::entry() : '';
+			return WC_Frenet_Order_Statuses::is_frenet( $current ) && self::step( $current ) <= self::BACK_TO_ENTRY ? self::entry() : '';
 		}
 		if ( WC_Frenet_Order_Statuses::DELIVERED === WC_Frenet_Order_Statuses::with_prefix( $target ) ) {
 			$target = self::exit_status();
@@ -439,13 +457,16 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Statuses (without "wc-") of the orders the tracking still follows: the entry, the usual paid ones and the Frenet
-	 * steps before the delivery.
+	 * Statuses (without "wc-") of the orders the tracking still follows: the entry, the status that queues the automatic
+	 * shipment, the usual paid ones and the Frenet steps before the delivery.
 	 *
 	 * @return array<int, string>
 	 */
 	public static function open_statuses() {
 		$open = array( 'processing', 'on-hold', self::entry() );
+		if ( self::can_enter( WC_Frenet_Labels_Auto::status() ) ) {
+			$open[] = WC_Frenet_Labels_Auto::status();
+		}
 		foreach ( WC_Frenet_Order_Statuses::slugs() as $slug ) {
 			if ( ! in_array( $slug, array( WC_Frenet_Order_Statuses::DELIVERED, WC_Frenet_Order_Statuses::RETURNING ), true ) ) {
 				$open[] = WC_Frenet_Order_Statuses::without_prefix( $slug );
