@@ -29,7 +29,6 @@ class WC_Frenet_Order_Statuses {
 	const KEPT       = 'woocommerce_frenet_statuses_kept';
 	const IMPORTED   = 'woocommerce_frenet_statuses_used';
 	const LAST_MILE  = '_frenet_last_mile';
-	const WAS_PAID   = '_frenet_was_paid';
 
 	/**
 	 * How far each status is in the flow: the automation never moves an order to a lower step.
@@ -99,9 +98,6 @@ class WC_Frenet_Order_Statuses {
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'last_mile' ), 10, 4 );
 		foreach ( array( self::RETURNING, self::LOST, self::DELIVERED ) as $slug ) {
 			add_action( 'woocommerce_order_status_' . self::without_prefix( $slug ), array( __CLASS__, 'last_mile_from' ), 5, 3 );
-		}
-		foreach ( self::NOT_PAID as $slug ) {
-			add_action( 'woocommerce_order_status_' . self::without_prefix( $slug ), array( __CLASS__, 'was_paid' ), 5, 3 );
 		}
 	}
 
@@ -442,28 +438,6 @@ class WC_Frenet_Order_Statuses {
 			$order->update_meta_data( self::LAST_MILE, $miles[ $from ] );
 			$order->save_meta_data();
 		}
-	}
-
-	/**
-	 * Remembers whether an order going to Returning or Lost was paid until then, for the payment step of its e-mail.
-	 *
-	 * @param int                   $order_id   Order id.
-	 * @param WC_Order|null         $order      Order.
-	 * @param array<string, string> $transition Status change (from, to).
-	 * @return void
-	 */
-	public static function was_paid( $order_id, $order = null, $transition = array() ) {
-		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
-		if ( ! $order instanceof WC_Order ) {
-			return;
-		}
-		$from = is_array( $transition ) ? (string) ( $transition['from'] ?? '' ) : '';
-		if ( in_array( self::with_prefix( $from ), self::NOT_PAID, true ) && '' !== (string) $order->get_meta( self::WAS_PAID ) ) {
-			return;
-		}
-		$paid = null !== $order->get_date_paid() || ( '' !== $from && in_array( $from, wc_get_is_paid_statuses(), true ) );
-		$order->update_meta_data( self::WAS_PAID, $paid ? 'yes' : 'no' );
-		$order->save_meta_data();
 	}
 
 	/**

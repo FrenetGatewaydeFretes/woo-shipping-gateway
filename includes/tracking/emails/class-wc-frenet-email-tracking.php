@@ -90,22 +90,16 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 	}
 
 	/**
-	 * Status of the timeline for a new code: the order's own up to In transit, or the least its code implies.
+	 * Status of the timeline: exactly the order's own, or In transit for the preview's sample order.
 	 *
 	 * @param WC_Order|null $order Order.
 	 * @return string
 	 */
 	private function timeline_status( $order ) {
-		if ( ! $order instanceof WC_Order ) {
+		if ( ! $order instanceof WC_Order || apply_filters( 'woocommerce_is_email_preview', false ) ) {
 			return WC_Frenet_Order_Statuses::TRANSIT;
 		}
-		$code    = (string) $order->get_meta( '_frenet_tracking_code' );
-		$posted  = in_array( (int) $order->get_meta( '_frenet_shipment_status' ), array( WC_Frenet_Labels_Service::STATUS_POSTED, WC_Frenet_Labels_Service::STATUS_AT_DROP_OFF ), true );
-		$minimum = '' !== $code && (string) $order->get_meta( '_frenet_label_tracking' ) === $code && ! $posted ? WC_Frenet_Order_Statuses::LABEL : WC_Frenet_Order_Statuses::TRANSIT;
-		$current = WC_Frenet_Order_Statuses::with_prefix( $order->get_status() );
-		$steps   = WC_Frenet_Order_Statuses::STEPS;
-		$step    = $steps[ $current ] ?? 0;
-		return $step >= $steps[ $minimum ] && $step <= $steps[ WC_Frenet_Order_Statuses::TRANSIT ] ? $current : $minimum;
+		return WC_Frenet_Email_Timeline::status( $order );
 	}
 
 	/**
@@ -124,7 +118,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			'additional_content' => $this->get_additional_content(),
 			'tracking_code'      => $t['code'],
 			'tracking_url'       => $t['url'],
-			'shipped'            => WC_Frenet_Order_Statuses::STEPS[ $status ] >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ],
+			'shipped'            => ( WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::with_prefix( $status ) ] ?? 0 ) >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ],
 			'timeline'           => WC_Frenet_Email_Timeline::steps( $status, $this->object, $palette ),
 			'palette'            => $palette,
 			'email_improvements' => class_exists( FeaturesUtil::class ) && FeaturesUtil::feature_is_enabled( 'email_improvements' ),

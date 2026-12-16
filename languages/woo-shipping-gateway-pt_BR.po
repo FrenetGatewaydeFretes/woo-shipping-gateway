@@ -3906,16 +3906,12 @@ msgid "On when \"%s\" is the exit status."
 msgstr "Ligado quando \"%s\" é o status de saída."
 
 msgctxt "Delivery timeline"
-msgid "Order placed"
-msgstr "Pedido realizado"
-
-msgctxt "Delivery timeline"
-msgid "Payment approved"
-msgstr "Pagamento aprovado"
-
-msgctxt "Delivery timeline"
 msgid "Shipped"
 msgstr "Pedido enviado"
+
+msgctxt "Delivery timeline"
+msgid "In transit"
+msgstr "Em transporte"
 
 msgctxt "Delivery timeline"
 msgid "Awaiting pickup"

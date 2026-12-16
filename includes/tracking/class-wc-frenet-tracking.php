@@ -229,6 +229,7 @@ class WC_Frenet_Tracking {
 		/* translators: %s: tracking code */
 		$order->add_order_note( sprintf( __( 'Tracking code added: %s', 'woo-shipping-gateway' ), $code ) );
 		$order->save();
+		WC_Frenet_Status_Flow::move( $order, WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::TRANSIT ), __( 'Tracking code added.', 'woo-shipping-gateway' ), $notify );
 		if ( $notify && WC_Frenet_Labels_Settings::on( 'tracking_email' ) ) {
 			WC()->mailer();
 			/**
@@ -239,7 +240,6 @@ class WC_Frenet_Tracking {
 			 */
 			do_action( 'wc_frenet_tracking_email', $order->get_id() );
 		}
-		WC_Frenet_Status_Flow::move( $order, WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::TRANSIT ), __( 'Tracking code added.', 'woo-shipping-gateway' ), $notify );
 		return $code;
 	}
 
