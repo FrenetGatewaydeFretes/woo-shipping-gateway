@@ -165,7 +165,7 @@ if ( $frenet_left ) :
 		$frenet_auto_missing = ! isset( $frenet_auto_options[ $frenet_auto_status ] );
 		?>
 		<label class="frenet-field" for="frenet-auto-status"><?php esc_html_e( 'Status that creates the shipment', 'woo-shipping-gateway' ); ?></label>
-		<select id="frenet-auto-status" name="frenet_labels[auto_create_status]" aria-describedby="frenet-auto-status-help">
+		<select id="frenet-auto-status" name="frenet_labels[auto_create_status]" aria-describedby="<?php echo esc_attr( $frenet_auto_missing ? 'frenet-auto-status-note frenet-auto-status-help' : 'frenet-auto-status-help' ); ?>">
 			<?php if ( $frenet_auto_missing ) : ?>
 				<?php /* translators: %s: slug of an order status that is no longer registered */ ?>
 				<option value="<?php echo esc_attr( $frenet_auto_status ); ?>" selected><?php echo esc_html( sprintf( __( '%s (no longer exists)', 'woo-shipping-gateway' ), WC_Frenet_Status_Flow::bare( $frenet_auto_status ) ) ); ?></option>
@@ -175,7 +175,7 @@ if ( $frenet_left ) :
 			<?php endforeach; ?>
 		</select>
 		<?php if ( $frenet_auto_missing ) : ?>
-			<p class="frenet-note" role="note"><?php esc_html_e( 'The status saved here no longer exists in the store (the plugin that added it may be off), so no shipment is created automatically. Pick another status and save.', 'woo-shipping-gateway' ); ?></p>
+			<p id="frenet-auto-status-note" class="frenet-note" role="note"><?php esc_html_e( 'The status saved here no longer exists in the store (the plugin that added it may be off), so no shipment is created automatically. Pick another status and save.', 'woo-shipping-gateway' ); ?></p>
 		<?php endif; ?>
 		<p id="frenet-auto-status-help" class="description"><?php esc_html_e( 'Every status of the store is listed, including the ones other plugins add. The order does not need to be paid: reaching this status is enough. Unpaid, cancelled and refunded statuses, "On hold" (the payment has not arrived yet) and the Frenet statuses are not offered. With the Frenet statuses on, the shipment created here also moves the order through them.', 'woo-shipping-gateway' ); ?></p>
 		<?php $frenet_quotes = WC_Frenet_Labels_Settings::quotes_at_checkout(); ?>
