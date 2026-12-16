@@ -3987,3 +3987,13 @@ msgstr "Aparecem todos os status da loja, inclusive os criados por outros plugin
 #: includes/labels/views/settings.php
 msgid "Status that creates the shipment:"
 msgstr "Status que cria o envio:"
+
+#: includes/tracking/class-wc-frenet-tracking-account.php
+msgid "Order tracking"
+msgstr "Rastreamento do pedido"
+
+#: includes/labels/views/order-box.php
+#: includes/labels/views/tracking.php
+#: includes/tracking/class-wc-frenet-tracking-account.php
+msgid "(opens Rastreio Frenet in a new tab)"
+msgstr "(abre o Rastreio Frenet em uma nova aba)"

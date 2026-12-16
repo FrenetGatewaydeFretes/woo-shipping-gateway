@@ -3453,3 +3453,13 @@ msgstr ""
 #: includes/labels/views/settings.php
 msgid "Status that creates the shipment:"
 msgstr ""
+
+#: includes/tracking/class-wc-frenet-tracking-account.php
+msgid "Order tracking"
+msgstr ""
+
+#: includes/labels/views/order-box.php
+#: includes/labels/views/tracking.php
+#: includes/tracking/class-wc-frenet-tracking-account.php
+msgid "(opens Rastreio Frenet in a new tab)"
+msgstr ""
