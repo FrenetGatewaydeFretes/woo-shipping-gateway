@@ -1,8 +1,8 @@
 <?php
 /**
- * Automatic shipments: a paid order quotes itself, picks the service by the merchant's rule and buys the label,
- * without anyone opening "Criar envio" — only while the merchant keeps the explicit authorisation on, in the
- * settings ("Automação"). The work runs a minute later, out of the checkout request, through Action Scheduler
+ * Automatic shipments: an order that reaches the status the merchant chose quotes itself, picks the service by the
+ * merchant's rule and buys the label, without anyone opening "Criar envio" — only while the merchant keeps the
+ * explicit authorisation on, in the settings ("Automação"). The work runs a minute later, out of the checkout request, through Action Scheduler
  * (WooCommerce ships it) or WP-Cron.
  *
  * @package woo-shipping-gateway
@@ -38,14 +38,12 @@ class WC_Frenet_Labels_Auto {
 	const WHY_UNAVAILABLE     = 'unavailable';
 
 	/**
-	 * Hooks: orders are queued when they reach the entry status of the Frenet status flow (Processing by default) or
-	 * are paid; the queue runs later.
+	 * Hooks: orders are queued when they reach the status chosen in the settings; the queue runs later.
 	 *
 	 * @return void
 	 */
 	public static function init() {
-		add_action( 'woocommerce_payment_complete', array( __CLASS__, 'schedule' ) );
-		add_action( 'woocommerce_order_status_' . WC_Frenet_Status_Flow::entry(), array( __CLASS__, 'schedule' ) );
+		add_action( 'woocommerce_order_status_' . self::status(), array( __CLASS__, 'schedule' ) );
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
 		add_action( 'add_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_added' ), 10, 2 );
 		add_action( 'update_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_updated' ), 10, 2 );
@@ -71,6 +69,48 @@ class WC_Frenet_Labels_Auto {
 		return is_array( $settings )
 			&& 'yes' === ( $settings['auto_create'] ?? '' )
 			&& 'yes' === ( $settings['auto_create_consent'] ?? '' );
+	}
+
+	/**
+	 * Status (without "wc-") that queues the automatic shipment: the one saved in the settings, the entry status of the
+	 * Frenet status flow (Processing by default) while none was saved. A saved status that another plugin stopped
+	 * registering is kept, so no order reaches it and nothing is bought until the merchant picks another one.
+	 *
+	 * @return string
+	 */
+	public static function status() {
+		$status = WC_Frenet_Status_Flow::bare( WC_Frenet_Labels_Settings::get( 'auto_create_status' ) );
+		return self::can_trigger( $status ) ? $status : WC_Frenet_Status_Flow::entry();
+	}
+
+	/**
+	 * Whether a status (without "wc-") can queue the automatic shipment: never an unpaid, cancelled or awaiting payment
+	 * status ("On hold"), nor a Frenet one, which only comes after the label.
+	 *
+	 * @param string $status Status without "wc-".
+	 * @return bool
+	 */
+	public static function can_trigger( $status ) {
+		return '' !== $status
+			&& 'on-hold' !== $status
+			&& ! in_array( $status, WC_Frenet_Status_Flow::NEVER_IN, true )
+			&& ! WC_Frenet_Order_Statuses::is_frenet( $status );
+	}
+
+	/**
+	 * WooCommerce statuses (with "wc-") the merchant can pick to queue the automatic shipment, including the ones
+	 * other plugins register.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function status_options() {
+		$out = array();
+		foreach ( wc_get_order_statuses() as $slug => $label ) {
+			if ( self::can_trigger( WC_Frenet_Status_Flow::bare( $slug ) ) ) {
+				$out[ $slug ] = $label;
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -423,17 +463,15 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
-	 * Whether an order is one the automation handles: paid and in the entry status of the status flow (or completed),
-	 * paid after the automation was turned on, ships to Brazil and was never shipped.
+	 * Whether an order is one the automation handles: in the status chosen in the settings (or completed), paid or
+	 * created after the automation was turned on, ships to Brazil and was never shipped. The chosen status is the
+	 * merchant's call: no payment check on top of it.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return bool
 	 */
 	public static function applies( WC_Order $order ) {
-		if ( ! in_array( $order->get_status(), array( WC_Frenet_Status_Flow::entry(), 'completed' ), true ) ) {
-			return false;
-		}
-		if ( WC_Frenet_Status_Flow::entry() === $order->get_status() && ! WC_Frenet_Status_Flow::paid( $order ) ) {
+		if ( ! in_array( $order->get_status(), array( self::status(), 'completed' ), true ) ) {
 			return false;
 		}
 		if ( ! $order->needs_shipping_address() ) {
@@ -475,7 +513,7 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
-	 * Queues the order once (payment_complete and status hooks can both fire for the same order).
+	 * Queues the order once (the status hook fires again when the order comes back to the chosen status).
 	 *
 	 * @param int $order_id Order id.
 	 * @return void
