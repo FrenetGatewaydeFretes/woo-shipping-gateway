@@ -57,7 +57,7 @@ add_action(
 		);
 	}
 );
-// Automatic shipments listen to paid orders on the storefront too, not only in the admin.
+// Automatic shipments listen to order status changes on the storefront too, not only in the admin.
 WC_Frenet_Labels_Auto::init();
 if ( is_admin() ) {
 	WC_Frenet_Labels_Admin::init();
