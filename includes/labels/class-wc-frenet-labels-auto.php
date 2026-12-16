@@ -38,12 +38,13 @@ class WC_Frenet_Labels_Auto {
 	const WHY_UNAVAILABLE     = 'unavailable';
 
 	/**
-	 * Hooks: orders are queued when they reach the status chosen in the settings; the queue runs later.
+	 * Hooks: orders are queued when they reach the status chosen in the settings, read at each status change (the
+	 * statuses of other plugins are only known once WordPress is loaded); the queue runs later.
 	 *
 	 * @return void
 	 */
 	public static function init() {
-		add_action( 'woocommerce_order_status_' . self::status(), array( __CLASS__, 'schedule' ) );
+		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'status_changed' ), 10, 3 );
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
 		add_action( 'add_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_added' ), 10, 2 );
 		add_action( 'update_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_updated' ), 10, 2 );
@@ -111,6 +112,20 @@ class WC_Frenet_Labels_Auto {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Queues the order that reached the status chosen in the settings.
+	 *
+	 * @param int    $order_id Order id.
+	 * @param string $from     Previous status without "wc-".
+	 * @param string $to       New status without "wc-".
+	 * @return void
+	 */
+	public static function status_changed( $order_id, $from, $to ) {
+		if ( self::status() === (string) $to ) {
+			self::schedule( (int) $order_id );
+		}
 	}
 
 	/**
@@ -513,7 +528,7 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
-	 * Queues the order once (the status hook fires again when the order comes back to the chosen status).
+	 * Queues the order once (the status change fires again when the order comes back to the chosen status).
 	 *
 	 * @param int $order_id Order id.
 	 * @return void
