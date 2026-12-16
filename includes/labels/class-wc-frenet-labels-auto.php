@@ -45,6 +45,7 @@ class WC_Frenet_Labels_Auto {
 	 */
 	public static function init() {
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'status_changed' ), 10, 3 );
+		add_action( 'woocommerce_payment_complete', array( __CLASS__, 'payment_completed' ) );
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
 		add_action( 'add_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_added' ), 10, 2 );
 		add_action( 'update_option_' . WC_Frenet_Labels_Settings::OPTION, array( __CLASS__, 'settings_updated' ), 10, 2 );
@@ -124,6 +125,19 @@ class WC_Frenet_Labels_Auto {
 	 */
 	public static function status_changed( $order_id, $from, $to ) {
 		if ( self::status() === (string) $to ) {
+			self::schedule( (int) $order_id );
+		}
+	}
+
+	/**
+	 * With Processing chosen, also queues a paid order that WooCommerce or another plugin sends straight to
+	 * "Completed", as before the status could be chosen.
+	 *
+	 * @param int $order_id Order id.
+	 * @return void
+	 */
+	public static function payment_completed( $order_id ) {
+		if ( WC_Frenet_Status_Flow::DEFAULT_IN === self::status() ) {
 			self::schedule( (int) $order_id );
 		}
 	}
@@ -528,7 +542,8 @@ class WC_Frenet_Labels_Auto {
 	}
 
 	/**
-	 * Queues the order once (the status change fires again when the order comes back to the chosen status).
+	 * Queues the order once (the status change and the payment can both fire for the same order, and the status change
+	 * fires again when the order comes back to the chosen status).
 	 *
 	 * @param int $order_id Order id.
 	 * @return void
