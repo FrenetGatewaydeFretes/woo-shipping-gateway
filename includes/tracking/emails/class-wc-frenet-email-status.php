@@ -221,7 +221,7 @@ class WC_Frenet_Email_Status extends WC_Email {
 			'additional_content' => $this->get_additional_content(),
 			'status_label'       => $labels[ 'wc-' . $this->status ] ?? '',
 			'tracking_code'      => $t['code'],
-			'tracking_url'       => $t['url'],
+			'tracking_url'       => WC_Frenet_Tracking::link( $order ),
 			'events'             => $t['events'],
 			'timeline'           => WC_Frenet_Email_Timeline::steps( $this->status, $order, $palette ),
 			'palette'            => $palette,

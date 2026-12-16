@@ -112,7 +112,8 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Gives the WooCommerce preview order, which has no tracking, a sample code and tracking page.
+	 * Gives the WooCommerce preview order, which has no tracking, a sample Frenet label: code and Rastreio Frenet page
+	 * (the "Track my order" button only links codes of Frenet labels).
 	 *
 	 * @param WC_Order $order Preview order.
 	 * @return bool
@@ -122,7 +123,10 @@ class WC_Frenet_Email_Timeline {
 			return false;
 		}
 		$order->update_meta_data( '_frenet_tracking_code', 'AA123456789BR' );
-		$order->update_meta_data( '_frenet_tracking_url', home_url( '/' ) );
+		$order->update_meta_data( '_frenet_label_tracking', 'AA123456789BR' );
+		$order->update_meta_data( '_frenet_tracking_url', WC_Frenet_Tracking::PUBLIC_PAGE . 'COR/AA123456789BR' );
+		$order->update_meta_data( '_frenet_shipment_id', 'PREVIEW' );
+		$order->update_meta_data( '_frenet_shipment_status', (string) WC_Frenet_Labels_Service::STATUS_PAID );
 		return true;
 	}
 

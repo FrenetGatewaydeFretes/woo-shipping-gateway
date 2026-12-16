@@ -117,7 +117,7 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			'email_heading'      => $this->get_heading(),
 			'additional_content' => $this->get_additional_content(),
 			'tracking_code'      => $t['code'],
-			'tracking_url'       => $t['url'],
+			'tracking_url'       => WC_Frenet_Tracking::link( $this->object ),
 			'shipped'            => ( WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::with_prefix( $status ) ] ?? 0 ) >= WC_Frenet_Order_Statuses::STEPS[ WC_Frenet_Order_Statuses::POSTED ],
 			'timeline'           => WC_Frenet_Email_Timeline::steps( $status, $this->object, $palette ),
 			'palette'            => $palette,
