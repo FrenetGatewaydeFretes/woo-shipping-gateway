@@ -16,7 +16,7 @@ if ( $frenet_ids ) {
 	$frenet_orders = wc_get_orders(
 		array(
 			'limit'   => $frenet_max,
-			'status'  => array_values( array_unique( array( 'wc-processing', 'wc-on-hold', 'wc-' . WC_Frenet_Status_Flow::entry() ) ) ),
+			'status'  => array_values( array_unique( array( 'wc-processing', 'wc-on-hold', 'wc-' . WC_Frenet_Status_Flow::entry(), 'wc-' . WC_Frenet_Labels_Auto::status() ) ) ),
 			'orderby' => 'date',
 			'order'   => 'DESC',
 		)
@@ -32,7 +32,7 @@ foreach ( $frenet_orders as $frenet_order ) {
 ?>
 <p class="frenet-lead"><?php esc_html_e( 'Choose the orders, calculate the freight to compare carriers and create the shipments. Nothing is charged before you confirm.', 'woo-shipping-gateway' ); ?></p>
 <?php if ( WC_Frenet_Labels_Auto::enabled() ) : ?>
-	<div class="notice notice-info inline"><p><strong><?php esc_html_e( 'Automation on:', 'woo-shipping-gateway' ); ?></strong> <?php /* translators: %s: rule */ printf( esc_html__( 'paid orders create their shipment on their own (%s). This screen is for the ones that did not go through or that you want to send by hand.', 'woo-shipping-gateway' ), esc_html( WC_Frenet_Labels_Auto::rule_label() ) ); ?></p></div>
+	<div class="notice notice-info inline"><p><strong><?php esc_html_e( 'Automation on:', 'woo-shipping-gateway' ); ?></strong> <?php /* translators: 1: order status, 2: rule */ printf( esc_html__( 'orders that reach "%1$s" create their shipment on their own (%2$s). This screen is for the ones that did not go through or that you want to send by hand.', 'woo-shipping-gateway' ), esc_html( wc_get_order_status_name( WC_Frenet_Labels_Auto::status() ) ), esc_html( WC_Frenet_Labels_Auto::rule_label() ) ); ?></p></div>
 <?php endif; ?>
 <?php if ( count( $frenet_requested ) > $frenet_max ) : ?>
 	<div class="notice notice-warning inline"><p>
