@@ -355,12 +355,18 @@
 			var picked = document.querySelector( 'input[name="frenet_labels[auto_create_rule]"]:checked' );
 			return picked && picked.parentNode ? picked.parentNode.textContent.trim() : '';
 		};
+		var autoStatus = function () {
+			var select = document.getElementById( 'frenet-auto-status' );
+			var option = select ? select.options[ select.selectedIndex ] : null;
+			return option ? option.textContent.trim() : '';
+		};
 		// Turning the automation on is a money decision: the warning comes first, the authorisation box follows it.
 		autoOn.addEventListener( 'change', function () {
 			if ( ! autoOn.checked || autoConsent.checked ) {
 				return;
 			}
 			autoDialog.querySelector( '[data-frenet-auto-rule]' ).textContent = autoRule();
+			autoDialog.querySelector( '[data-frenet-auto-status-name]' ).textContent = autoStatus();
 			autoDialog.returnValue = '';
 			autoDialog.showModal();
 		} );
