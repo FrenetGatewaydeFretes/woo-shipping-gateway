@@ -37,7 +37,7 @@ class WC_Frenet_Tracking_Account {
 	 */
 	public static function claim_status() {
 		$mine = array( __CLASS__, 'status' );
-		if ( WC_Frenet_Labels_Settings::on( 'enabled' ) && false === has_action( self::STATUS_HOOK, $mine ) && ! has_action( self::STATUS_HOOK ) ) {
+		if ( WC_Frenet_Labels_Settings::on( 'enabled' ) && ! has_action( self::STATUS_HOOK ) ) {
 			add_action( self::STATUS_HOOK, $mine );
 		}
 	}
