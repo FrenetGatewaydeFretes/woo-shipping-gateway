@@ -33,7 +33,7 @@ $frenet_issue   = $frenet_paid ? null : WC_Frenet_Labels_Service::issue( $order 
 			<?php $frenet_link = WC_Frenet_Tracking::link( $order ); ?>
 			<p><?php esc_html_e( 'Tracking code', 'woo-shipping-gateway' ); ?>:
 				<?php if ( $frenet_link ) : ?>
-					<a class="frenet-code" href="<?php echo esc_url( $frenet_link ); ?>" target="_blank" rel="noopener noreferrer" data-frenet-track-link><strong><?php echo esc_html( (string) $order->get_meta( '_frenet_tracking_code' ) ); ?></strong><span class="screen-reader-text"> <?php esc_html_e( '(opens Rastreio Frenet in a new tab)', 'woo-shipping-gateway' ); ?></span></a>
+					<a class="frenet-code" href="<?php echo esc_url( $frenet_link ); ?>" target="_blank" rel="noopener noreferrer"><strong><?php echo esc_html( (string) $order->get_meta( '_frenet_tracking_code' ) ); ?></strong><span class="screen-reader-text"> <?php esc_html_e( '(opens Rastreio Frenet in a new tab)', 'woo-shipping-gateway' ); ?></span></a>
 				<?php else : ?>
 					<strong class="frenet-code"><?php echo esc_html( (string) $order->get_meta( '_frenet_tracking_code' ) ); ?></strong>
 				<?php endif; ?>
