@@ -760,6 +760,8 @@ class WC_Frenet_Labels_Service {
 		if ( $new_code ) {
 			$order->delete_meta_data( '_frenet_tracking_events' );
 			$order->delete_meta_data( '_frenet_tracking_url' );
+			$order->delete_meta_data( WC_Frenet_Tracking::DONE );
+			$order->delete_meta_data( WC_Frenet_Order_Statuses::LAST_MILE );
 		}
 		if ( '' !== $label['tracking'] ) {
 			$order->update_meta_data( '_frenet_tracking_code', $label['tracking'] );
@@ -800,18 +802,14 @@ class WC_Frenet_Labels_Service {
 	 * e-mails stop following a shipment that will never move. A code typed by hand is kept.
 	 *
 	 * @param WC_Order $order Order.
-	 * @param string   $id    Cancelled shipment id.
 	 * @return void
 	 */
-	private static function forget_label_tracking( WC_Order $order, $id ) {
-		$code  = (string) $order->get_meta( '_frenet_tracking_code' );
-		$label = (string) $order->get_meta( '_frenet_label_tracking' );
-		// Orders bought before "_frenet_label_tracking" existed: the code belongs to the cancelled label of this order.
-		$from_label = '' !== $label ? $code === $label : (string) $order->get_meta( '_frenet_shipment_id' ) === (string) $id;
-		if ( '' === $code || ! $from_label ) {
+	private static function forget_label_tracking( WC_Order $order ) {
+		$code = (string) $order->get_meta( '_frenet_tracking_code' );
+		if ( '' === $code || (string) $order->get_meta( '_frenet_label_tracking' ) !== $code ) {
 			return;
 		}
-		foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', '_frenet_label_tracking' ) as $key ) {
+		foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', '_frenet_label_tracking', WC_Frenet_Tracking::DONE, WC_Frenet_Order_Statuses::LAST_MILE ) as $key ) {
 			$order->delete_meta_data( $key );
 		}
 		/* translators: %s: tracking code */
@@ -1089,7 +1087,7 @@ class WC_Frenet_Labels_Service {
 			// The shopkeeper acted on the failed label: the order starts over without the old note.
 			$order->delete_meta_data( self::ISSUE );
 			self::unschedule_poll( $order->get_id() );
-			self::forget_label_tracking( $order, $id );
+			self::forget_label_tracking( $order );
 			$order->add_order_note(
 				$paid
 					/* translators: %s: shipment id */

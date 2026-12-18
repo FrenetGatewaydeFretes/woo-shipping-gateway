@@ -24,6 +24,22 @@ class WC_Frenet_Labels_Settings {
 	private const PARTNER = 'CE157DE1P95E8P4D9BP93F9PF6A4C191F096';
 
 	/**
+	 * Frenet statuses that start off on stores that already used the Frenet statuses before the status flow (3.1.0 and
+	 * older, with the tracking status on or off): they keep only In transit, Awaiting pickup, Returning and Delivered
+	 * until they choose.
+	 *
+	 * @var string
+	 */
+	const LEGACY_FLOW_OFF = 'frenet-label,frenet-awaiting,frenet-posted,frenet-delayed,frenet-delivering,frenet-lost';
+
+	/**
+	 * Exit status of those stores: their orders already end in Delivered.
+	 *
+	 * @var string
+	 */
+	const LEGACY_FLOW_EXIT = 'frenet-delivered';
+
+	/**
 	 * Settings of this request (the option is not autoloaded), until the option changes.
 	 *
 	 * @var array<string, string>|null
@@ -73,6 +89,7 @@ class WC_Frenet_Labels_Settings {
 			'auto_create'           => 'no',
 			'auto_create_rule'      => 'customer',
 			'auto_create_consent'   => 'no',
+			'auto_create_status'    => '',
 			'auto_carrier_fallback' => 'best_price',
 			'journey'               => 'here',
 			'label_format'          => 'A4',
@@ -96,6 +113,11 @@ class WC_Frenet_Labels_Settings {
 			'tracking_sync'         => 'no',
 			'tracking_status'       => 'no',
 			'tracking_email'        => 'yes',
+			'flow_entry'            => '',
+			'flow_exit'             => '',
+			'flow_disabled'         => '',
+			'flow_manual'           => '',
+			'flow_names'            => '',
 			// First steps (WC_Frenet_Labels_Setup): each one is "yes" once the merchant confirmed it.
 			'setup_account'         => 'no',
 			'setup_sender'          => 'no',
@@ -103,14 +125,20 @@ class WC_Frenet_Labels_Settings {
 	}
 
 	/**
-	 * All settings merged with the defaults.
+	 * All settings merged with the defaults (the stores that used the Frenet statuses before the flow keep their four
+	 * statuses and Delivered as the exit).
 	 *
 	 * @return array<string, string>
 	 */
 	public static function all() {
 		if ( null === self::$cache ) {
-			$saved       = get_option( self::OPTION, array() );
-			self::$cache = array_merge( self::defaults(), is_array( $saved ) ? array_map( 'strval', $saved ) : array() );
+			$saved = get_option( self::OPTION, array() );
+			$saved = is_array( $saved ) ? array_map( 'strval', $saved ) : array();
+			if ( ! isset( $saved['flow_disabled'] ) && ( 'yes' === ( $saved['tracking_status'] ?? '' ) || get_option( WC_Frenet_Order_Statuses::IMPORTED ) ) ) {
+				$saved['flow_disabled'] = self::LEGACY_FLOW_OFF;
+				$saved['flow_exit']     = $saved['flow_exit'] ?? self::LEGACY_FLOW_EXIT;
+			}
+			self::$cache = array_merge( self::defaults(), $saved );
 		}
 		return self::$cache;
 	}
@@ -165,6 +193,10 @@ class WC_Frenet_Labels_Settings {
 			$out['auto_create_rule'] = 'best_price';
 		}
 		$out['auto_carrier_fallback'] = 'skip' === ( $input['auto_carrier_fallback'] ?? '' ) ? 'skip' : 'best_price';
+		$trigger                      = WC_Frenet_Status_Flow::bare( (string) ( $input['auto_create_status'] ?? '' ) );
+		if ( isset( WC_Frenet_Labels_Auto::status_options()[ 'wc-' . $trigger ] ) || ( '' !== $trigger && $trigger === $current['auto_create_status'] ) ) {
+			$out['auto_create_status'] = $trigger;
+		}
 		// The automation needs the merchant's explicit authorisation to debit the wallet without confirming each order.
 		if ( 'yes' !== $out['auto_create_consent'] ) {
 			$out['auto_create'] = 'no';
@@ -178,6 +210,7 @@ class WC_Frenet_Labels_Settings {
 				$out[ 'map_' . $role ] = WC_Frenet_Field_Map::valid_source( sanitize_text_field( (string) $input[ 'map_' . $role ] ) );
 			}
 		}
+		$out = array_merge( $out, self::flow_input( $input, $out ) );
 		if ( ! empty( $input['clear_token'] ) ) {
 			$out['token'] = '';
 		}
@@ -186,6 +219,66 @@ class WC_Frenet_Labels_Settings {
 		}
 		update_option( self::OPTION, $out, false );
 		self::flush();
+		if ( isset( $input['flow'] ) ) {
+			WC_Frenet_Order_Statuses::save_mails( (array) ( $input['flow_mail'] ?? array() ) );
+			WC_Frenet_Order_Statuses::refresh_kept();
+		}
+	}
+
+	/**
+	 * Status flow fields of the settings form: entry and exit statuses among the ones offered, the Frenet statuses
+	 * turned off (the ones not ticked), the ones set to "Manual" and the names given to them. Without the flow fields in
+	 * the form nothing changes.
+	 *
+	 * @param array<string, mixed>  $input   Raw form values.
+	 * @param array<string, string> $current Settings being saved.
+	 * @return array<string, string>
+	 */
+	public static function flow_input( array $input, array $current ) {
+		if ( ! isset( $input['flow'] ) ) {
+			return array();
+		}
+		$entry = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_entry'] ?? '' ) );
+		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? WC_Frenet_Order_Statuses::without_prefix( $entry ) : $current['flow_entry'];
+		$exit  = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
+		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? WC_Frenet_Order_Statuses::without_prefix( $exit ) : $current['flow_exit'];
+		$on    = array_map( array( 'WC_Frenet_Order_Statuses', 'with_prefix' ), array_map( 'sanitize_key', array_keys( array_filter( (array) ( $input['flow_on'] ?? array() ) ) ) ) );
+		$off   = array_diff( WC_Frenet_Order_Statuses::optional(), $on );
+		$modes = (array) ( $input['flow_mode'] ?? array() );
+		$hand  = array();
+		foreach ( WC_Frenet_Order_Statuses::optional() as $slug ) {
+			if ( 'manual' === ( $modes[ WC_Frenet_Order_Statuses::without_prefix( $slug ) ] ?? '' ) ) {
+				$hand[] = WC_Frenet_Status_Flow::bare( $slug );
+			}
+		}
+		return array(
+			'flow_entry'    => $entry,
+			'flow_exit'     => $exit,
+			'flow_disabled' => implode( ',', array_map( array( 'WC_Frenet_Status_Flow', 'bare' ), $off ) ),
+			'flow_manual'   => implode( ',', $hand ),
+			'flow_names'    => self::flow_names_input( (array) ( $input['flow_name'] ?? array() ) ),
+		);
+	}
+
+	/**
+	 * Names given to the Frenet statuses in the settings, as saved: only the ones that differ from the default name,
+	 * without "(Frenet)" (the admin adds it) and at most 40 characters.
+	 *
+	 * @param array<string, mixed> $input Status without "wc-" → name typed.
+	 * @return string
+	 */
+	public static function flow_names_input( array $input ) {
+		$defaults = WC_Frenet_Order_Statuses::default_labels();
+		$out      = array();
+		foreach ( WC_Frenet_Order_Statuses::slugs() as $slug ) {
+			$key  = WC_Frenet_Order_Statuses::without_prefix( $slug );
+			$name = trim( preg_replace( '/\s*\(Frenet\)$/i', '', sanitize_text_field( (string) ( $input[ $key ] ?? '' ) ) ) );
+			$name = function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 40 ) : substr( $name, 0, 40 );
+			if ( '' !== $name && $name !== $defaults[ $slug ] ) {
+				$out[ $key ] = $name;
+			}
+		}
+		return $out ? (string) wp_json_encode( $out, JSON_UNESCAPED_UNICODE ) : '';
 	}
 
 	/**

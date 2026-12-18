@@ -408,16 +408,17 @@ class WC_Frenet_Labels_Payload {
 				continue;
 			}
 			$out[] = array(
-				'item'   => $item,
+				'item'    => $item,
+				'product' => $p,
 				// Same fallbacks as the checkout quote (WC_Frenet): 1 kg and the method's minimum sizes when empty,
 				// so a product without weight that quoted at checkout can also get its label.
-				'weight' => self::or_default( wc_get_weight( (float) $p->get_weight(), 'kg' ), 1 ),
-				'length' => self::or_default( wc_get_dimension( (float) $p->get_length(), 'cm' ), $min['length'] ),
-				'height' => self::or_default( wc_get_dimension( (float) $p->get_height(), 'cm' ), $min['height'] ),
-				'width'  => self::or_default( wc_get_dimension( (float) $p->get_width(), 'cm' ), $min['width'] ),
-				'qty'    => (int) $item->get_quantity(),
-				'sku'    => (string) $p->get_sku(),
-				'id'     => (string) $p->get_id(),
+				'weight'  => self::or_default( wc_get_weight( (float) $p->get_weight(), 'kg' ), 1 ),
+				'length'  => self::or_default( wc_get_dimension( (float) $p->get_length(), 'cm' ), $min['length'] ),
+				'height'  => self::or_default( wc_get_dimension( (float) $p->get_height(), 'cm' ), $min['height'] ),
+				'width'   => self::or_default( wc_get_dimension( (float) $p->get_width(), 'cm' ), $min['width'] ),
+				'qty'     => (int) $item->get_quantity(),
+				'sku'     => (string) $p->get_sku(),
+				'id'      => (string) $p->get_id(),
 			);
 		}
 		return $out;
@@ -440,6 +441,7 @@ class WC_Frenet_Labels_Payload {
 
 	/**
 	 * The single volume of the shipment: weights summed, items stacked by height, the longest length and width.
+	 * A stackable product goes as the packages quoted at checkout (WC_Frenet_Stacking::packages()).
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array{Weight: float, Length: float, Height: float, Width: float}
@@ -450,10 +452,12 @@ class WC_Frenet_Labels_Payload {
 		$wid    = 0.0;
 		$hei    = 0.0;
 		foreach ( self::items( $order ) as $i ) {
-			$weight += $i['weight'] * $i['qty'];
-			$len     = max( $len, $i['length'] );
-			$wid     = max( $wid, $i['width'] );
-			$hei    += $i['height'] * $i['qty'];
+			foreach ( WC_Frenet_Stacking::packages( $i['product'], $i, $i['qty'] ) ?? array( $i + array( 'quantity' => $i['qty'] ) ) as $pack ) {
+				$weight += $pack['weight'] * $pack['quantity'];
+				$len     = max( $len, $pack['length'] );
+				$wid     = max( $wid, $pack['width'] );
+				$hei    += $pack['height'] * $pack['quantity'];
+			}
 		}
 		return array(
 			'Weight' => round( $weight, 3 ),

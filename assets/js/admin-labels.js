@@ -355,12 +355,18 @@
 			var picked = document.querySelector( 'input[name="frenet_labels[auto_create_rule]"]:checked' );
 			return picked && picked.parentNode ? picked.parentNode.textContent.trim() : '';
 		};
+		var autoStatus = function () {
+			var select = document.getElementById( 'frenet-auto-status' );
+			var option = select ? select.options[ select.selectedIndex ] : null;
+			return option ? option.textContent.trim() : '';
+		};
 		// Turning the automation on is a money decision: the warning comes first, the authorisation box follows it.
 		autoOn.addEventListener( 'change', function () {
 			if ( ! autoOn.checked || autoConsent.checked ) {
 				return;
 			}
 			autoDialog.querySelector( '[data-frenet-auto-rule]' ).textContent = autoRule();
+			autoDialog.querySelector( '[data-frenet-auto-status-name]' ).textContent = autoStatus();
 			autoDialog.returnValue = '';
 			autoDialog.showModal();
 		} );
@@ -1585,6 +1591,78 @@
 			} );
 		} );
 	}
+
+	document.querySelectorAll( '[data-frenet-flow-on]' ).forEach( function ( box ) {
+		box.addEventListener( 'change', function () {
+			var row = box.closest( '[data-frenet-flow-row]' );
+			if ( row ) {
+				row.classList.toggle( 'is-off', ! box.checked );
+			}
+		} );
+	} );
+
+	var flowExit = document.getElementById( 'frenet-flow-exit' );
+	var flowExitBox = document.querySelector( '[data-frenet-flow-exit-on]' );
+	if ( flowExit && flowExitBox ) {
+		flowExit.addEventListener( 'change', function () {
+			var row = flowExitBox.closest( '[data-frenet-flow-row]' );
+			flowExitBox.checked = flowExit.value === flowExitBox.getAttribute( 'data-frenet-flow-exit-on' );
+			if ( row ) {
+				row.classList.toggle( 'is-off', ! flowExitBox.checked );
+			}
+		} );
+	}
+
+	var mac = /mac|iphone|ipad|ipod/i.test( ( navigator.userAgentData && navigator.userAgentData.platform ) || navigator.platform || '' );
+	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
+		var label = button.textContent;
+		var timer = 0;
+		var show = function ( text, time ) {
+			window.clearTimeout( timer );
+			button.textContent = text;
+			if ( window.wp && window.wp.a11y && window.wp.a11y.speak ) {
+				window.wp.a11y.speak( text );
+			}
+			timer = window.setTimeout( function () {
+				button.textContent = label;
+			}, time );
+		};
+		var done = function () {
+			show( button.getAttribute( 'data-frenet-copied' ), 1500 );
+		};
+		var select = function () {
+			var range = document.createRange();
+			range.selectNodeContents( button.parentNode.querySelector( 'code' ) );
+			window.getSelection().removeAllRanges();
+			window.getSelection().addRange( range );
+		};
+		var failed = function () {
+			select();
+			show( button.getAttribute( mac ? 'data-frenet-copy-failed-mac' : 'data-frenet-copy-failed' ), 4000 );
+		};
+		var fallback = function () {
+			var copied = false;
+			select();
+			try {
+				copied = document.execCommand( 'copy' );
+			} catch ( e ) {
+				copied = false;
+			}
+			if ( copied ) {
+				done();
+			} else {
+				failed();
+			}
+		};
+		button.addEventListener( 'click', function () {
+			var slug = button.getAttribute( 'data-frenet-copy' );
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				navigator.clipboard.writeText( slug ).then( done, failed );
+			} else {
+				fallback();
+			}
+		} );
+	} );
 
 	/* ---------------------------------------------------------------- Impressão: select all */
 
