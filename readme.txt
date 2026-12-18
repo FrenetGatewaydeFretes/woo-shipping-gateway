@@ -542,7 +542,7 @@ Notes:
 
 == Changelog ==
 
-= 3.2.0 =
+= 3.2.0 - 18/12/2026 =
 
 * Novo: status da Frenet nos pedidos. Os status das etiquetas e do rastreio (Etiqueta gerada, Aguardando postagem, Postado, Em transporte, Atrasado, Saiu para entrega, Aguardando retirada, Em devolução e Extraviado) podem ser importados para o WooCommerce com um clique, em Frenet > Configurações > Status do pedido (com as etiquetas ligadas), cada um com o seu e-mail. Na mesma tela, escolha o status de entrada e o de saída do fluxo e ligue ou desligue cada status. O pedido anda sozinho com a etiqueta e o rastreio, e uma alteração manual de status desliga a automação naquele pedido.
 * Novo: status que cria o envio automático. Em Frenet > Configurações > Automação, escolha em qual status do pedido o envio é criado automaticamente: qualquer status da loja, inclusive os criados por outros plugins (por exemplo "Em separação") e Concluído. Antes, o envio automático era criado quando o pedido era pago. Padrão: Processando. Status de pedido não pago, cancelado ou reembolsado, "Aguardando" e os status da Frenet não podem ser escolhidos. Com os status da Frenet em uso, a etiqueta criada nesse status leva o pedido para "Etiqueta gerada".
@@ -780,6 +780,10 @@ Notes:
 * Versão inicial do plugin.
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+
+* Status da Frenet nos pedidos, status que cria o envio automático e link do Rastreio Frenet para o cliente. Não exige mudanças de configuração: lojas que já usavam Em transporte, Aguardando retirada, Em devolução e Entregue continuam como antes.
 
 = 3.1.0 =
 
