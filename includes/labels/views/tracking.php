@@ -110,7 +110,7 @@ $frenet_orders = wc_get_orders(
 					<td><a href="<?php echo esc_url( $frenet_o->get_edit_order_url() ); ?>">#<?php echo esc_html( $frenet_o->get_order_number() ); ?></a><br><span class="frenet-muted"><?php echo esc_html( $frenet_o->get_formatted_billing_full_name() ); ?></span></td>
 					<td>
 						<?php if ( $frenet_sum['url'] ) : ?>
-							<a class="frenet-code" href="<?php echo esc_url( $frenet_sum['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $frenet_sum['code'] ); ?></a>
+							<a class="frenet-code" href="<?php echo esc_url( $frenet_sum['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $frenet_sum['code'] ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens Rastreio Frenet in a new tab)', 'woo-shipping-gateway' ); ?></span></a>
 						<?php else : ?>
 							<span class="frenet-code"><?php echo esc_html( $frenet_sum['code'] ); ?></span>
 						<?php endif; ?>

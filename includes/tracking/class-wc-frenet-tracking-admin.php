@@ -138,7 +138,7 @@ class WC_Frenet_Tracking_Admin {
 	}
 
 	/**
-	 * Tracking summary for the screens.
+	 * Tracking summary for the screens ("url": Rastreio Frenet page, only for the code of a Frenet label).
 	 *
 	 * @param WC_Order $order Order.
 	 * @return array<string, mixed>
@@ -148,7 +148,7 @@ class WC_Frenet_Tracking_Admin {
 		$last = $t['events'] ? end( $t['events'] ) : null;
 		return array(
 			'code'        => $t['code'],
-			'url'         => $t['url'],
+			'url'         => WC_Frenet_Tracking::link( $order ),
 			'description' => $last ? $last['description'] : '',
 			'when'        => $last ? trim( $last['date'] . ' · ' . $last['location'], ' ·' ) : '',
 			'events'      => count( $t['events'] ),
