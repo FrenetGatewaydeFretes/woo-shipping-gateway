@@ -202,6 +202,19 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
+	 * Whether the tracking page returned by the check replaces the stored one. A Rastreio Frenet page of the code (from
+	 * the label) is never replaced by an address without the carrier, which would drop the link to the customer.
+	 *
+	 * @param string $stored Stored tracking page.
+	 * @param string $url    Tracking page returned by the check.
+	 * @param string $code   Tracking code.
+	 * @return bool
+	 */
+	private static function replaces_url( $stored, $url, $code ) {
+		return '' !== $url && $url !== $stored && ( '' !== self::carrier_in( $url, $code ) || '' === self::carrier_in( $stored, $code ) );
+	}
+
+	/**
 	 * When the current tracking code of the order was last checked with Frenet.
 	 *
 	 * @param WC_Order $order Order.
@@ -311,7 +324,7 @@ class WC_Frenet_Tracking {
 		if ( $dirty ) {
 			$order->update_meta_data( '_frenet_tracking_events', $events );
 		}
-		if ( '' !== $url && $url !== $t['url'] ) {
+		if ( self::replaces_url( $t['url'], $url, $t['code'] ) ) {
 			$order->update_meta_data( '_frenet_tracking_url', $url );
 			$dirty = true;
 		}
