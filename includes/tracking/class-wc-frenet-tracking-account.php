@@ -9,8 +9,9 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * My Account: the tracking code under the order status in Orders and a tracking block on the order page, each linked
- * to its Rastreio Frenet page. Only orders whose code came from a Frenet label get the link (WC_Frenet_Tracking::link());
- * a code typed by hand or imported shows nothing here. No new column: an extra column overflows themes with a sidebar.
+ * to its Rastreio Frenet page. Only orders whose code came from a Frenet label get the link, and only while Frenet labels
+ * are on (WC_Frenet_Tracking::link()); a code typed by hand or imported shows nothing here. No new column: an extra
+ * column overflows themes with a sidebar.
  */
 class WC_Frenet_Tracking_Account {
 
@@ -77,12 +78,13 @@ class WC_Frenet_Tracking_Account {
 	}
 
 	/**
-	 * Spacing of the code under the status, on the My Account pages only (inline: no file to load).
+	 * Spacing of the code under the status, on the My Account pages only and while Frenet labels are on (inline: no
+	 * file to load).
 	 *
 	 * @return void
 	 */
 	public static function style() {
-		if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		if ( ! WC_Frenet_Labels_Settings::on( 'enabled' ) || ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
 			return;
 		}
 		wp_register_style( self::STYLE, false, array(), WC_Frenet_Main::VERSION );

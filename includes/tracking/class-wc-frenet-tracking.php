@@ -171,15 +171,16 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Rastreio Frenet page of the order (https://rastreio.frenet.com.br/{carrier code}/{tracking code}), only while the
-	 * tracking code is the one of a live Frenet label. A code typed by hand or imported (label bought elsewhere) has none.
+	 * Rastreio Frenet page of the order (https://rastreio.frenet.com.br/{carrier code}/{tracking code}), only while Frenet
+	 * labels are on and the tracking code is the one of a live Frenet label. A code typed by hand or imported (label bought
+	 * elsewhere) has none.
 	 *
 	 * @param WC_Order $order Order.
 	 * @return string
 	 */
 	public static function link( WC_Order $order ) {
 		$code = (string) $order->get_meta( '_frenet_tracking_code' );
-		if ( '' === $code || (string) $order->get_meta( '_frenet_label_tracking' ) !== $code || ! WC_Frenet_Labels_Service::has_shipment( $order ) ) {
+		if ( '' === $code || ! WC_Frenet_Labels_Settings::on( 'enabled' ) || (string) $order->get_meta( '_frenet_label_tracking' ) !== $code || ! WC_Frenet_Labels_Service::has_shipment( $order ) ) {
 			return '';
 		}
 		$carrier = self::carrier_in( (string) $order->get_meta( '_frenet_tracking_url' ), $code );
