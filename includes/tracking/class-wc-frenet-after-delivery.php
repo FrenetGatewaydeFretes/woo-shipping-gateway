@@ -10,8 +10,9 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Once the flow moves an order to the exit status (Frenet reported the delivery), the order goes to the completion
- * status right away or after the days set, and the tracking stays checked for the days of the return period: a return
- * reported on the same tracking code then moves the order to "Returning" and the order is no longer completed.
+ * status right away or after the days set, and, while "Returning" is automatic, the tracking stays checked for the days
+ * of the return period: a return reported on the same tracking code then moves the order to "Returning" and the order
+ * is no longer completed.
  *
  * Order meta (HPOS-safe, always through WC_Order):
  *   _frenet_delivered_at   when the package was delivered (date of the delivery event, else when the flow saw it)
@@ -123,7 +124,7 @@ class WC_Frenet_After_Delivery {
 		if ( '' !== WC_Frenet_Status_Flow::completion() && $days > 0 ) {
 			$order->update_meta_data( self::COMPLETE_AT, (string) ( $at + $days * DAY_IN_SECONDS ) );
 		}
-		if ( $back > 0 && $at + $back * DAY_IN_SECONDS > $now ) {
+		if ( $back > 0 && self::returns_on() && $at + $back * DAY_IN_SECONDS > $now ) {
 			$order->update_meta_data( self::RETURN_UNTIL, (string) ( $at + $back * DAY_IN_SECONDS ) );
 		}
 		$order->save();
@@ -174,6 +175,15 @@ class WC_Frenet_After_Delivery {
 	}
 
 	/**
+	 * Whether a return reported by the tracking can move an order: "Returning" is on and automatic.
+	 *
+	 * @return bool
+	 */
+	public static function returns_on() {
+		return WC_Frenet_Order_Statuses::automatic( WC_Frenet_Order_Statuses::RETURNING );
+	}
+
+	/**
 	 * Whether a tracking event takes the order back to "Returning": the event is a return, "Returning" is on and
 	 * automatic, the order is in the exit or completion status and its return period is still open.
 	 *
@@ -182,7 +192,7 @@ class WC_Frenet_After_Delivery {
 	 * @return bool
 	 */
 	public static function returned( WC_Order $order, $target ) {
-		if ( WC_Frenet_Order_Statuses::RETURNING !== WC_Frenet_Order_Statuses::with_prefix( (string) $target ) || ! WC_Frenet_Order_Statuses::automatic( WC_Frenet_Order_Statuses::RETURNING ) ) {
+		if ( WC_Frenet_Order_Statuses::RETURNING !== WC_Frenet_Order_Statuses::with_prefix( (string) $target ) || ! self::returns_on() ) {
 			return false;
 		}
 		$status = $order->get_status();
@@ -221,7 +231,7 @@ class WC_Frenet_After_Delivery {
 		foreach ( self::orders( self::COMPLETE_AT, '<=', $now, self::BATCH ) as $order ) {
 			$out['completed'] += self::complete( $order ) ? 1 : 0;
 		}
-		foreach ( self::orders( self::RETURN_UNTIL, '>', $now, self::SCAN ) as $order ) {
+		foreach ( self::returns_on() ? self::orders( self::RETURN_UNTIL, '>', $now, self::SCAN ) : array() as $order ) {
 			if ( $out['checked'] >= self::BATCH ) {
 				break;
 			}
