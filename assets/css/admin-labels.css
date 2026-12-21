@@ -119,7 +119,7 @@
 .frenet-refill__help { display: block; color: var(--fl-muted); font-size: 12px; line-height: 1.5; }
 .frenet-refill__help.is-error { color: var(--fl-bad); font-weight: 500; }
 .frenet-refill__warn { display: block; margin-top: 4px; color: var(--fl-wait); font-size: 12px; line-height: 1.5; }
-.frenet-refill__actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.frenet-refill__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .frenet-labels .frenet-refill__actions .button-primary { flex: 1; justify-content: center; min-height: 40px; text-align: center; }
 .frenet-refill__actions .button-link { color: var(--fl-muted); }
 .frenet-header__link { margin: 0; padding: 0; border: 0; background: none; color: #f9f5ff; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
@@ -446,9 +446,14 @@
 	.frenet-header { flex-wrap: wrap; }
 	.frenet-brand { border-right: 0; }
 	.frenet-header__wallet { flex-basis: 100%; margin-left: 0; }
-	.frenet-refill__panel { right: auto; left: 0; }
+	.frenet-refill { position: static; }
+	.frenet-refill__panel { right: auto; left: 0; max-width: 100%; box-sizing: border-box; }
 	.frenet-bar { border-radius: 0; margin-left: -10px; margin-right: -10px; }
 	.frenet-bar__actions { margin-left: 0; }
+}
+@media (max-width: 600px) {
+	.frenet-refill__panel { right: 0; width: auto; }
+	.frenet-labels .frenet-refill__actions .button-primary { height: auto; padding-top: 8px; padding-bottom: 8px; line-height: 1.4; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.frenet-labels *,
