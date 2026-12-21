@@ -192,7 +192,7 @@
 .frenet-card { margin: 0 0 16px; padding: 22px 26px; border: 1px solid var(--fl-line); border-radius: 12px; background: #fff; }
 .frenet-card h2 { margin: 0 0 6px; color: var(--fl-navy); font-size: 18px; }
 .frenet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; align-items: start; }
-.frenet-grid .frenet-card { margin: 0; height: 100%; box-sizing: border-box; }
+.frenet-grid .frenet-card { min-width: 0; margin: 0; height: 100%; box-sizing: border-box; }
 .frenet-grid > .frenet-card:last-child:nth-child(odd) { grid-column: 1 / -1; height: auto; }
 .frenet-field { display: block; margin: 16px 0 6px; color: var(--fl-navy); font-weight: 600; }
 .frenet-sender { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
@@ -205,6 +205,7 @@
 .frenet-labels select,
 .frenet-box input[type="text"] { min-height: 38px; border: 1px solid var(--fl-field); border-radius: var(--fl-radius); color: var(--fl-ink); }
 .frenet-labels .regular-text { width: 100%; max-width: 440px; }
+.frenet-card select { max-width: 100%; }
 .frenet-labels input:focus,
 .frenet-labels select:focus,
 .frenet-box input:focus { border-color: var(--fl-violet); box-shadow: 0 0 0 3px rgba(123, 63, 243, .18); outline: 0; }
@@ -441,7 +442,7 @@
 .frenet-box__nfe { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--fl-line); }
 
 @media (max-width: 960px) {
-	.frenet-grid { grid-template-columns: 1fr; }
+	.frenet-grid { grid-template-columns: minmax(0, 1fr); }
 	.frenet-header { flex-wrap: wrap; }
 	.frenet-brand { border-right: 0; }
 	.frenet-header__wallet { flex-basis: 100%; margin-left: 0; }
