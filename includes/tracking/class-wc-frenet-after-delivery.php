@@ -188,7 +188,8 @@ class WC_Frenet_After_Delivery {
 
 	/**
 	 * Whether a tracking event takes the order back to "Returning": the event is a return, "Returning" is on and
-	 * automatic, the order is in the exit or completion status and its return period is still open.
+	 * automatic, the order is in the exit or completion status, nobody changed it by hand and its return period is
+	 * still open.
 	 *
 	 * @param WC_Order $order  Order.
 	 * @param string   $target Frenet status without "wc-".
@@ -198,9 +199,18 @@ class WC_Frenet_After_Delivery {
 		if ( WC_Frenet_Order_Statuses::RETURNING !== WC_Frenet_Order_Statuses::with_prefix( (string) $target ) || ! self::returns_on() ) {
 			return false;
 		}
-		$status = $order->get_status();
-		$after  = array_filter( array( WC_Frenet_Status_Flow::exit_status(), WC_Frenet_Status_Flow::completion() ) );
-		return in_array( $status, $after, true ) && self::watching( $order, time() );
+		return self::watchable( $order ) && self::watching( $order, time() );
+	}
+
+	/**
+	 * Whether a return could still move the order: it is in the exit or completion status and nobody changed it by hand.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	public static function watchable( WC_Order $order ) {
+		$after = array_filter( array( WC_Frenet_Status_Flow::exit_status(), WC_Frenet_Status_Flow::completion() ) );
+		return in_array( $order->get_status(), $after, true ) && ! WC_Frenet_Status_Flow::manual( $order );
 	}
 
 	/**
@@ -219,7 +229,7 @@ class WC_Frenet_After_Delivery {
 	/**
 	 * Step after the delivery: completes the orders whose day came, checks the tracking of the orders in their return
 	 * period (each one at most every CHECK_EVERY seconds, the ones checked longest ago first) and closes the return
-	 * periods that ended. BATCH orders at most of each.
+	 * periods that ended or whose order a return can no longer move. BATCH orders at most of each.
 	 *
 	 * @return array{completed: int, checked: int, closed: int}
 	 */
@@ -242,18 +252,33 @@ class WC_Frenet_After_Delivery {
 			'checked'  => self::clause( self::CHECKED_AT, '<=', $now - self::CHECK_EVERY ),
 		);
 		foreach ( self::returns_on() ? self::orders( $due, array( 'checked' => 'ASC' ) ) : array() as $order ) {
+			if ( ! self::watchable( $order ) ) {
+				self::close( $order );
+				++$out['closed'];
+				continue;
+			}
 			$order->update_meta_data( self::CHECKED_AT, (string) $now );
 			$order->save();
 			WC_Frenet_Tracking::sync( $order );
 			++$out['checked'];
 		}
 		foreach ( self::orders( array( self::clause( self::RETURN_UNTIL, '<=', $now ) ) ) as $order ) {
-			$order->delete_meta_data( self::RETURN_UNTIL );
-			$order->delete_meta_data( self::CHECKED_AT );
-			$order->save();
+			self::close( $order );
 			++$out['closed'];
 		}
 		return $out;
+	}
+
+	/**
+	 * Ends the return period of the order.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return void
+	 */
+	private static function close( WC_Order $order ) {
+		$order->delete_meta_data( self::RETURN_UNTIL );
+		$order->delete_meta_data( self::CHECKED_AT );
+		$order->save();
 	}
 
 	/**
