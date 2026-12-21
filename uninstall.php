@@ -51,6 +51,9 @@ function wc_frenet_uninstall_site() {
 	}
 	foreach ( array( 'woocommerce_frenet_tracking_sync', 'woocommerce_frenet_after_delivery', 'woocommerce_frenet_labels_poll', 'woocommerce_frenet_labels_recover', 'frenet_labels_auto_create' ) as $hook ) {
 		wp_unschedule_hook( $hook );
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( $hook );
+		}
 	}
 }
 
