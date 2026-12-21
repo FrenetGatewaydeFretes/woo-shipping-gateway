@@ -501,7 +501,8 @@ class WC_Frenet_Status_Flow {
 
 	/**
 	 * A status change the flow did not make, to or from a Frenet status, is a change by hand: the automation stops on
-	 * that order from now on. Cancelled, refunded, failed or unpaid orders left the flow anyway: no pause note.
+	 * that order from now on. Cancelled, refunded, failed or unpaid orders left the flow anyway, and so did an order in
+	 * the exit or completion status with nothing left to wait for after the delivery: no pause note.
 	 *
 	 * @param int      $order_id Order id.
 	 * @param string   $from     Previous status without "wc-".
@@ -521,6 +522,9 @@ class WC_Frenet_Status_Flow {
 		}
 		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
 		if ( ! $order instanceof WC_Order || self::manual( $order ) ) {
+			return;
+		}
+		if ( in_array( (string) $from, array( self::exit_status(), self::completion() ), true ) && ! WC_Frenet_After_Delivery::pending( $order ) ) {
 			return;
 		}
 		$order->update_meta_data( self::MANUAL, (string) time() );
