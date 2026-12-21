@@ -11,7 +11,9 @@ defined( 'ABSPATH' ) || exit;
  * The flow starts when a paid order reaches the entry status (Processing by default), follows the label (created,
  * paid, posted) and the tracking events, and ends at the exit status (Completed by default) when Frenet reports the
  * delivery. It only moves orders that are in the entry status or in a Frenet status, never back to an earlier step,
- * skips the statuses turned off, and stops for good on an order whose status someone changed by hand.
+ * skips the statuses turned off, and stops for good on an order whose status someone changed by hand. After the exit
+ * status the order can go on to a completion status (WC_Frenet_After_Delivery), and a return reported during the
+ * return period takes it to "Returning".
  *
  * Order meta (HPOS-safe, always through WC_Order):
  *   _frenet_flow_manual         time the status was changed by hand: the automation leaves the order alone
@@ -171,6 +173,27 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
+	 * Completion status (without "wc-"): where the order goes after the exit status, or '' when it stays there. Only a
+	 * store status where the order is finished, other than the entry and the exit, that WooCommerce still lists.
+	 *
+	 * @return string
+	 */
+	public static function completion() {
+		$status = self::bare( WC_Frenet_Labels_Settings::get( 'flow_completion' ) );
+		return self::can_complete( $status ) && self::exists( $status ) && self::exit_status() !== $status && self::entry() !== $status ? $status : '';
+	}
+
+	/**
+	 * Whether a status (without "wc-") can be the completion: one that can be the exit, other than a Frenet one.
+	 *
+	 * @param string $status Status without "wc-".
+	 * @return bool
+	 */
+	public static function can_complete( $status ) {
+		return self::can_exit( $status ) && ! WC_Frenet_Order_Statuses::is_frenet( $status );
+	}
+
+	/**
 	 * Status without "wc-".
 	 *
 	 * @param string $status Status.
@@ -205,6 +228,21 @@ class WC_Frenet_Status_Flow {
 		$out    = array();
 		foreach ( WC_Frenet_Order_Statuses::admin_names( self::store_options() + array( WC_Frenet_Order_Statuses::DELIVERED => $labels[ WC_Frenet_Order_Statuses::DELIVERED ] ) ) as $slug => $label ) {
 			if ( self::can_exit( self::bare( $slug ) ) ) {
+				$out[ $slug ] = $label;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Statuses (with "wc-") the merchant can pick as completion: the store ones where an order is finished.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function completion_options() {
+		$out = array();
+		foreach ( self::store_options() as $slug => $label ) {
+			if ( self::can_complete( self::bare( $slug ) ) ) {
 				$out[ $slug ] = $label;
 			}
 		}
@@ -256,7 +294,8 @@ class WC_Frenet_Status_Flow {
 
 	/**
 	 * Whether a status (without "wc-") is the one that queues the automatic shipment, with the automation on, so the
-	 * label bought there moves the order through the Frenet statuses. Never "Completed" nor the exit status.
+	 * label bought there moves the order through the Frenet statuses. Never "Completed", the exit nor the completion
+	 * status.
 	 *
 	 * @param string $status Status without "wc-".
 	 * @return bool
@@ -265,7 +304,8 @@ class WC_Frenet_Status_Flow {
 		return WC_Frenet_Labels_Auto::enabled()
 			&& WC_Frenet_Labels_Auto::status() === $status
 			&& self::can_enter( $status )
-			&& self::exit_status() !== $status;
+			&& self::exit_status() !== $status
+			&& self::completion() !== $status;
 	}
 
 	/**
@@ -318,7 +358,8 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Moves the order one step of the flow, when the automatic status is on and nobody changed the order by hand.
+	 * Moves the order one step of the flow, when the automatic status is on and nobody changed the order by hand. A
+	 * return during the return period takes the order from the exit or completion status back to "Returning".
 	 *
 	 * @param WC_Order $order  Order.
 	 * @param string   $target Frenet status without "wc-", or "entry".
@@ -327,11 +368,15 @@ class WC_Frenet_Status_Flow {
 	 * @return bool Whether the status changed.
 	 */
 	public static function move( WC_Order $order, $target, $note, $notify = true ) {
-		if ( ! self::on() || self::manual( $order ) || ! self::in_flow( $order ) ) {
+		if ( ! self::on() || self::manual( $order ) ) {
 			return false;
 		}
-		$from = $order->get_status();
-		$to   = self::destination( $from, $target );
+		$from     = $order->get_status();
+		$returned = WC_Frenet_After_Delivery::returned( $order, $target );
+		$to       = $returned ? WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::RETURNING ) : '';
+		if ( ! $returned && self::in_flow( $order ) ) {
+			$to = self::destination( $from, $target );
+		}
 		if ( '' === $to ) {
 			return false;
 		}
@@ -342,6 +387,33 @@ class WC_Frenet_Status_Flow {
 		} finally {
 			self::$moving = false;
 			self::$quiet  = false;
+		}
+		if ( $returned ) {
+			WC_Frenet_After_Delivery::stop( $order );
+		} elseif ( self::exit_status() === $to ) {
+			WC_Frenet_After_Delivery::delivered( $order );
+		}
+		return true;
+	}
+
+	/**
+	 * Moves the order from the exit status to the completion status, when the automatic status is on and nobody changed
+	 * the order by hand.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $note  Order note.
+	 * @return bool Whether the status changed.
+	 */
+	public static function complete( WC_Order $order, $note ) {
+		$to = self::completion();
+		if ( '' === $to || ! self::on() || self::manual( $order ) || self::exit_status() !== $order->get_status() ) {
+			return false;
+		}
+		self::$moving = true;
+		try {
+			$order->update_status( $to, $note );
+		} finally {
+			self::$moving = false;
 		}
 		return true;
 	}
@@ -429,7 +501,8 @@ class WC_Frenet_Status_Flow {
 
 	/**
 	 * A status change the flow did not make, to or from a Frenet status, is a change by hand: the automation stops on
-	 * that order from now on. Cancelled, refunded, failed or unpaid orders left the flow anyway: no pause note.
+	 * that order from now on. Cancelled, refunded, failed or unpaid orders left the flow anyway, and so did an order in
+	 * the exit or completion status with nothing left to wait for after the delivery: no pause note.
 	 *
 	 * @param int      $order_id Order id.
 	 * @param string   $from     Previous status without "wc-".
@@ -451,6 +524,9 @@ class WC_Frenet_Status_Flow {
 		if ( ! $order instanceof WC_Order || self::manual( $order ) ) {
 			return;
 		}
+		if ( in_array( (string) $from, array( self::exit_status(), self::completion() ), true ) && ! WC_Frenet_After_Delivery::pending( $order ) ) {
+			return;
+		}
 		$order->update_meta_data( self::MANUAL, (string) time() );
 		$order->add_order_note( __( 'Frenet automatic status paused on this order: its status was changed by hand. From now on, change it by hand.', 'woo-shipping-gateway' ) );
 		$order->save();
@@ -458,7 +534,7 @@ class WC_Frenet_Status_Flow {
 
 	/**
 	 * Statuses (without "wc-") of the orders the tracking still follows: the entry, the status that queues the automatic
-	 * shipment, the usual paid ones and the Frenet steps before the delivery.
+	 * shipment, the usual paid ones and the Frenet steps before the delivery (never the exit nor the completion status).
 	 *
 	 * @return array<int, string>
 	 */
@@ -472,6 +548,6 @@ class WC_Frenet_Status_Flow {
 				$open[] = WC_Frenet_Order_Statuses::without_prefix( $slug );
 			}
 		}
-		return array_values( array_unique( array_diff( $open, array( self::exit_status() ) ) ) );
+		return array_values( array_unique( array_diff( $open, array( self::exit_status(), self::completion() ) ) ) );
 	}
 }

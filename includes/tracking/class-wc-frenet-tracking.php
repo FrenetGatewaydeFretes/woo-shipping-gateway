@@ -68,20 +68,32 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Keeps the hourly run in line with the setting (created or removed): an Action Scheduler action when WooCommerce
-	 * ships it, else a WP-Cron event. The Action Scheduler queue is checked at most once an hour or when the setting
-	 * changes.
+	 * Keeps the hourly runs in line with the settings: the tracking check while it is on, the step after the delivery
+	 * while the automatic status is on.
 	 *
 	 * @return void
 	 */
 	public static function schedule() {
-		$on = WC_Frenet_Labels_Settings::on( 'tracking_sync' );
+		self::keep( self::CRON, WC_Frenet_Labels_Settings::on( 'tracking_sync' ), self::SCHEDULE );
+		self::keep( WC_Frenet_After_Delivery::CRON, WC_Frenet_Status_Flow::on(), WC_Frenet_After_Delivery::SCHEDULE );
+	}
+
+	/**
+	 * Creates or removes an hourly run: an Action Scheduler action when WooCommerce ships it, else a WP-Cron event. The
+	 * Action Scheduler queue is checked at most once an hour or when the setting changes.
+	 *
+	 * @param string $hook   Hook of the run.
+	 * @param bool   $on     Whether the run must exist.
+	 * @param string $option Option that remembers the last check of the queue.
+	 * @return void
+	 */
+	private static function keep( $hook, $on, $option ) {
 		if ( ! function_exists( 'as_schedule_recurring_action' ) ) {
-			$next = wp_next_scheduled( self::CRON );
+			$next = wp_next_scheduled( $hook );
 			if ( $on && ! $next ) {
-				wp_schedule_event( time() + 300, 'hourly', self::CRON );
+				wp_schedule_event( time() + 300, 'hourly', $hook );
 			} elseif ( ! $on && $next ) {
-				wp_clear_scheduled_hook( self::CRON );
+				wp_clear_scheduled_hook( $hook );
 			}
 			return;
 		}
@@ -89,21 +101,21 @@ class WC_Frenet_Tracking {
 			return;
 		}
 		$state = $on ? 'on' : 'off';
-		$last  = get_option( self::SCHEDULE );
+		$last  = get_option( $option );
 		if ( is_array( $last ) && ( $last['state'] ?? '' ) === $state && (int) ( $last['time'] ?? 0 ) > time() - HOUR_IN_SECONDS ) {
 			return;
 		}
-		if ( wp_next_scheduled( self::CRON ) ) {
-			wp_clear_scheduled_hook( self::CRON );
+		if ( wp_next_scheduled( $hook ) ) {
+			wp_clear_scheduled_hook( $hook );
 		}
-		$has = as_has_scheduled_action( self::CRON, array(), self::GROUP );
+		$has = as_has_scheduled_action( $hook, array(), self::GROUP );
 		if ( $on && ! $has ) {
-			as_schedule_recurring_action( time(), HOUR_IN_SECONDS, self::CRON, array(), self::GROUP );
+			as_schedule_recurring_action( time(), HOUR_IN_SECONDS, $hook, array(), self::GROUP );
 		} elseif ( ! $on && $has ) {
-			as_unschedule_all_actions( self::CRON, array(), self::GROUP );
+			as_unschedule_all_actions( $hook, array(), self::GROUP );
 		}
 		update_option(
-			self::SCHEDULE,
+			$option,
 			array(
 				'state' => $state,
 				'time'  => time(),
@@ -527,25 +539,25 @@ class WC_Frenet_Tracking {
 	 * @return array{orders: array<int, WC_Order>, total: int}
 	 */
 	public static function open_orders( $limit = self::BATCH, $offset = 0 ) {
-		$found = wc_get_orders(
+		$found = WC_Frenet_Order_Query::find(
 			array(
-				'limit'      => (int) $limit,
-				'offset'     => (int) $offset,
-				'paginate'   => true,
-				'status'     => WC_Frenet_Status_Flow::open_statuses(),
-				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- indexed lookups of orders with a code whose package has not ended.
-					'relation' => 'AND',
-					array(
-						'key'     => '_frenet_tracking_code',
-						'compare' => 'EXISTS',
-					),
-					array(
-						'key'     => self::DONE,
-						'compare' => 'NOT EXISTS',
-					),
+				'limit'    => (int) $limit,
+				'offset'   => (int) $offset,
+				'paginate' => true,
+				'status'   => WC_Frenet_Status_Flow::open_statuses(),
+				'orderby'  => 'date ID',
+				'order'    => 'ASC',
+			),
+			array(
+				'relation' => 'AND',
+				array(
+					'key'     => '_frenet_tracking_code',
+					'compare' => 'EXISTS',
 				),
-				'orderby'    => 'date ID',
-				'order'      => 'ASC',
+				array(
+					'key'     => self::DONE,
+					'compare' => 'NOT EXISTS',
+				),
 			)
 		);
 		return array(

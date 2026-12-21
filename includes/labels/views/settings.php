@@ -318,6 +318,8 @@ if ( $frenet_left ) :
 	$frenet_flow_from   = WC_Frenet_Order_Statuses::sources();
 	$frenet_flow_entry  = 'wc-' . WC_Frenet_Status_Flow::entry();
 	$frenet_flow_exit   = 'wc-' . WC_Frenet_Status_Flow::exit_status();
+	$frenet_flow_done   = WC_Frenet_Status_Flow::completion();
+	$frenet_flow_done   = '' === $frenet_flow_done ? '' : 'wc-' . $frenet_flow_done;
 	$frenet_flow_manual = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
 	?>
 	<?php if ( ! WC_Frenet_Order_Statuses::imported() ) : ?>
@@ -354,6 +356,23 @@ if ( $frenet_left ) :
 			<?php endforeach; ?>
 		</select>
 		<p id="frenet-flow-exit-help" class="description"><?php esc_html_e( 'When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status. "On hold" and "Processing" are not offered: the order is not finished there.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-completion"><?php esc_html_e( 'Completion status', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-flow-completion" name="frenet_labels[flow_completion]" aria-describedby="frenet-flow-completion-help">
+			<option value=""><?php esc_html_e( 'None: the order ends in the exit status', 'woo-shipping-gateway' ); ?></option>
+			<?php foreach ( WC_Frenet_Status_Flow::completion_options() as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_done, $frenet_slug ); ?> <?php disabled( $frenet_flow_exit, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<p id="frenet-flow-completion-help" class="description"><?php esc_html_e( 'After the exit status, the order goes on to this status. Use it when the exit is not the end of the order, for example exit "Delivered" and completion "Completed": the customer gets the e-mail of each one.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-completion-days"><?php esc_html_e( 'Complete after (days)', 'woo-shipping-gateway' ); ?></label>
+		<input type="number" id="frenet-flow-completion-days" class="small-text" name="frenet_labels[flow_completion_days]" value="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::completion_days() ); ?>" min="0" max="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::MAX_DAYS ); ?>" step="1" inputmode="numeric" aria-describedby="frenet-flow-completion-days-help">
+		<p id="frenet-flow-completion-days-help" class="description"><?php esc_html_e( 'Days counted from the delivery. 0 completes the order right away; with more days, the order is completed within the hour after the days are over, even with the hourly tracking check off.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-return-days"><?php esc_html_e( 'Return period (days)', 'woo-shipping-gateway' ); ?></label>
+		<input type="number" id="frenet-flow-return-days" class="small-text" name="frenet_labels[flow_return_days]" value="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::return_days() ); ?>" min="0" max="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::MAX_DAYS ); ?>" step="1" inputmode="numeric" aria-describedby="frenet-flow-return-days-help">
+		<p id="frenet-flow-return-days-help" class="description"><?php esc_html_e( 'For these days after the delivery the tracking is still checked. When the carrier reports a return on the same tracking code, the order goes to "Returning", even if it was already completed, and is no longer completed by Frenet. The Brazilian Consumer Defense Code (art. 49) gives 7 days to withdraw from an online purchase, counted from the receipt. 0 turns it off.', 'woo-shipping-gateway' ); ?></p>
 
 		<p class="frenet-field"><?php esc_html_e( 'Frenet statuses', 'woo-shipping-gateway' ); ?></p>
 		<?php

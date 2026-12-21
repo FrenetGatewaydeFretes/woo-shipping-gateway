@@ -1613,6 +1613,18 @@
 		} );
 	}
 
+	var flowDone = document.getElementById( 'frenet-flow-completion' );
+	if ( flowExit && flowDone ) {
+		flowExit.addEventListener( 'change', function () {
+			Array.prototype.forEach.call( flowDone.options, function ( option ) {
+				option.disabled = '' !== option.value && option.value === flowExit.value;
+			} );
+			if ( flowDone.selectedOptions[ 0 ] && flowDone.selectedOptions[ 0 ].disabled ) {
+				flowDone.value = '';
+			}
+		} );
+	}
+
 	var mac = /mac|iphone|ipad|ipod/i.test( ( navigator.userAgentData && navigator.userAgentData.platform ) || navigator.platform || '' );
 	document.querySelectorAll( '[data-frenet-copy]' ).forEach( function ( button ) {
 		var label = button.textContent;
