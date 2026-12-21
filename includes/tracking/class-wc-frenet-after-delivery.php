@@ -20,6 +20,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class WC_Frenet_After_Delivery {
 
+	const CRON         = 'woocommerce_frenet_after_delivery';
+	const SCHEDULE     = 'woocommerce_frenet_after_delivery_schedule';
 	const DELIVERED_AT = '_frenet_delivered_at';
 	const COMPLETE_AT  = '_frenet_complete_at';
 	const RETURN_UNTIL = '_frenet_return_until';
@@ -28,6 +30,29 @@ class WC_Frenet_After_Delivery {
 	const CHECK_EVERY  = 21600;
 	const BATCH        = 50;
 	const SCAN         = 1000;
+
+	/**
+	 * Hooks.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_action( self::CRON, array( __CLASS__, 'run' ) );
+	}
+
+	/**
+	 * Hourly run of its own (scheduled while the automatic status is on, whatever the hourly tracking check): the step
+	 * after the delivery, logged when it did something.
+	 *
+	 * @return array{completed: int, checked: int, closed: int}
+	 */
+	public static function run() {
+		$out = self::cron();
+		if ( $out['completed'] + $out['checked'] + $out['closed'] > 0 ) {
+			WC_Frenet_Labels_Api::log( sprintf( 'After the delivery: %d orders completed, %d checked in the return period, %d return periods closed.', $out['completed'], $out['checked'], $out['closed'] ) );
+		}
+		return $out;
+	}
 
 	/**
 	 * Days after the delivery before the order goes to the completion status (0: right away).
@@ -178,7 +203,7 @@ class WC_Frenet_After_Delivery {
 	}
 
 	/**
-	 * Hourly run, after the tracking check: completes the orders whose day came, checks the tracking of the orders in
+	 * Step after the delivery: completes the orders whose day came, checks the tracking of the orders in
 	 * their return period (each one at most every CHECK_EVERY seconds) and closes the return periods that ended.
 	 *
 	 * @return array{completed: int, checked: int, closed: int}

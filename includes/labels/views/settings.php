@@ -368,7 +368,7 @@ if ( $frenet_left ) :
 
 		<label class="frenet-field" for="frenet-flow-completion-days"><?php esc_html_e( 'Complete after (days)', 'woo-shipping-gateway' ); ?></label>
 		<input type="number" id="frenet-flow-completion-days" class="small-text" name="frenet_labels[flow_completion_days]" value="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::completion_days() ); ?>" min="0" max="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::MAX_DAYS ); ?>" step="1" inputmode="numeric" aria-describedby="frenet-flow-completion-days-help">
-		<p id="frenet-flow-completion-days-help" class="description"><?php esc_html_e( 'Days counted from the delivery. 0 completes the order right away; with more days, the hourly tracking check completes it when the days are over.', 'woo-shipping-gateway' ); ?></p>
+		<p id="frenet-flow-completion-days-help" class="description"><?php esc_html_e( 'Days counted from the delivery. 0 completes the order right away; with more days, the order is completed within the hour after the days are over, even with the hourly tracking check off.', 'woo-shipping-gateway' ); ?></p>
 
 		<label class="frenet-field" for="frenet-flow-return-days"><?php esc_html_e( 'Return period (days)', 'woo-shipping-gateway' ); ?></label>
 		<input type="number" id="frenet-flow-return-days" class="small-text" name="frenet_labels[flow_return_days]" value="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::return_days() ); ?>" min="0" max="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::MAX_DAYS ); ?>" step="1" inputmode="numeric" aria-describedby="frenet-flow-return-days-help">
