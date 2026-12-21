@@ -115,6 +115,8 @@ class WC_Frenet_Labels_Settings {
 			'tracking_email'        => 'yes',
 			'flow_entry'            => '',
 			'flow_exit'             => '',
+			'flow_completion'       => '',
+			'flow_completion_days'  => '0',
 			'flow_disabled'         => '',
 			'flow_manual'           => '',
 			'flow_names'            => '',
@@ -226,9 +228,9 @@ class WC_Frenet_Labels_Settings {
 	}
 
 	/**
-	 * Status flow fields of the settings form: entry and exit statuses among the ones offered, the Frenet statuses
-	 * turned off (the ones not ticked), the ones set to "Manual" and the names given to them. Without the flow fields in
-	 * the form nothing changes.
+	 * Status flow fields of the settings form: entry, exit and completion statuses among the ones offered, the days
+	 * before the completion, the Frenet statuses turned off (the ones not ticked), the ones set to "Manual" and the
+	 * names given to them. Without the flow fields in the form nothing changes.
 	 *
 	 * @param array<string, mixed>  $input   Raw form values.
 	 * @param array<string, string> $current Settings being saved.
@@ -242,6 +244,8 @@ class WC_Frenet_Labels_Settings {
 		$entry = isset( WC_Frenet_Status_Flow::entry_options()[ $entry ] ) ? WC_Frenet_Order_Statuses::without_prefix( $entry ) : $current['flow_entry'];
 		$exit  = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
 		$exit  = isset( WC_Frenet_Status_Flow::exit_options()[ $exit ] ) && 'wc-' . $entry !== $exit ? WC_Frenet_Order_Statuses::without_prefix( $exit ) : $current['flow_exit'];
+		$done  = 'wc-' . WC_Frenet_Status_Flow::bare( (string) ( $input['flow_completion'] ?? '' ) );
+		$done  = isset( WC_Frenet_Status_Flow::completion_options()[ $done ] ) && ! in_array( $done, array( 'wc-' . $entry, 'wc-' . $exit ), true ) ? WC_Frenet_Order_Statuses::without_prefix( $done ) : '';
 		$on    = array_map( array( 'WC_Frenet_Order_Statuses', 'with_prefix' ), array_map( 'sanitize_key', array_keys( array_filter( (array) ( $input['flow_on'] ?? array() ) ) ) ) );
 		$off   = array_diff( WC_Frenet_Order_Statuses::optional(), $on );
 		$modes = (array) ( $input['flow_mode'] ?? array() );
@@ -252,11 +256,13 @@ class WC_Frenet_Labels_Settings {
 			}
 		}
 		return array(
-			'flow_entry'    => $entry,
-			'flow_exit'     => $exit,
-			'flow_disabled' => implode( ',', array_map( array( 'WC_Frenet_Status_Flow', 'bare' ), $off ) ),
-			'flow_manual'   => implode( ',', $hand ),
-			'flow_names'    => self::flow_names_input( (array) ( $input['flow_name'] ?? array() ) ),
+			'flow_entry'           => $entry,
+			'flow_exit'            => $exit,
+			'flow_completion'      => $done,
+			'flow_completion_days' => (string) WC_Frenet_After_Delivery::days( $input['flow_completion_days'] ?? $current['flow_completion_days'] ),
+			'flow_disabled'        => implode( ',', array_map( array( 'WC_Frenet_Status_Flow', 'bare' ), $off ) ),
+			'flow_manual'          => implode( ',', $hand ),
+			'flow_names'           => self::flow_names_input( (array) ( $input['flow_name'] ?? array() ) ),
 		);
 	}
 

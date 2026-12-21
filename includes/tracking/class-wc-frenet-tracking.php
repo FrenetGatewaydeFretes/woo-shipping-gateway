@@ -616,8 +616,12 @@ class WC_Frenet_Tracking {
 			$out = self::sync_batch( 0, self::BATCH );
 		}
 		update_option( self::CURSOR, $out['done'] ? 0 : $out['offset'], false );
+		$after = WC_Frenet_After_Delivery::cron();
 		WC_Frenet_Order_Statuses::refresh_kept();
 		WC_Frenet_Labels_Api::log( sprintf( 'Tracking sync: %d synced, %d status changes, %d without events yet, %d errors.', $out['synced'], $out['changed'], $out['pending'], $out['errors'] ), $out['errors'] ? 'warning' : 'info' );
+		if ( $after['completed'] > 0 ) {
+			WC_Frenet_Labels_Api::log( sprintf( 'After the delivery: %d orders completed.', $after['completed'] ) );
+		}
 		return $out;
 	}
 
