@@ -3463,3 +3463,43 @@ msgstr ""
 #: includes/tracking/class-wc-frenet-tracking-account.php
 msgid "(opens Rastreio Frenet in a new tab)"
 msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Completion status"
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "None: the order ends in the exit status"
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "After the exit status, the order goes on to this status. Use it when the exit is not the end of the order, for example exit \"Delivered\" and completion \"Completed\": the customer gets the e-mail of each one."
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Complete after (days)"
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Days counted from the delivery. 0 completes the order right away; with more days, the hourly tracking check completes it when the days are over."
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "Return period (days)"
+msgstr ""
+
+#: includes/labels/views/settings.php
+msgid "For these days after the delivery the tracking is still checked. When the carrier reports a return on the same tracking code, the order goes to \"Returning\", even if it was already completed, and is no longer completed by Frenet. The Brazilian Consumer Defense Code (art. 49) gives 7 days to withdraw from an online purchase, counted from the receipt. 0 turns it off."
+msgstr ""
+
+#: includes/tracking/class-wc-frenet-after-delivery.php
+msgid "Order completed after the delivery."
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/tracking/class-wc-frenet-after-delivery.php
+#, php-format
+msgid "Order completed %d day after the delivery."
+msgid_plural "Order completed %d days after the delivery."
+msgstr[0] ""
+msgstr[1] ""
