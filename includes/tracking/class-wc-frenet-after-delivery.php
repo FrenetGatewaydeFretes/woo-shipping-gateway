@@ -15,9 +15,10 @@ defined( 'ABSPATH' ) || exit;
  * is no longer completed.
  *
  * Order meta (HPOS-safe, always through WC_Order):
- *   _frenet_delivered_at   when the package was delivered (date of the delivery event, else when the flow saw it)
- *   _frenet_complete_at    when the order goes from the exit status to the completion status
- *   _frenet_return_until   until when a return reported by the tracking moves the order to "Returning"
+ *   _frenet_delivered_at    when the package was delivered (date of the delivery event, else when the flow saw it)
+ *   _frenet_complete_at     when the order goes from the exit status to the completion status
+ *   _frenet_return_until    until when a return reported by the tracking moves the order to "Returning"
+ *   _frenet_return_checked when the tracking was last checked during the return period
  */
 class WC_Frenet_After_Delivery {
 
@@ -26,11 +27,11 @@ class WC_Frenet_After_Delivery {
 	const DELIVERED_AT = '_frenet_delivered_at';
 	const COMPLETE_AT  = '_frenet_complete_at';
 	const RETURN_UNTIL = '_frenet_return_until';
+	const CHECKED_AT   = '_frenet_return_checked';
 	const MAX_DAYS     = 90;
 	const RETURN_DAYS  = 7;
 	const CHECK_EVERY  = 21600;
 	const BATCH        = 50;
-	const SCAN         = 1000;
 
 	/**
 	 * Hooks.
@@ -121,11 +122,13 @@ class WC_Frenet_After_Delivery {
 		$order->update_meta_data( self::DELIVERED_AT, (string) $at );
 		$order->delete_meta_data( self::COMPLETE_AT );
 		$order->delete_meta_data( self::RETURN_UNTIL );
+		$order->delete_meta_data( self::CHECKED_AT );
 		if ( '' !== WC_Frenet_Status_Flow::completion() && $days > 0 ) {
 			$order->update_meta_data( self::COMPLETE_AT, (string) ( $at + $days * DAY_IN_SECONDS ) );
 		}
 		if ( $back > 0 && self::returns_on() && $at + $back * DAY_IN_SECONDS > $now ) {
 			$order->update_meta_data( self::RETURN_UNTIL, (string) ( $at + $back * DAY_IN_SECONDS ) );
+			$order->update_meta_data( self::CHECKED_AT, (string) $now );
 		}
 		$order->save();
 		if ( '' !== WC_Frenet_Status_Flow::completion() && ( 0 === $days || $at + $days * DAY_IN_SECONDS <= $now ) ) {
@@ -209,12 +212,14 @@ class WC_Frenet_After_Delivery {
 	public static function stop( WC_Order $order ) {
 		$order->delete_meta_data( self::COMPLETE_AT );
 		$order->delete_meta_data( self::RETURN_UNTIL );
+		$order->delete_meta_data( self::CHECKED_AT );
 		$order->save();
 	}
 
 	/**
-	 * Step after the delivery: completes the orders whose day came, checks the tracking of the orders in
-	 * their return period (each one at most every CHECK_EVERY seconds) and closes the return periods that ended.
+	 * Step after the delivery: completes the orders whose day came, checks the tracking of the orders in their return
+	 * period (each one at most every CHECK_EVERY seconds, the ones checked longest ago first) and closes the return
+	 * periods that ended. BATCH orders at most of each.
 	 *
 	 * @return array{completed: int, checked: int, closed: int}
 	 */
@@ -228,22 +233,23 @@ class WC_Frenet_After_Delivery {
 			return $out;
 		}
 		$now = time();
-		foreach ( self::orders( self::COMPLETE_AT, '<=', $now, self::BATCH ) as $order ) {
+		foreach ( self::orders( array( self::clause( self::COMPLETE_AT, '<=', $now ) ) ) as $order ) {
 			$out['completed'] += self::complete( $order ) ? 1 : 0;
 		}
-		foreach ( self::returns_on() ? self::orders( self::RETURN_UNTIL, '>', $now, self::SCAN ) : array() as $order ) {
-			if ( $out['checked'] >= self::BATCH ) {
-				break;
-			}
-			$last = get_transient( WC_Frenet_Tracking::CHECKED . $order->get_id() );
-			if ( is_array( $last ) && (int) ( $last['time'] ?? 0 ) > $now - self::CHECK_EVERY ) {
-				continue;
-			}
+		$due = array(
+			'relation' => 'AND',
+			self::clause( self::RETURN_UNTIL, '>', $now ),
+			'checked'  => self::clause( self::CHECKED_AT, '<=', $now - self::CHECK_EVERY ),
+		);
+		foreach ( self::returns_on() ? self::orders( $due, array( 'checked' => 'ASC' ) ) : array() as $order ) {
+			$order->update_meta_data( self::CHECKED_AT, (string) $now );
+			$order->save();
 			WC_Frenet_Tracking::sync( $order );
 			++$out['checked'];
 		}
-		foreach ( self::orders( self::RETURN_UNTIL, '<=', $now, self::BATCH ) as $order ) {
+		foreach ( self::orders( array( self::clause( self::RETURN_UNTIL, '<=', $now ) ) ) as $order ) {
 			$order->delete_meta_data( self::RETURN_UNTIL );
+			$order->delete_meta_data( self::CHECKED_AT );
 			$order->save();
 			++$out['closed'];
 		}
@@ -251,32 +257,40 @@ class WC_Frenet_After_Delivery {
 	}
 
 	/**
-	 * Orders whose meta compares as given to a time, oldest first.
+	 * Meta condition comparing a time saved in the order to a time.
 	 *
 	 * @param string $key     Meta key.
 	 * @param string $compare Comparison.
 	 * @param int    $time    Time.
-	 * @param int    $limit   Max orders.
+	 * @return array{key: string, value: int, compare: string, type: string}
+	 */
+	private static function clause( $key, $compare, $time ) {
+		return array(
+			'key'     => $key,
+			'value'   => (int) $time,
+			'compare' => $compare,
+			'type'    => 'NUMERIC',
+		);
+	}
+
+	/**
+	 * BATCH orders matching the meta conditions, oldest first unless an order is given.
+	 *
+	 * @param array<int|string, mixed>     $meta    Meta conditions, as in "meta_query".
+	 * @param string|array<string, string> $orderby Order of the orders.
 	 * @return array<int, WC_Order>
 	 */
-	private static function orders( $key, $compare, $time, $limit ) {
+	private static function orders( array $meta, $orderby = 'date ID' ) {
 		return array_filter(
 			(array) WC_Frenet_Order_Query::find(
 				array(
-					'limit'   => (int) $limit,
+					'limit'   => self::BATCH,
 					'type'    => 'shop_order',
 					'status'  => array_keys( wc_get_order_statuses() ),
-					'orderby' => 'date ID',
+					'orderby' => $orderby,
 					'order'   => 'ASC',
 				),
-				array(
-					array(
-						'key'     => $key,
-						'value'   => (int) $time,
-						'compare' => $compare,
-						'type'    => 'NUMERIC',
-					),
-				)
+				$meta
 			),
 			function ( $order ) {
 				return $order instanceof WC_Order;
