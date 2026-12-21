@@ -226,21 +226,21 @@ class WC_Frenet_After_Delivery {
 	 */
 	private static function orders( $key, $compare, $time, $limit ) {
 		return array_filter(
-			(array) wc_get_orders(
+			(array) WC_Frenet_Order_Query::find(
 				array(
-					'limit'      => (int) $limit,
-					'type'       => 'shop_order',
-					'status'     => array_keys( wc_get_order_statuses() ),
-					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- orders waiting for a step after the delivery.
-						array(
-							'key'     => $key,
-							'value'   => (int) $time,
-							'compare' => $compare,
-							'type'    => 'NUMERIC',
-						),
+					'limit'   => (int) $limit,
+					'type'    => 'shop_order',
+					'status'  => array_keys( wc_get_order_statuses() ),
+					'orderby' => 'date ID',
+					'order'   => 'ASC',
+				),
+				array(
+					array(
+						'key'     => $key,
+						'value'   => (int) $time,
+						'compare' => $compare,
+						'type'    => 'NUMERIC',
 					),
-					'orderby'    => 'date ID',
-					'order'      => 'ASC',
 				)
 			),
 			function ( $order ) {

@@ -527,25 +527,25 @@ class WC_Frenet_Tracking {
 	 * @return array{orders: array<int, WC_Order>, total: int}
 	 */
 	public static function open_orders( $limit = self::BATCH, $offset = 0 ) {
-		$found = wc_get_orders(
+		$found = WC_Frenet_Order_Query::find(
 			array(
-				'limit'      => (int) $limit,
-				'offset'     => (int) $offset,
-				'paginate'   => true,
-				'status'     => WC_Frenet_Status_Flow::open_statuses(),
-				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- indexed lookups of orders with a code whose package has not ended.
-					'relation' => 'AND',
-					array(
-						'key'     => '_frenet_tracking_code',
-						'compare' => 'EXISTS',
-					),
-					array(
-						'key'     => self::DONE,
-						'compare' => 'NOT EXISTS',
-					),
+				'limit'    => (int) $limit,
+				'offset'   => (int) $offset,
+				'paginate' => true,
+				'status'   => WC_Frenet_Status_Flow::open_statuses(),
+				'orderby'  => 'date ID',
+				'order'    => 'ASC',
+			),
+			array(
+				'relation' => 'AND',
+				array(
+					'key'     => '_frenet_tracking_code',
+					'compare' => 'EXISTS',
 				),
-				'orderby'    => 'date ID',
-				'order'      => 'ASC',
+				array(
+					'key'     => self::DONE,
+					'compare' => 'NOT EXISTS',
+				),
 			)
 		);
 		return array(
