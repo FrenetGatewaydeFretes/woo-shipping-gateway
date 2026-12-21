@@ -4015,8 +4015,8 @@ msgid "Complete after (days)"
 msgstr "Concluir após (dias)"
 
 #: includes/labels/views/settings.php
-msgid "Days counted from the delivery. 0 completes the order right away; with more days, the hourly tracking check completes it when the days are over."
-msgstr "Dias contados a partir da entrega. Com 0, o pedido é concluído na hora; com mais dias, a verificação de rastreio de hora em hora conclui o pedido quando o prazo termina."
+msgid "Days counted from the delivery. 0 completes the order right away; with more days, the order is completed within the hour after the days are over, even with the hourly tracking check off."
+msgstr "Dias contados a partir da entrega. Com 0, o pedido é concluído na hora; com mais dias, ele é concluído em até uma hora depois do fim do prazo, mesmo com a consulta automática de rastreio desligada."
 
 #: includes/labels/views/settings.php
 msgid "Return period (days)"

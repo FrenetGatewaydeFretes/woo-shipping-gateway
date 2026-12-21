@@ -3481,7 +3481,7 @@ msgid "Complete after (days)"
 msgstr ""
 
 #: includes/labels/views/settings.php
-msgid "Days counted from the delivery. 0 completes the order right away; with more days, the hourly tracking check completes it when the days are over."
+msgid "Days counted from the delivery. 0 completes the order right away; with more days, the order is completed within the hour after the days are over, even with the hourly tracking check off."
 msgstr ""
 
 #: includes/labels/views/settings.php
