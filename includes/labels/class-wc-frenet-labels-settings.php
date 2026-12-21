@@ -117,6 +117,7 @@ class WC_Frenet_Labels_Settings {
 			'flow_exit'             => '',
 			'flow_completion'       => '',
 			'flow_completion_days'  => '0',
+			'flow_return_days'      => '7',
 			'flow_disabled'         => '',
 			'flow_manual'           => '',
 			'flow_names'            => '',
@@ -229,8 +230,8 @@ class WC_Frenet_Labels_Settings {
 
 	/**
 	 * Status flow fields of the settings form: entry, exit and completion statuses among the ones offered, the days
-	 * before the completion, the Frenet statuses turned off (the ones not ticked), the ones set to "Manual" and the
-	 * names given to them. Without the flow fields in the form nothing changes.
+	 * before the completion and of the return period, the Frenet statuses turned off (the ones not ticked), the ones set
+	 * to "Manual" and the names given to them. Without the flow fields in the form nothing changes.
 	 *
 	 * @param array<string, mixed>  $input   Raw form values.
 	 * @param array<string, string> $current Settings being saved.
@@ -260,6 +261,7 @@ class WC_Frenet_Labels_Settings {
 			'flow_exit'            => $exit,
 			'flow_completion'      => $done,
 			'flow_completion_days' => (string) WC_Frenet_After_Delivery::days( $input['flow_completion_days'] ?? $current['flow_completion_days'] ),
+			'flow_return_days'     => (string) WC_Frenet_After_Delivery::days( $input['flow_return_days'] ?? $current['flow_return_days'] ),
 			'flow_disabled'        => implode( ',', array_map( array( 'WC_Frenet_Status_Flow', 'bare' ), $off ) ),
 			'flow_manual'          => implode( ',', $hand ),
 			'flow_names'           => self::flow_names_input( (array) ( $input['flow_name'] ?? array() ) ),

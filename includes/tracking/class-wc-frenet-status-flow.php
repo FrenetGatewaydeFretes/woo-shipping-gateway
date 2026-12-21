@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
  * paid, posted) and the tracking events, and ends at the exit status (Completed by default) when Frenet reports the
  * delivery. It only moves orders that are in the entry status or in a Frenet status, never back to an earlier step,
  * skips the statuses turned off, and stops for good on an order whose status someone changed by hand. After the exit
- * status the order can go on to a completion status (WC_Frenet_After_Delivery).
+ * status the order can go on to a completion status (WC_Frenet_After_Delivery), and a return reported during the
+ * return period takes it to "Returning".
  *
  * Order meta (HPOS-safe, always through WC_Order):
  *   _frenet_flow_manual         time the status was changed by hand: the automation leaves the order alone
@@ -357,7 +358,8 @@ class WC_Frenet_Status_Flow {
 	}
 
 	/**
-	 * Moves the order one step of the flow, when the automatic status is on and nobody changed the order by hand.
+	 * Moves the order one step of the flow, when the automatic status is on and nobody changed the order by hand. A
+	 * return during the return period takes the order from the exit or completion status back to "Returning".
 	 *
 	 * @param WC_Order $order  Order.
 	 * @param string   $target Frenet status without "wc-", or "entry".
@@ -366,11 +368,15 @@ class WC_Frenet_Status_Flow {
 	 * @return bool Whether the status changed.
 	 */
 	public static function move( WC_Order $order, $target, $note, $notify = true ) {
-		if ( ! self::on() || self::manual( $order ) || ! self::in_flow( $order ) ) {
+		if ( ! self::on() || self::manual( $order ) ) {
 			return false;
 		}
-		$from = $order->get_status();
-		$to   = self::destination( $from, $target );
+		$from     = $order->get_status();
+		$returned = WC_Frenet_After_Delivery::returned( $order, $target );
+		$to       = $returned ? WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::RETURNING ) : '';
+		if ( ! $returned && self::in_flow( $order ) ) {
+			$to = self::destination( $from, $target );
+		}
 		if ( '' === $to ) {
 			return false;
 		}
@@ -382,7 +388,9 @@ class WC_Frenet_Status_Flow {
 			self::$moving = false;
 			self::$quiet  = false;
 		}
-		if ( self::exit_status() === $to ) {
+		if ( $returned ) {
+			WC_Frenet_After_Delivery::stop( $order );
+		} elseif ( self::exit_status() === $to ) {
 			WC_Frenet_After_Delivery::delivered( $order );
 		}
 		return true;
