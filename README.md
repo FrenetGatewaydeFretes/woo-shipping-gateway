@@ -553,7 +553,7 @@ Notes:
 
 == Changelog ==
 
-= 3.2.0 - 21/12/2026 =
+= 3.2.0 - 22/12/2026 =
 
 * Novo: status da Frenet nos pedidos. Os status das etiquetas e do rastreio (Etiqueta gerada, Aguardando postagem, Postado, Em transporte, Atrasado, Saiu para entrega, Aguardando retirada, Em devolução e Extraviado) podem ser importados para o WooCommerce com um clique, em Frenet > Configurações > Status do pedido (com as etiquetas ligadas), cada um com o seu e-mail. Na mesma tela, escolha o status de entrada e o de saída do fluxo e ligue ou desligue cada status. O pedido anda sozinho com a etiqueta e o rastreio, e uma alteração manual de status desliga a automação naquele pedido.
 * Novo: status de conclusão do pedido. Em Frenet > Configurações > Status do pedido, escolha para onde o pedido vai depois do status de saída, quando a saída não é o fim do pedido (por exemplo, saída Entregue e conclusão Concluído, com o e-mail de cada um), na hora ou alguns dias depois da entrega ("Concluir após (dias)"). Padrão: Nenhum, o pedido termina no status de saída. Novo também o prazo de devolução (padrão: 7 dias, o prazo de arrependimento do Código de Defesa do Consumidor): nesses dias depois da entrega, o rastreio continua sendo consultado, e uma devolução registrada no mesmo código de rastreio leva o pedido para Em devolução, mesmo que ele já tenha sido concluído.
