@@ -25,7 +25,11 @@ function wc_frenet_uninstall_site() {
 		'woocommerce_frenet_tracking_schedule',
 		'woocommerce_frenet_after_delivery_schedule',
 		'woocommerce_frenet_checkout_fields_seen',
+		'woocommerce_frenet_tracking_settings',
 	);
+	foreach ( array( 'label', 'awaiting', 'posted', 'transit', 'delayed', 'delivering', 'pickup', 'delivered', 'returning', 'lost' ) as $status ) {
+		$options[] = 'woocommerce_frenet_status_frenet_' . $status . '_settings';
+	}
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
