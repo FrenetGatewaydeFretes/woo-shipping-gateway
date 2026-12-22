@@ -3577,8 +3577,8 @@ msgstr ""
 
 #: includes/labels/views/settings.php:302
 #: includes/tracking/class-wc-frenet-tracking-admin.php:48
-msgid "Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand."
-msgstr "Alterar o status de um pedido manualmente desliga a automação nesse pedido: a partir daí, todas as mudanças de status dele são feitas manualmente."
+msgid "Changing the status of an order by hand, or with a rule of another plugin, stops the automation on that order: from then on, every status change of that order is made by hand."
+msgstr "Alterar o status de um pedido manualmente, ou por uma regra de outro plugin, desliga a automação nesse pedido: a partir daí, todas as mudanças de status dele são feitas manualmente."
 
 #: includes/labels/views/settings.php:319
 msgid "Move the order through the Frenet statuses automatically"
@@ -3712,12 +3712,12 @@ msgid "Frenet label: %s."
 msgstr "Etiqueta Frenet: %s."
 
 #: includes/tracking/class-wc-frenet-status-flow.php:437
-msgid "Frenet automatic status paused on this order: its status was changed by hand. From now on, change it by hand."
-msgstr "Status automático da Frenet pausado neste pedido: o status foi alterado manualmente. Daqui em diante, altere-o manualmente."
+msgid "Frenet automatic status paused on this order: its status was changed outside the Frenet flow (by hand or by another plugin). From now on, change it by hand."
+msgstr "Status automático da Frenet pausado neste pedido: o status foi alterado fora do fluxo da Frenet (manualmente ou por outro plugin). Daqui em diante, altere-o manualmente."
 
 #: includes/tracking/class-wc-frenet-tracking-admin.php:46
-msgid "Frenet automatic status: paused, the status was changed by hand."
-msgstr "Status automático da Frenet: pausado, o status foi alterado manualmente."
+msgid "Frenet automatic status: paused, the status was changed outside the Frenet flow."
+msgstr "Status automático da Frenet: pausado, o status foi alterado fora do fluxo da Frenet."
 
 #: includes/tracking/class-wc-frenet-tracking-admin.php:47
 msgid "Frenet automatic status: on."
@@ -4037,3 +4037,7 @@ msgid "Order completed %d day after the delivery."
 msgid_plural "Order completed %d days after the delivery."
 msgstr[0] "Pedido concluído %d dia após a entrega."
 msgstr[1] "Pedido concluído %d dias após a entrega."
+
+#: includes/labels/views/settings.php
+msgid "The Autocomplete WooCommerce Orders plugin completes every paid order right away (\"All Orders\" mode). Completed orders skip the Frenet statuses and the hourly tracking check, and the customer gets the \"Completed\" e-mail before the package ships. For physical products, set that plugin to \"Virtual Orders\" or \"Virtual & Downloadable Orders\"."
+msgstr "O plugin Autocomplete WooCommerce Orders conclui todo pedido pago na hora (modo \"All Orders\"). Pedidos concluídos não passam pelos status da Frenet nem pela consulta de rastreio a cada hora, e o cliente recebe o e-mail de pedido concluído antes de o pacote sair. Para produtos físicos, configure esse plugin em \"Virtual Orders\" ou \"Virtual & Downloadable Orders\"."
