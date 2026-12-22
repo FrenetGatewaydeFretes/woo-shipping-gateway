@@ -16,7 +16,7 @@ if ( $frenet_ids ) {
 	$frenet_orders = wc_get_orders(
 		array(
 			'limit'   => $frenet_max,
-			'status'  => array( 'wc-processing', 'wc-on-hold' ),
+			'status'  => array_values( array_unique( array_filter( array( 'wc-processing', 'wc-on-hold', 'wc-' . WC_Frenet_Status_Flow::entry(), '' !== WC_Frenet_Labels_Auto::open_status() ? 'wc-' . WC_Frenet_Labels_Auto::open_status() : '' ) ) ) ),
 			'orderby' => 'date',
 			'order'   => 'DESC',
 		)
@@ -32,7 +32,7 @@ foreach ( $frenet_orders as $frenet_order ) {
 ?>
 <p class="frenet-lead"><?php esc_html_e( 'Choose the orders, calculate the freight to compare carriers and create the shipments. Nothing is charged before you confirm.', 'woo-shipping-gateway' ); ?></p>
 <?php if ( WC_Frenet_Labels_Auto::enabled() ) : ?>
-	<div class="notice notice-info inline"><p><strong><?php esc_html_e( 'Automation on:', 'woo-shipping-gateway' ); ?></strong> <?php /* translators: %s: rule */ printf( esc_html__( 'paid orders create their shipment on their own (%s). This screen is for the ones that did not go through or that you want to send by hand.', 'woo-shipping-gateway' ), esc_html( WC_Frenet_Labels_Auto::rule_label() ) ); ?></p></div>
+	<div class="notice notice-info inline"><p><strong><?php esc_html_e( 'Automation on:', 'woo-shipping-gateway' ); ?></strong> <?php /* translators: 1: order status, 2: rule */ printf( esc_html__( 'orders that reach "%1$s" create their shipment on their own (%2$s). This screen is for the ones that did not go through or that you want to send by hand.', 'woo-shipping-gateway' ), esc_html( wc_get_order_status_name( WC_Frenet_Labels_Auto::status() ) ), esc_html( WC_Frenet_Labels_Auto::rule_label() ) ); ?></p></div>
 <?php endif; ?>
 <?php if ( count( $frenet_requested ) > $frenet_max ) : ?>
 	<div class="notice notice-warning inline"><p>
@@ -91,11 +91,10 @@ endif;
 			<?php
 			foreach ( $frenet_rows as $frenet_order ) :
 				$frenet_to     = WC_Frenet_Labels_Payload::recipient( $frenet_order );
-				$frenet_weight = 0.0;
+				$frenet_volume = WC_Frenet_Labels_Payload::volume( $frenet_order );
 				$frenet_count  = 0;
 				foreach ( WC_Frenet_Labels_Payload::items( $frenet_order ) as $frenet_item ) {
-					$frenet_weight += $frenet_item['weight'] * $frenet_item['qty'];
-					$frenet_count  += $frenet_item['qty'];
+					$frenet_count += $frenet_item['qty'];
 				}
 				$frenet_nfe   = WC_Frenet_Labels_Nfe::parse( (string) $frenet_order->get_meta( WC_Frenet_Labels_Nfe::META ) );
 				$frenet_asks  = WC_Frenet_Labels_Auto::product_summary( WC_Frenet_Labels_Auto::product_rules( $frenet_order ) );
@@ -107,7 +106,7 @@ endif;
 					<td><?php echo esc_html( trim( $frenet_to['city'] . ' / ' . $frenet_to['state'], ' /' ) ); ?><br><span class="frenet-muted">CEP <?php echo esc_html( $frenet_to['postcode'] ); ?></span>
 						<?php WC_Frenet_Labels_Admin::view( 'recipient', array( 'to' => $frenet_to ) ); ?>
 					</td>
-					<td><?php echo esc_html( wc_format_localized_decimal( (string) round( $frenet_weight, 3 ) ) ); ?> kg<br><span class="frenet-muted"><?php /* translators: %d: items */ echo esc_html( sprintf( _n( '%d item', '%d items', $frenet_count, 'woo-shipping-gateway' ), $frenet_count ) ); ?></span>
+					<td><?php echo esc_html( wc_format_localized_decimal( (string) round( $frenet_volume['Weight'], 3 ) ) ); ?> kg<br><span class="frenet-muted"><?php echo esc_html( implode( ' × ', array_map( 'wc_format_localized_decimal', array( (string) $frenet_volume['Length'], (string) $frenet_volume['Width'], (string) round( $frenet_volume['Height'], 2 ) ) ) ) ); ?> cm</span><br><span class="frenet-muted"><?php /* translators: %d: items */ echo esc_html( sprintf( _n( '%d item', '%d items', $frenet_count, 'woo-shipping-gateway' ), $frenet_count ) ); ?></span>
 						<?php
 						if ( '' !== $frenet_asks ) :
 							?>

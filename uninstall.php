@@ -18,12 +18,18 @@ function wc_frenet_uninstall_site() {
 	$options = array(
 		'woocommerce_frenet_labels_settings',
 		'woocommerce_frenet_statuses_used',
+		'woocommerce_frenet_statuses_kept',
 		'woocommerce_frenet_labels_nfe_carriers',
 		'woocommerce_frenet_labels_auto_since',
 		'woocommerce_frenet_tracking_cursor',
 		'woocommerce_frenet_tracking_schedule',
+		'woocommerce_frenet_after_delivery_schedule',
 		'woocommerce_frenet_checkout_fields_seen',
+		'woocommerce_frenet_tracking_settings',
 	);
+	foreach ( array( 'label', 'awaiting', 'posted', 'transit', 'delayed', 'delivering', 'pickup', 'delivered', 'returning', 'lost' ) as $status ) {
+		$options[] = 'woocommerce_frenet_status_frenet_' . $status . '_settings';
+	}
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
@@ -47,8 +53,11 @@ function wc_frenet_uninstall_site() {
 			)
 		);
 	}
-	foreach ( array( 'woocommerce_frenet_tracking_sync', 'woocommerce_frenet_labels_poll', 'woocommerce_frenet_labels_recover', 'frenet_labels_auto_create' ) as $hook ) {
+	foreach ( array( 'woocommerce_frenet_tracking_sync', 'woocommerce_frenet_after_delivery', 'woocommerce_frenet_labels_poll', 'woocommerce_frenet_labels_recover', 'frenet_labels_auto_create' ) as $hook ) {
 		wp_unschedule_hook( $hook );
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( $hook );
+		}
 	}
 }
 

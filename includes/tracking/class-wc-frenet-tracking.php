@@ -9,8 +9,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Tracking of Frenet shipments: codes per order (from bought labels or typed by hand), hourly sync
- * with POST /tracking/trackinginfo, automatic order status from the latest event, customer e-mails
- * and bulk import of codes.
+ * with POST /tracking/trackinginfo, the Frenet status flow fed by the latest event (WC_Frenet_Status_Flow),
+ * status e-mails and bulk import of codes.
  *
  * Order meta (HPOS-safe, always through WC_Order):
  *   _frenet_tracking_code    tracking number (also written by the labels service)
@@ -18,6 +18,7 @@ defined( 'ABSPATH' ) || exit;
  *   _frenet_tracking_events  [ [date, location, description, type], ... ] oldest first
  *   _frenet_tracking_url     public tracking page returned by Frenet
  *   _frenet_tracking_synced  timestamp of the last sync that changed something
+ *   _frenet_tracking_done    code whose package reached its end (delivered, returned or lost): no more checks
  *
  * The time of every check is kept apart (transient wc_frenet_tracking_checked_<order id>), so a check
  * that finds nothing new does not save the order.
@@ -29,16 +30,11 @@ class WC_Frenet_Tracking {
 	const SCHEDULE    = 'woocommerce_frenet_tracking_schedule';
 	const BATCH       = 50;
 	const ADMIN_BATCH = 10;
-	const OPEN        = array( 'processing', 'on-hold', 'frenet-transit', 'frenet-pickup' );
 	const CURSOR      = 'woocommerce_frenet_tracking_cursor';
 	const CHECKED     = 'wc_frenet_tracking_checked_';
-
-	/**
-	 * Whether the status change being made must not e-mail the customer.
-	 *
-	 * @var bool
-	 */
-	private static $quiet = false;
+	const DONE        = '_frenet_tracking_done';
+	const ENDED       = array( 'frenet-delivered', 'frenet-returning', 'frenet-lost' );
+	const PUBLIC_PAGE = 'https://rastreio.frenet.com.br/';
 
 	/**
 	 * Hooks.
@@ -51,15 +47,15 @@ class WC_Frenet_Tracking {
 		add_filter( 'woocommerce_email_classes', array( __CLASS__, 'emails' ) );
 		// Slugs only: this runs on plugins_loaded, and translating here would load the text domain too early (WP 6.7+).
 		foreach ( WC_Frenet_Order_Statuses::slugs() as $slug ) {
-			$status = substr( $slug, 3 );
+			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );
 			// WooCommerce loads the mailer on demand: load it when one of our statuses is set.
 			add_action(
 				'woocommerce_order_status_' . $status,
 				function ( $order_id ) use ( $status ) {
-					if ( ! self::$quiet ) {
+					if ( ! WC_Frenet_Status_Flow::quiet() ) {
 						WC()->mailer();
 						/**
-						 * Sends the customer e-mail of a shipping status (WC_Frenet_Email_Status), e.g. wc_frenet_status_email_frenet-delivered.
+						 * Sends the e-mail of a Frenet status (WC_Frenet_Email_Status), e.g. wc_frenet_status_email_frenet-delivered.
 						 *
 						 * @since 3.0.0
 						 * @param int $order_id Order id.
@@ -72,20 +68,32 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Keeps the hourly run in line with the setting (created or removed): an Action Scheduler action when WooCommerce
-	 * ships it, else a WP-Cron event. The Action Scheduler queue is checked at most once an hour or when the setting
-	 * changes.
+	 * Keeps the hourly runs in line with the settings: the tracking check while it is on, the step after the delivery
+	 * while the automatic status is on.
 	 *
 	 * @return void
 	 */
 	public static function schedule() {
-		$on = WC_Frenet_Labels_Settings::on( 'tracking_sync' );
+		self::keep( self::CRON, WC_Frenet_Labels_Settings::on( 'tracking_sync' ), self::SCHEDULE );
+		self::keep( WC_Frenet_After_Delivery::CRON, WC_Frenet_Status_Flow::on(), WC_Frenet_After_Delivery::SCHEDULE );
+	}
+
+	/**
+	 * Creates or removes an hourly run: an Action Scheduler action when WooCommerce ships it, else a WP-Cron event. The
+	 * Action Scheduler queue is checked at most once an hour or when the setting changes.
+	 *
+	 * @param string $hook   Hook of the run.
+	 * @param bool   $on     Whether the run must exist.
+	 * @param string $option Option that remembers the last check of the queue.
+	 * @return void
+	 */
+	private static function keep( $hook, $on, $option ) {
 		if ( ! function_exists( 'as_schedule_recurring_action' ) ) {
-			$next = wp_next_scheduled( self::CRON );
+			$next = wp_next_scheduled( $hook );
 			if ( $on && ! $next ) {
-				wp_schedule_event( time() + 300, 'hourly', self::CRON );
+				wp_schedule_event( time() + 300, 'hourly', $hook );
 			} elseif ( ! $on && $next ) {
-				wp_clear_scheduled_hook( self::CRON );
+				wp_clear_scheduled_hook( $hook );
 			}
 			return;
 		}
@@ -93,21 +101,21 @@ class WC_Frenet_Tracking {
 			return;
 		}
 		$state = $on ? 'on' : 'off';
-		$last  = get_option( self::SCHEDULE );
+		$last  = get_option( $option );
 		if ( is_array( $last ) && ( $last['state'] ?? '' ) === $state && (int) ( $last['time'] ?? 0 ) > time() - HOUR_IN_SECONDS ) {
 			return;
 		}
-		if ( wp_next_scheduled( self::CRON ) ) {
-			wp_clear_scheduled_hook( self::CRON );
+		if ( wp_next_scheduled( $hook ) ) {
+			wp_clear_scheduled_hook( $hook );
 		}
-		$has = as_has_scheduled_action( self::CRON, array(), self::GROUP );
+		$has = as_has_scheduled_action( $hook, array(), self::GROUP );
 		if ( $on && ! $has ) {
-			as_schedule_recurring_action( time(), HOUR_IN_SECONDS, self::CRON, array(), self::GROUP );
+			as_schedule_recurring_action( time(), HOUR_IN_SECONDS, $hook, array(), self::GROUP );
 		} elseif ( ! $on && $has ) {
-			as_unschedule_all_actions( self::CRON, array(), self::GROUP );
+			as_unschedule_all_actions( $hook, array(), self::GROUP );
 		}
 		update_option(
-			self::SCHEDULE,
+			$option,
 			array(
 				'state' => $state,
 				'time'  => time(),
@@ -117,7 +125,8 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Registers the customer e-mails (editable in WooCommerce > Settings > Emails).
+	 * Registers the tracking e-mail and one e-mail per listed Frenet status (editable in WooCommerce > Settings >
+	 * Emails). Only the ones a customer usually waits for start on; "Delayed" goes to the store.
 	 *
 	 * @param array<string, WC_Email> $emails E-mails.
 	 * @return array<string, WC_Email>
@@ -125,11 +134,15 @@ class WC_Frenet_Tracking {
 	public static function emails( $emails ) {
 		require_once __DIR__ . '/emails/class-wc-frenet-email-tracking.php';
 		require_once __DIR__ . '/emails/class-wc-frenet-email-status.php';
-		$emails['WC_Frenet_Email_Tracking']         = new WC_Frenet_Email_Tracking();
-		$emails['WC_Frenet_Email_Status_Transit']   = new WC_Frenet_Email_Status( 'frenet-transit', 'no' );
-		$emails['WC_Frenet_Email_Status_Pickup']    = new WC_Frenet_Email_Status( 'frenet-pickup', 'yes' );
-		$emails['WC_Frenet_Email_Status_Delivered'] = new WC_Frenet_Email_Status( 'frenet-delivered', 'yes' );
-		$emails['WC_Frenet_Email_Status_Returning'] = new WC_Frenet_Email_Status( 'frenet-returning', 'no' );
+		require_once __DIR__ . '/emails/class-wc-frenet-email-timeline.php';
+		$emails['WC_Frenet_Email_Tracking'] = new WC_Frenet_Email_Tracking();
+		foreach ( WC_Frenet_Order_Statuses::listed() as $slug ) {
+			$status = WC_Frenet_Order_Statuses::without_prefix( $slug );
+			$name   = str_replace( 'frenet-', '', $status );
+			require_once __DIR__ . '/emails/statuses/class-wc-frenet-email-status-' . $name . '.php';
+			$class            = 'WC_Frenet_Email_Status_' . ucfirst( $name );
+			$emails[ $class ] = new $class( $status, in_array( $slug, WC_Frenet_Order_Statuses::MAIL_ON, true ) ? 'yes' : 'no' );
+		}
 		return $emails;
 	}
 
@@ -170,6 +183,51 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
+	 * Rastreio Frenet page of the order (https://rastreio.frenet.com.br/{carrier code}/{tracking code}), only while Frenet
+	 * labels are on and the tracking code is the one of a live Frenet label. A code typed by hand or imported (label bought
+	 * elsewhere) has none.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return string
+	 */
+	public static function link( WC_Order $order ) {
+		$code = (string) $order->get_meta( '_frenet_tracking_code' );
+		if ( '' === $code || ! WC_Frenet_Labels_Settings::on( 'enabled' ) || (string) $order->get_meta( '_frenet_label_tracking' ) !== $code || ! WC_Frenet_Labels_Service::has_shipment( $order ) ) {
+			return '';
+		}
+		$carrier = self::carrier_in( (string) $order->get_meta( '_frenet_tracking_url' ), $code );
+		return '' !== $carrier ? self::PUBLIC_PAGE . $carrier . '/' . rawurlencode( $code ) : '';
+	}
+
+	/**
+	 * Carrier code of a Rastreio Frenet address that points to the given tracking code.
+	 *
+	 * @param string $url  Address stored from the label or the tracking check.
+	 * @param string $code Tracking code.
+	 * @return string Carrier code in upper case ('' when the address is not a Rastreio Frenet page of that code).
+	 */
+	public static function carrier_in( $url, $code ) {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || 'https' !== strtolower( (string) ( $parts['scheme'] ?? '' ) ) || wp_parse_url( self::PUBLIC_PAGE, PHP_URL_HOST ) !== strtolower( (string) ( $parts['host'] ?? '' ) ) ) {
+			return '';
+		}
+		return preg_match( '#^/([A-Za-z]{2,10})/' . preg_quote( (string) $code, '#' ) . '/?$#', (string) ( $parts['path'] ?? '' ), $m ) ? strtoupper( $m[1] ) : '';
+	}
+
+	/**
+	 * Whether the tracking page returned by the check replaces the stored one. A Rastreio Frenet page of the code (from
+	 * the label) is never replaced by an address without the carrier, which would drop the link to the customer.
+	 *
+	 * @param string $stored Stored tracking page.
+	 * @param string $url    Tracking page returned by the check.
+	 * @param string $code   Tracking code.
+	 * @return bool
+	 */
+	private static function replaces_url( $stored, $url, $code ) {
+		return '' !== $url && $url !== $stored && ( '' !== self::carrier_in( $url, $code ) || '' === self::carrier_in( $stored, $code ) );
+	}
+
+	/**
 	 * When the current tracking code of the order was last checked with Frenet.
 	 *
 	 * @param WC_Order $order Order.
@@ -193,7 +251,7 @@ class WC_Frenet_Tracking {
 
 	/**
 	 * Saves a tracking code typed by hand or imported. On a new code: clears old events, adds a note,
-	 * e-mails the customer ($notify) and moves Processing orders to In transit (automatic status on),
+	 * e-mails the customer ($notify) and moves the order to In transit through the status flow,
 	 * without the status e-mail when $notify is false.
 	 *
 	 * @param WC_Order $order  Order.
@@ -205,7 +263,7 @@ class WC_Frenet_Tracking {
 		$code = self::clean_code( $code );
 		$old  = (string) $order->get_meta( '_frenet_tracking_code' );
 		if ( '' === $code ) {
-			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced' ) as $key ) {
+			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', self::DONE, WC_Frenet_Order_Statuses::LAST_MILE ) as $key ) {
 				$order->delete_meta_data( $key );
 			}
 			$order->save();
@@ -224,9 +282,12 @@ class WC_Frenet_Tracking {
 		}
 		$order->delete_meta_data( '_frenet_tracking_events' );
 		$order->delete_meta_data( '_frenet_tracking_url' );
+		$order->delete_meta_data( self::DONE );
+		$order->delete_meta_data( WC_Frenet_Order_Statuses::LAST_MILE );
 		/* translators: %s: tracking code */
 		$order->add_order_note( sprintf( __( 'Tracking code added: %s', 'woo-shipping-gateway' ), $code ) );
 		$order->save();
+		WC_Frenet_Status_Flow::move( $order, WC_Frenet_Order_Statuses::without_prefix( WC_Frenet_Order_Statuses::TRANSIT ), __( 'Tracking code added.', 'woo-shipping-gateway' ), $notify );
 		if ( $notify && WC_Frenet_Labels_Settings::on( 'tracking_email' ) ) {
 			WC()->mailer();
 			/**
@@ -236,14 +297,6 @@ class WC_Frenet_Tracking {
 			 * @param int $order_id Order id.
 			 */
 			do_action( 'wc_frenet_tracking_email', $order->get_id() );
-		}
-		if ( WC_Frenet_Labels_Settings::on( 'tracking_status' ) && $order->has_status( 'processing' ) ) {
-			self::$quiet = ! $notify;
-			try {
-				self::change_status( $order, 'frenet-transit', __( 'Tracking code added.', 'woo-shipping-gateway' ) );
-			} finally {
-				self::$quiet = false;
-			}
 		}
 		return $code;
 	}
@@ -284,8 +337,12 @@ class WC_Frenet_Tracking {
 		if ( $dirty ) {
 			$order->update_meta_data( '_frenet_tracking_events', $events );
 		}
-		if ( '' !== $url && $url !== $t['url'] ) {
+		if ( self::replaces_url( $t['url'], $url, $t['code'] ) ) {
 			$order->update_meta_data( '_frenet_tracking_url', $url );
+			$dirty = true;
+		}
+		if ( self::ended( $events ) && $t['code'] !== (string) $order->get_meta( self::DONE ) ) {
+			$order->update_meta_data( self::DONE, $t['code'] );
 			$dirty = true;
 		}
 		if ( $dirty ) {
@@ -293,7 +350,7 @@ class WC_Frenet_Tracking {
 			$order->save();
 		}
 		$changed = false;
-		if ( count( $events ) > count( $t['events'] ) && WC_Frenet_Labels_Settings::on( 'tracking_status' ) ) {
+		if ( count( $events ) > count( $t['events'] ) ) {
 			$changed = self::apply_status( $order, end( $events ) );
 		}
 		return array(
@@ -380,12 +437,13 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Latest event → order status (without "wc-"). Pure: unit tested.
+	 * Latest event → Frenet status (without "wc-"). Pure: unit tested.
 	 *
-	 * Uses the Frenet EventType when present (9 delivered, 3 returned, 18 at the drop-off point,
-	 * 0/1/2/5 moving) and Correios/carrier phrases otherwise. A package going back or delivered to
-	 * the sender is returning, and "não (foi) entregue" is not a delivery. Anything unknown means in
-	 * transit; '' (no change) while the label is not posted yet.
+	 * Uses the Frenet EventType when present (0 posted, 1 in transit, 2 delay, 3 returned, 4 lost,
+	 * 5 out for delivery, 9 delivered, 18 at the drop-off point) and Correios/carrier phrases otherwise.
+	 * A package going back or delivered to the sender is returning, and "não (foi) entregue" is not a
+	 * delivery. Anything unknown means in transit; '' (no change) while the label is not posted yet or
+	 * the package waits at the drop-off point.
 	 *
 	 * @param array<string, string> $event Event.
 	 * @return string
@@ -396,8 +454,14 @@ class WC_Frenet_Tracking {
 		if ( '3' === $type || self::mentions( $text, array( 'ao remetente', 'devolvido', 'devolução', 'devolucao' ) ) ) {
 			return 'frenet-returning';
 		}
+		if ( '4' === $type || self::mentions( $text, array( 'extraviado', 'extravio', 'objeto roubado' ) ) ) {
+			return 'frenet-lost';
+		}
 		if ( '9' === $type ) {
 			return 'frenet-delivered';
+		}
+		if ( '18' === $type ) {
+			return '';
 		}
 		// Correios events before posting ("Etiqueta emitida - Aguardando postagem", "Etiqueta expirada") and of a cancelled
 		// label ("Etiqueta cancelada pelo emissor", EventType 1 like a moving package, validated live 2026-10-28): no change.
@@ -411,6 +475,15 @@ class WC_Frenet_Tracking {
 		}
 		if ( self::mentions( $text, array( 'aguardando retirada', 'disponível para retirada', 'disponivel para retirada' ) ) ) {
 			return 'frenet-pickup';
+		}
+		if ( '5' === $type || self::mentions( $text, array( 'saiu para entrega' ) ) ) {
+			return 'frenet-delivering';
+		}
+		if ( '2' === $type || self::mentions( $text, array( 'atraso', 'atrasado' ) ) ) {
+			return 'frenet-delayed';
+		}
+		if ( '0' === $type || self::mentions( $text, array( 'objeto postado', 'postado após', 'postado depois' ) ) ) {
+			return 'frenet-posted';
 		}
 		return 'frenet-transit';
 	}
@@ -432,58 +505,59 @@ class WC_Frenet_Tracking {
 	}
 
 	/**
-	 * Moves the order to the status of the latest event. Never touches finished or cancelled orders.
+	 * Whether the latest event ends the package's way (delivered, returned or lost): the hourly run stops checking it.
+	 *
+	 * @param array<int, array<string, string>> $events Events, oldest first.
+	 * @return bool
+	 */
+	public static function ended( array $events ) {
+		return $events && in_array( self::status_for_event( end( $events ) ), self::ENDED, true );
+	}
+
+	/**
+	 * Moves the order to the status of the latest event through the status flow.
 	 *
 	 * @param WC_Order              $order Order.
 	 * @param array<string, string> $event Latest event.
 	 * @return bool Whether the status changed.
 	 */
 	private static function apply_status( WC_Order $order, array $event ) {
-		if ( $order->has_status( array( 'cancelled', 'refunded', 'failed', 'completed', 'pending' ) ) ) {
-			return false;
-		}
 		$status = self::status_for_event( $event );
-		if ( '' === $status || $order->has_status( $status ) ) {
+		if ( '' === $status ) {
 			return false;
 		}
 		/* translators: %s: tracking event description */
-		self::change_status( $order, $status, sprintf( __( 'Tracking: %s', 'woo-shipping-gateway' ), $event['description'] ) );
-		return true;
+		return WC_Frenet_Status_Flow::move( $order, $status, sprintf( __( 'Tracking: %s', 'woo-shipping-gateway' ), $event['description'] ) );
 	}
 
 	/**
-	 * Changes the status, making sure the statuses are registered from now on.
-	 *
-	 * @param WC_Order $order  Order.
-	 * @param string   $status Status without "wc-".
-	 * @param string   $note   Order note.
-	 * @return void
-	 */
-	private static function change_status( WC_Order $order, $status, $note ) {
-		if ( ! get_option( WC_Frenet_Order_Statuses::USED ) ) {
-			update_option( WC_Frenet_Order_Statuses::USED, 1, false );
-		}
-		$order->update_status( $status, $note );
-	}
-
-	/**
-	 * One page of the orders with a tracking code that are not finished yet, oldest first.
+	 * One page of the orders with a tracking code that are not finished yet and whose package has not ended, oldest
+	 * first.
 	 *
 	 * @param int $limit  Max orders.
 	 * @param int $offset Orders to skip.
 	 * @return array{orders: array<int, WC_Order>, total: int}
 	 */
 	public static function open_orders( $limit = self::BATCH, $offset = 0 ) {
-		$found = wc_get_orders(
+		$found = WC_Frenet_Order_Query::find(
 			array(
-				'limit'        => (int) $limit,
-				'offset'       => (int) $offset,
-				'paginate'     => true,
-				'status'       => self::OPEN,
-				'meta_key'     => '_frenet_tracking_code', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one indexed lookup of orders with a code.
-				'meta_compare' => 'EXISTS',
-				'orderby'      => 'date ID',
-				'order'        => 'ASC',
+				'limit'    => (int) $limit,
+				'offset'   => (int) $offset,
+				'paginate' => true,
+				'status'   => WC_Frenet_Status_Flow::open_statuses(),
+				'orderby'  => 'date ID',
+				'order'    => 'ASC',
+			),
+			array(
+				'relation' => 'AND',
+				array(
+					'key'     => '_frenet_tracking_code',
+					'compare' => 'EXISTS',
+				),
+				array(
+					'key'     => self::DONE,
+					'compare' => 'NOT EXISTS',
+				),
 			)
 		);
 		return array(
@@ -510,9 +584,10 @@ class WC_Frenet_Tracking {
 			'errors'  => 0,
 		);
 		$open   = 0;
+		$still  = WC_Frenet_Status_Flow::open_statuses();
 		foreach ( $page['orders'] as $order ) {
 			$r     = self::sync( $order );
-			$open += $order->has_status( self::OPEN ) ? 1 : 0;
+			$open += $order->has_status( $still ) && '' === (string) $order->get_meta( self::DONE ) ? 1 : 0;
 			if ( is_wp_error( $r ) ) {
 				++$out['errors'];
 				continue;
@@ -553,6 +628,7 @@ class WC_Frenet_Tracking {
 			$out = self::sync_batch( 0, self::BATCH );
 		}
 		update_option( self::CURSOR, $out['done'] ? 0 : $out['offset'], false );
+		WC_Frenet_Order_Statuses::refresh_kept();
 		WC_Frenet_Labels_Api::log( sprintf( 'Tracking sync: %d synced, %d status changes, %d without events yet, %d errors.', $out['synced'], $out['changed'], $out['pending'], $out['errors'] ), $out['errors'] ? 'warning' : 'info' );
 		return $out;
 	}
