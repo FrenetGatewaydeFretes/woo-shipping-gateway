@@ -43,9 +43,9 @@ class WC_Frenet_Tracking_Admin {
 			return;
 		}
 		$text = $manual
-			? __( 'Frenet automatic status: paused, the status was changed by hand.', 'woo-shipping-gateway' )
+			? __( 'Frenet automatic status: paused, the status was changed outside the Frenet flow.', 'woo-shipping-gateway' )
 			: __( 'Frenet automatic status: on.', 'woo-shipping-gateway' );
-		$tip  = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
+		$tip  = __( 'Changing the status of an order by hand, or with a rule of another plugin, stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
 		echo '<p class="form-field form-field-wide frenet-flow-state">' . esc_html( $text ) . ' ' . wc_help_tip( $tip ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_help_tip() escapes the tip.
 	}
 

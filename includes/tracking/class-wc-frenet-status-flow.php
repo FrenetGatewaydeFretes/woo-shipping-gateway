@@ -32,11 +32,32 @@ class WC_Frenet_Status_Flow {
 	const BACK_TO_ENTRY = 2;
 
 	/**
+	 * Modes of the Autocomplete WooCommerce Orders plugin that complete every paid order at once.
+	 *
+	 * @var array<int, string>
+	 */
+	const AUTOCOMPLETE_ALL = array( 'all', 'paid' );
+
+	/**
 	 * Whether a status change in progress comes from the flow itself.
 	 *
 	 * @var bool
 	 */
 	private static $moving = false;
+
+	/**
+	 * Status the flow is moving an order to (without "wc-"), while it does.
+	 *
+	 * @var string
+	 */
+	private static $target = '';
+
+	/**
+	 * Orders another plugin took out of the status the flow was moving them to, in the same change: order id → status.
+	 *
+	 * @var array<int, string>
+	 */
+	private static $taken = array();
 
 	/**
 	 * Whether the status change in progress must not e-mail the customer.
@@ -84,6 +105,15 @@ class WC_Frenet_Status_Flow {
 	 */
 	public static function on() {
 		return WC_Frenet_Labels_Settings::on( 'tracking_status' );
+	}
+
+	/**
+	 * Whether Autocomplete WooCommerce Orders completes every paid order at once, so it skips the Frenet statuses.
+	 *
+	 * @return bool
+	 */
+	public static function autocompleted() {
+		return defined( 'ACO_PLUGIN_FILE' ) && in_array( (string) get_option( 'wc_silkwave_aco_mode', '' ), self::AUTOCOMPLETE_ALL, true );
 	}
 
 	/**
@@ -381,19 +411,39 @@ class WC_Frenet_Status_Flow {
 			return false;
 		}
 		self::$moving = true;
+		self::$target = $to;
 		self::$quiet  = ! $notify || self::delay_ended( $from, $to );
 		try {
 			$order->update_status( $to, $note );
 		} finally {
 			self::$moving = false;
+			self::$target = '';
 			self::$quiet  = false;
 		}
+		$order = self::reloaded( $order );
 		if ( $returned ) {
 			WC_Frenet_After_Delivery::stop( $order );
 		} elseif ( self::exit_status() === $to ) {
 			WC_Frenet_After_Delivery::delivered( $order );
 		}
 		return true;
+	}
+
+	/**
+	 * The order as saved when another plugin changed its status during the move (the copy in memory still has the
+	 * status the flow gave it), else the order itself.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return WC_Order
+	 */
+	private static function reloaded( WC_Order $order ) {
+		$id = (int) $order->get_id();
+		if ( ! isset( self::$taken[ $id ] ) ) {
+			return $order;
+		}
+		unset( self::$taken[ $id ] );
+		$saved = wc_get_order( $id );
+		return $saved instanceof WC_Order ? $saved : $order;
 	}
 
 	/**
@@ -502,7 +552,8 @@ class WC_Frenet_Status_Flow {
 	/**
 	 * A status change the flow did not make, to or from a Frenet status, is a change by hand: the automation stops on
 	 * that order from now on. Cancelled, refunded, failed or unpaid orders left the flow anyway, and so did an order in
-	 * the exit or completion status with nothing left to wait for after the delivery: no pause note.
+	 * the exit or completion status with nothing left to wait for after the delivery: no pause note. A change another
+	 * plugin makes inside a move of the flow is only noted, so the move goes on with the order as saved.
 	 *
 	 * @param int      $order_id Order id.
 	 * @param string   $from     Previous status without "wc-".
@@ -511,7 +562,13 @@ class WC_Frenet_Status_Flow {
 	 * @return void
 	 */
 	public static function status_changed( $order_id, $from, $to, $order = null ) {
-		if ( self::$moving || ! self::on() ) {
+		if ( self::$moving ) {
+			if ( '' !== self::$target && self::$target === (string) $from ) {
+				self::$taken[ (int) $order_id ] = (string) $to;
+			}
+			return;
+		}
+		if ( ! self::on() ) {
 			return;
 		}
 		if ( ! WC_Frenet_Order_Statuses::is_frenet( (string) $from ) && ! WC_Frenet_Order_Statuses::is_frenet( (string) $to ) ) {
@@ -528,7 +585,7 @@ class WC_Frenet_Status_Flow {
 			return;
 		}
 		$order->update_meta_data( self::MANUAL, (string) time() );
-		$order->add_order_note( __( 'Frenet automatic status paused on this order: its status was changed by hand. From now on, change it by hand.', 'woo-shipping-gateway' ) );
+		$order->add_order_note( __( 'Frenet automatic status paused on this order: its status was changed outside the Frenet flow (by hand or by another plugin). From now on, change it by hand.', 'woo-shipping-gateway' ) );
 		$order->save();
 	}
 

@@ -275,7 +275,7 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 * Na mesma tela, desligue os status que não quiser usar. Um status desligado é pulado: o pedido fica onde está até chegar um status ligado. Ele some das listas quando não houver mais pedidos nele.
 * O pedido nunca volta para uma etapa anterior. Uma etiqueta com pagamento recusado ou cancelada antes da postagem leva o pedido de volta ao status de entrada, e um pacote deixado no ponto de postagem fica em "Aguardando postagem" até a transportadora postá-lo.
 * "Atrasado" só a loja vê: o cliente continua vendo "Em transporte" em Minha conta, e o e-mail desse status vai para a loja.
-* Alterar manualmente o status de um pedido (na tela do pedido ou em massa) desliga a automação nesse pedido: a partir daí, todas as mudanças dele são manuais. A tela do pedido mostra se a automação está ligada ou pausada.
+* Alterar manualmente o status de um pedido (na tela do pedido ou em massa), ou com uma regra de outro plugin, desliga a automação nesse pedido: a partir daí, todas as mudanças dele são manuais. A tela do pedido mostra se a automação está ligada ou pausada.
 * Cada status tem o seu e-mail, ligado, desligado e editado em WooCommerce > Configurações > E-mails. Começam ligados os de Saiu para entrega, Aguardando retirada, Entregue e o de Atrasado (para a loja).
 * Lojas que já usavam os status Em transporte, Aguardando retirada, Em devolução e Entregue (3.1.0 ou anterior), com "Mudar o status do pedido conforme o rastreio" ligado ou desligado, continuam só com esses quatro, como antes, e com Entregue como status de saída. Os novos status ficam desligados até você ligá-los nessa tela.
 * Em devolução e Extraviado não contam como venda nos relatórios do WooCommerce, inclusive no Analytics.
@@ -298,6 +298,15 @@ You should have received a copy of the GNU License along with WooCommerce Frenet
 * Entregue (frenet-delivered) só existe quando ele é o status de saída do fluxo. Com a saída padrão, Concluído, o pedido entregue chega à API e aos webhooks como completed (ou como o slug do status de saída escolhido).
 * Atrasado chega à API e aos webhooks como frenet-delayed, embora o cliente veja "Em transporte" na loja. Se a integração avisa o cliente, trate os dois slugs.
 * Um status desligado ou em Manual não recebe pedidos da Frenet, então uma automação externa ligada ao slug dele não dispara.
+
+= Funciona com plugins de status de pedido (Order Status)? =
+
+* Testamos a Frenet com Custom Order Status Manager for WooCommerce (Bright Plugins), Custom Order Status for WooCommerce (Tyche Softwares), Order Status Rules for WooCommerce e Autocomplete WooCommerce Orders, com e sem HPOS.
+* Os status criados por esses plugins aparecem nos campos de status de entrada, de saída e de conclusão e em "Status que cria o envio". Os status da Frenet aparecem nas listas e nas ações em massa deles, com "(Frenet)" no fim.
+* Se o plugin manda o pedido pago para um status próprio (por exemplo "Em separação"), escolha esse status como status de entrada e em "Status que cria o envio". O fluxo só começa em pedido pago: no Custom Order Status for WooCommerce com HPOS, um pedido levado manualmente para um status desse plugin só conta como pago com a opção geral de status pago dele ligada.
+* Para concluir o pedido depois da entrega, use o status de conclusão da Frenet, e não uma regra de outro plugin que tire o pedido de um status da Frenet. Uma regra assim pausa a automação da Frenet naquele pedido, e uma devolução depois disso não é mais vista. Se a regra mudar o status no mesmo instante em que o pedido chega ao status de saída, a Frenet não conclui o pedido de novo.
+* O Autocomplete WooCommerce Orders no modo "All Orders" conclui o pedido pago na hora: ele não passa pelos status da Frenet, o rastreio automático não o consulta e o cliente recebe o e-mail de pedido concluído antes do envio. A tela de configurações da Frenet avisa quando isso acontece. Para produtos físicos, use o modo "Virtual Orders" ou "Virtual & Downloadable Orders".
+* Não crie status com slug começando por "frenet-": esse prefixo é dos status da Frenet.
 
 = A Frenet é uma transportadora? =
 
@@ -554,6 +563,7 @@ Notes:
 * O rastreio automático para de consultar os pacotes já entregues (depois do prazo de devolução), devolvidos ou extraviados.
 * Lojas que guardam os pedidos no armazenamento antigo do WordPress (sem HPOS): o rastreio automático passa a consultar só os pedidos com código de rastreio e com o pacote ainda a caminho. Antes, consultava também pedidos sem código e pacotes já encerrados.
 * Ao excluir o plugin, as tarefas agendadas da Frenet também saem da fila de ações agendadas do WooCommerce. Antes, elas ficavam lá e falhavam de hora em hora.
+* Plugins de status de pedido: os status criados por eles (testado com Custom Order Status Manager for WooCommerce, Custom Order Status for WooCommerce, Order Status Rules for WooCommerce e Autocomplete WooCommerce Orders) podem ser o status de entrada, de saída, de conclusão e o que cria o envio automático. A tela de configurações da Frenet avisa quando o Autocomplete WooCommerce Orders conclui todo pedido pago na hora, o que tira os pedidos do fluxo da Frenet. A nota de automação pausada diz que o status foi alterado fora do fluxo da Frenet, manualmente ou por outro plugin.
 * A tela de configurações da Frenet cabe na largura do celular. Antes, os cards e o painel "Adicionar saldo" passavam da tela e os textos de ajuda ficavam cortados.
 * O rastreio passa a reconhecer os eventos Postado, Atraso, Saiu para entrega e Extravio. Antes, um objeto extraviado aparecia como Em transporte.
 * No painel, todos os status da Frenet aparecem com "(Frenet)" no fim, para não confundir com os status da loja ou de outros plugins (por exemplo o "Em devolução" de outro plugin de Correios). O cliente continua vendo o nome sem o sufixo.
