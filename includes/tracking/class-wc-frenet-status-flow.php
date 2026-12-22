@@ -32,6 +32,13 @@ class WC_Frenet_Status_Flow {
 	const BACK_TO_ENTRY = 2;
 
 	/**
+	 * Modes of the Autocomplete WooCommerce Orders plugin that complete every paid order at once.
+	 *
+	 * @var array<int, string>
+	 */
+	const AUTOCOMPLETE_ALL = array( 'all', 'paid' );
+
+	/**
 	 * Whether a status change in progress comes from the flow itself.
 	 *
 	 * @var bool
@@ -98,6 +105,15 @@ class WC_Frenet_Status_Flow {
 	 */
 	public static function on() {
 		return WC_Frenet_Labels_Settings::on( 'tracking_status' );
+	}
+
+	/**
+	 * Whether Autocomplete WooCommerce Orders completes every paid order at once, so it skips the Frenet statuses.
+	 *
+	 * @return bool
+	 */
+	public static function autocompleted() {
+		return defined( 'ACO_PLUGIN_FILE' ) && in_array( (string) get_option( 'wc_silkwave_aco_mode', '' ), self::AUTOCOMPLETE_ALL, true );
 	}
 
 	/**
