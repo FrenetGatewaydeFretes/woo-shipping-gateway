@@ -497,14 +497,7 @@ class WC_Frenet_Order_Statuses {
 					'exclude_from_search'       => false,
 					'show_in_admin_all_list'    => true,
 					'show_in_admin_status_list' => true,
-					'label_count'               => array(
-						0          => $label . ' <span class="count">(%s)</span>',
-						1          => $label . ' <span class="count">(%s)</span>',
-						'singular' => $label . ' <span class="count">(%s)</span>',
-						'plural'   => $label . ' <span class="count">(%s)</span>',
-						'context'  => null,
-						'domain'   => null,
-					),
+					'label_count'               => self::label_count( $label ),
 				)
 			);
 		}
@@ -576,16 +569,28 @@ class WC_Frenet_Order_Statuses {
 			if ( $object ) {
 				$name                = self::in_admin( $label );
 				$object->label       = $name;
-				$object->label_count = array(
-					0          => $name . ' <span class="count">(%s)</span>',
-					1          => $name . ' <span class="count">(%s)</span>',
-					'singular' => $name . ' <span class="count">(%s)</span>',
-					'plural'   => $name . ' <span class="count">(%s)</span>',
-					'context'  => null,
-					'domain'   => null,
-				);
+				$object->label_count = self::label_count( $name );
 			}
 		}
+	}
+
+	/**
+	 * Count text of a status for the order list without HPOS, which WordPress runs through sprintf(): a "%" in a name
+	 * given by the merchant stays a "%". Pure: unit tested.
+	 *
+	 * @param string $label Status name.
+	 * @return array{0: string, 1: string, singular: string, plural: string, context: null, domain: null}
+	 */
+	public static function label_count( $label ) {
+		$text = str_replace( '%', '%%', (string) $label ) . ' <span class="count">(%s)</span>';
+		return array(
+			0          => $text,
+			1          => $text,
+			'singular' => $text,
+			'plural'   => $text,
+			'context'  => null,
+			'domain'   => null,
+		);
 	}
 
 	/**
