@@ -585,7 +585,7 @@ class WC_Frenet_Status_Flow {
 			return;
 		}
 		$order->update_meta_data( self::MANUAL, (string) time() );
-		$order->add_order_note( __( 'Frenet automatic status paused on this order: its status was changed by hand. From now on, change it by hand.', 'woo-shipping-gateway' ) );
+		$order->add_order_note( __( 'Frenet automatic status paused on this order: its status was changed outside the Frenet flow (by hand or by another plugin). From now on, change it by hand.', 'woo-shipping-gateway' ) );
 		$order->save();
 	}
 

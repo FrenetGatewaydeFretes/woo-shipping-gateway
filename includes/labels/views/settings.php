@@ -323,7 +323,7 @@ if ( $frenet_left ) :
 	$frenet_flow_exit   = 'wc-' . WC_Frenet_Status_Flow::exit_status();
 	$frenet_flow_done   = WC_Frenet_Status_Flow::completion();
 	$frenet_flow_done   = '' === $frenet_flow_done ? '' : 'wc-' . $frenet_flow_done;
-	$frenet_flow_manual = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
+	$frenet_flow_manual = __( 'Changing the status of an order by hand, or with a rule of another plugin, stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
 	?>
 	<?php if ( ! WC_Frenet_Order_Statuses::imported() ) : ?>
 	<section class="frenet-card" id="frenet-flow-settings">
