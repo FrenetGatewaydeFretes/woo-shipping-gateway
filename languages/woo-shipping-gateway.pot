@@ -3043,7 +3043,7 @@ msgstr ""
 
 #: includes/labels/views/settings.php:302
 #: includes/tracking/class-wc-frenet-tracking-admin.php:48
-msgid "Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand."
+msgid "Changing the status of an order by hand, or with a rule of another plugin, stops the automation on that order: from then on, every status change of that order is made by hand."
 msgstr ""
 
 #: includes/labels/views/settings.php:319
@@ -3178,11 +3178,11 @@ msgid "Frenet label: %s."
 msgstr ""
 
 #: includes/tracking/class-wc-frenet-status-flow.php:437
-msgid "Frenet automatic status paused on this order: its status was changed by hand. From now on, change it by hand."
+msgid "Frenet automatic status paused on this order: its status was changed outside the Frenet flow (by hand or by another plugin). From now on, change it by hand."
 msgstr ""
 
 #: includes/tracking/class-wc-frenet-tracking-admin.php:46
-msgid "Frenet automatic status: paused, the status was changed by hand."
+msgid "Frenet automatic status: paused, the status was changed outside the Frenet flow."
 msgstr ""
 
 #: includes/tracking/class-wc-frenet-tracking-admin.php:47
@@ -3503,3 +3503,7 @@ msgid "Order completed %d day after the delivery."
 msgid_plural "Order completed %d days after the delivery."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/labels/views/settings.php
+msgid "The Autocomplete WooCommerce Orders plugin completes every paid order right away (\"All Orders\" mode). Completed orders skip the Frenet statuses and the hourly tracking check, and the customer gets the \"Completed\" e-mail before the package ships. For physical products, set that plugin to \"Virtual Orders\" or \"Virtual & Downloadable Orders\"."
+msgstr ""

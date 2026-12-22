@@ -19,6 +19,9 @@ $frenet_import  = isset( $_GET['imported'] ) ? (string) sanitize_key( wp_unslash
 <?php if ( isset( $_GET['flow_same'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only. ?>
 	<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'The entry and exit statuses must be different: the exit status was not changed.', 'woo-shipping-gateway' ); ?></p></div>
 <?php endif; ?>
+<?php if ( WC_Frenet_Status_Flow::autocompleted() && ( WC_Frenet_Status_Flow::on() || WC_Frenet_Labels_Settings::on( 'tracking_sync' ) ) ) : ?>
+	<div class="notice notice-warning"><p><?php esc_html_e( 'The Autocomplete WooCommerce Orders plugin completes every paid order right away ("All Orders" mode). Completed orders skip the Frenet statuses and the hourly tracking check, and the customer gets the "Completed" e-mail before the package ships. For physical products, set that plugin to "Virtual Orders" or "Virtual & Downloadable Orders".', 'woo-shipping-gateway' ); ?></p></div>
+<?php endif; ?>
 <?php if ( '1' === $frenet_import ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Frenet statuses imported. In "Order status", choose which ones to use, the entry and exit statuses, and turn on the automatic status.', 'woo-shipping-gateway' ); ?></p></div>
 <?php elseif ( '0' === $frenet_import ) : ?>
@@ -320,7 +323,7 @@ if ( $frenet_left ) :
 	$frenet_flow_exit   = 'wc-' . WC_Frenet_Status_Flow::exit_status();
 	$frenet_flow_done   = WC_Frenet_Status_Flow::completion();
 	$frenet_flow_done   = '' === $frenet_flow_done ? '' : 'wc-' . $frenet_flow_done;
-	$frenet_flow_manual = __( 'Changing the status of an order by hand stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
+	$frenet_flow_manual = __( 'Changing the status of an order by hand, or with a rule of another plugin, stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
 	?>
 	<?php if ( ! WC_Frenet_Order_Statuses::imported() ) : ?>
 	<section class="frenet-card" id="frenet-flow-settings">
