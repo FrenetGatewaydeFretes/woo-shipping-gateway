@@ -4,6 +4,7 @@
  * woocommerce/emails/frenet-status-timeline.php.
  *
  * @package woo-shipping-gateway
+ * @version 3.2.0
  * @var array $steps   Steps: label, icon (address) and state (done, todo or alert); none before the order is posted.
  * @var array $palette Colors: done, todo, alert, text and muted, and tone (dark or white: the icons on the done color).
  */

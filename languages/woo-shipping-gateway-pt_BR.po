@@ -4049,3 +4049,13 @@ msgstr "Código de rastreio da Frenet do pedido, ou null."
 #: includes/tracking/class-wc-frenet-tracking-meta.php
 msgid "Tracking page returned by Frenet for the tracking code, or null."
 msgstr "Página de rastreio devolvida pela Frenet para o código de rastreio, ou null."
+
+#: includes/labels/class-wc-frenet-labels-auto.php
+msgid "the automation was turned off before the shipment was created."
+msgstr "a automação foi desligada antes de o envio ser criado."
+
+#. translators: %s: order status
+#: includes/labels/class-wc-frenet-labels-auto.php
+#, php-format
+msgid "the order went to \"%s\" before the shipment was created. It is queued again if it reaches the status chosen in the settings."
+msgstr "o pedido foi para \"%s\" antes de o envio ser criado. Ele volta para a fila se chegar ao status escolhido nas configurações."

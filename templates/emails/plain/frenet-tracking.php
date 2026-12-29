@@ -3,6 +3,7 @@
  * Tracking code e-mail (plain text), on the layout of the WooCommerce order e-mails.
  *
  * @package woo-shipping-gateway
+ * @version 3.2.0
  * @var WC_Order $order
  * @var string   $email_heading
  * @var string   $tracking_code

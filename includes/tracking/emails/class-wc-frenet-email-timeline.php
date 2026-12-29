@@ -132,7 +132,8 @@ class WC_Frenet_Email_Timeline {
 	}
 
 	/**
-	 * Color of the store's e-mails: the unsaved one while previewing, else the saved one, else WooCommerce's default.
+	 * Color of the store's e-mails: the unsaved one while previewing, else the saved one, else WooCommerce's default;
+	 * only valid hex colors count.
 	 *
 	 * @param string $option   Option of the color.
 	 * @param string $key      Key of the color among WooCommerce's defaults.
@@ -140,8 +141,8 @@ class WC_Frenet_Email_Timeline {
 	 * @return string
 	 */
 	private static function color( $option, $key, $fallback ) {
-		$color = apply_filters( 'woocommerce_is_email_preview', false ) ? (string) get_transient( $option ) : '';
-		$color = '' !== $color ? $color : (string) get_option( $option, '' );
+		$color = apply_filters( 'woocommerce_is_email_preview', false ) ? (string) sanitize_hex_color( (string) get_transient( $option ) ) : '';
+		$color = '' !== $color ? $color : (string) sanitize_hex_color( (string) get_option( $option, '' ) );
 		if ( '' !== $color ) {
 			return $color;
 		}

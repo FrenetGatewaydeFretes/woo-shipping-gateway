@@ -135,7 +135,7 @@ class WC_Frenet_Labels_Auto {
 	 * @return void
 	 */
 	public static function status_changed( $order_id, $from, $to ) {
-		if ( self::status() === (string) $to ) {
+		if ( self::enabled() && self::status() === (string) $to ) {
 			self::schedule( (int) $order_id );
 		}
 	}
@@ -148,7 +148,7 @@ class WC_Frenet_Labels_Auto {
 	 * @return void
 	 */
 	public static function payment_completed( $order_id ) {
-		if ( WC_Frenet_Status_Flow::DEFAULT_IN === self::status() ) {
+		if ( self::enabled() && WC_Frenet_Status_Flow::DEFAULT_IN === self::status() ) {
 			self::schedule( (int) $order_id );
 		}
 	}
@@ -594,10 +594,19 @@ class WC_Frenet_Labels_Auto {
 		if ( self::handled( $order ) ) {
 			return;
 		}
-		if ( ! self::enabled() || ! self::applies( $order ) ) {
-			// Turned off or cancelled meanwhile: nothing to do, and it can be queued again later.
-			$order->delete_meta_data( self::META_QUEUED );
-			$order->save();
+		if ( ! self::enabled() ) {
+			self::dropped( $order, __( 'the automation was turned off before the shipment was created.', 'woo-shipping-gateway' ) );
+			return;
+		}
+		if ( ! self::applies( $order ) ) {
+			self::dropped(
+				$order,
+				sprintf(
+					/* translators: %s: order status */
+					__( 'the order went to "%s" before the shipment was created. It is queued again if it reaches the status chosen in the settings.', 'woo-shipping-gateway' ),
+					wc_get_order_status_name( $order->get_status() )
+				)
+			);
 			return;
 		}
 		$rule = self::rule();
@@ -719,6 +728,20 @@ class WC_Frenet_Labels_Auto {
 			'name'  => (string) $code,
 			'price' => 0.0,
 		);
+	}
+
+	/**
+	 * The queued order no longer qualifies: the order history says why and it can be queued again.
+	 *
+	 * @param WC_Order $order  Order.
+	 * @param string   $reason Reason.
+	 * @return void
+	 */
+	private static function dropped( WC_Order $order, $reason ) {
+		$order->delete_meta_data( self::META_QUEUED );
+		/* translators: %s: reason */
+		$order->add_order_note( sprintf( __( 'Automatic Frenet shipment not created: %s', 'woo-shipping-gateway' ), $reason ) );
+		$order->save();
 	}
 
 	/**
