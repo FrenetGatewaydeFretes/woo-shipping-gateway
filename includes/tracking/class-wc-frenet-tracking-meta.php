@@ -161,23 +161,25 @@ class WC_Frenet_Tracking_Meta {
 	}
 
 	/**
-	 * Queues the backfill of the mirror meta once, after the plugin is updated.
+	 * Queues the backfill of the mirror meta once, after the plugin is updated, and again at most once an hour while it
+	 * is not done, in case the queue lost it.
 	 *
 	 * @return void
 	 */
 	public static function schedule_backfill() {
-		if ( 'done' === get_option( self::STATE ) ) {
+		$state = get_option( self::STATE );
+		if ( 'done' === $state || (int) $state > time() - HOUR_IN_SECONDS ) {
 			return;
 		}
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			if ( did_action( 'action_scheduler_init' ) && ! as_has_scheduled_action( self::HOOK, array(), self::GROUP ) ) {
-				as_enqueue_async_action( self::HOOK, array(), self::GROUP );
+			if ( ! did_action( 'action_scheduler_init' ) ) {
+				return;
 			}
-			return;
-		}
-		if ( ! wp_next_scheduled( self::HOOK ) ) {
+			as_enqueue_async_action( self::HOOK, array(), self::GROUP, true );
+		} elseif ( ! wp_next_scheduled( self::HOOK ) ) {
 			wp_schedule_single_event( time(), self::HOOK );
 		}
+		update_option( self::STATE, time(), true );
 	}
 
 	/**
@@ -199,6 +201,7 @@ class WC_Frenet_Tracking_Meta {
 			update_option( self::STATE, 'done', true );
 			return;
 		}
+		update_option( self::STATE, time(), true );
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
 			as_enqueue_async_action( self::HOOK, array(), self::GROUP );
 			return;
