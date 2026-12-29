@@ -46,7 +46,11 @@ class WC_Frenet_Email_Status extends WC_Email {
 		$this->template_html   = 'emails/frenet-status.php';
 		$this->template_plain  = 'emails/plain/frenet-status.php';
 		$this->template_base   = WOO_FRENET_PATH . 'templates/';
-		$this->placeholders    = array( '{order_number}' => '' );
+		$this->placeholders    = array(
+			'{order_date}'              => '',
+			'{order_number}'            => '',
+			'{order_billing_full_name}' => '',
+		);
 		$this->enabled_default = $enabled_default;
 		add_action( 'wc_frenet_status_email_' . $status, array( $this, 'trigger' ) );
 		add_filter( 'woocommerce_prepare_email_for_preview', array( $this, 'preview' ) );
@@ -193,8 +197,10 @@ class WC_Frenet_Email_Status extends WC_Email {
 			$this->restore_locale();
 			return;
 		}
-		$this->object                         = $order;
-		$this->placeholders['{order_number}'] = $order->get_order_number();
+		$this->object                                    = $order;
+		$this->placeholders['{order_date}']              = wc_format_datetime( $order->get_date_created() );
+		$this->placeholders['{order_number}']            = $order->get_order_number();
+		$this->placeholders['{order_billing_full_name}'] = $order->get_formatted_billing_full_name();
 		if ( $this->customer_email ) {
 			$this->recipient = $order->get_billing_email();
 		}
