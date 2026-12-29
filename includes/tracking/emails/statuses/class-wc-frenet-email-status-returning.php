@@ -1,0 +1,13 @@
+<?php
+/**
+ * E-mail of the "Returning" Frenet status.
+ *
+ * @package woo-shipping-gateway
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * A class of its own, so the WooCommerce e-mail preview tells this e-mail apart from the other statuses.
+ */
+class WC_Frenet_Email_Status_Returning extends WC_Frenet_Email_Status {}

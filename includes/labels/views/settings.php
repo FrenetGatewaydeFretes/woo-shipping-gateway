@@ -11,9 +11,21 @@ $frenet_s       = WC_Frenet_Labels_Settings::all();
 $frenet_store   = WC_Frenet_Labels_Settings::store_token();
 $frenet_saved   = isset( $_GET['saved'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only.
 $frenet_partner = '' !== $frenet_s['partner_token'];
+$frenet_import  = isset( $_GET['imported'] ) ? (string) sanitize_key( wp_unslash( $_GET['imported'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only.
 ?>
 <?php if ( $frenet_saved ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'woo-shipping-gateway' ); ?></p></div>
+<?php endif; ?>
+<?php if ( isset( $_GET['flow_same'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag only. ?>
+	<div class="notice notice-warning is-dismissible"><p><?php esc_html_e( 'The entry and exit statuses must be different: the exit status was not changed.', 'woo-shipping-gateway' ); ?></p></div>
+<?php endif; ?>
+<?php if ( WC_Frenet_Status_Flow::autocompleted() && ( WC_Frenet_Status_Flow::on() || WC_Frenet_Labels_Settings::on( 'tracking_sync' ) ) ) : ?>
+	<div class="notice notice-warning"><p><?php esc_html_e( 'The Autocomplete WooCommerce Orders plugin completes every paid order right away ("All Orders" mode). Completed orders skip the Frenet statuses and the hourly tracking check, and the customer gets the "Completed" e-mail before the package ships. For physical products, set that plugin to "Virtual Orders" or "Virtual & Downloadable Orders".', 'woo-shipping-gateway' ); ?></p></div>
+<?php endif; ?>
+<?php if ( '1' === $frenet_import ) : ?>
+	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Frenet statuses imported. In "Order status", choose which ones to use, the entry and exit statuses, and turn on the automatic status.', 'woo-shipping-gateway' ); ?></p></div>
+<?php elseif ( '0' === $frenet_import ) : ?>
+	<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'The Frenet statuses were not imported: turn on the Frenet labels and connect your account first.', 'woo-shipping-gateway' ); ?></p></div>
 <?php endif; ?>
 <?php
 $frenet_left = WC_Frenet_Labels_Setup::remaining();
@@ -146,10 +158,29 @@ if ( $frenet_left ) :
 
 	<section class="frenet-card" id="frenet-auto-settings">
 		<h2><?php esc_html_e( 'Automation', 'woo-shipping-gateway' ); ?></h2>
-		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[auto_create]" value="1" <?php checked( 'yes', $frenet_s['auto_create'] ); ?> data-frenet-auto-on> <span><?php esc_html_e( 'Create the shipment automatically when an order is paid', 'woo-shipping-gateway' ); ?></span></label>
-		<p class="description"><?php esc_html_e( 'A minute after a paid order with delivery in Brazil comes in, the store quotes it, picks the service by the rule below, creates the shipment and pays it with the wallet (when wallet payment is on). The result goes to the order history and to Create shipment > Notes.', 'woo-shipping-gateway' ); ?></p>
+		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[auto_create]" value="1" <?php checked( 'yes', $frenet_s['auto_create'] ); ?> data-frenet-auto-on> <span><?php esc_html_e( 'Create the shipment automatically', 'woo-shipping-gateway' ); ?></span></label>
+		<p class="description"><?php esc_html_e( 'A minute after an order with delivery in Brazil reaches the status chosen below, the store quotes it, picks the service by the rule below, creates the shipment and pays it with the wallet (when wallet payment is on). The result goes to the order history and to Create shipment > Notes.', 'woo-shipping-gateway' ); ?></p>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[auto_create_consent]" value="1" <?php checked( 'yes', $frenet_s['auto_create_consent'] ); ?> data-frenet-auto-consent> <span><?php esc_html_e( 'I authorise the store to buy labels and debit my Frenet wallet automatically, without confirming each order.', 'woo-shipping-gateway' ); ?></span></label>
 		<p class="description"><?php esc_html_e( 'Without this authorisation the automation stays off. Orders without an NF-e key only go with carriers that accept the DC-e; when none does, nothing is created and the reason stays in Notes.', 'woo-shipping-gateway' ); ?></p>
+		<?php
+		$frenet_auto_status  = 'wc-' . WC_Frenet_Labels_Auto::status();
+		$frenet_auto_options = WC_Frenet_Labels_Auto::status_options();
+		$frenet_auto_missing = ! isset( $frenet_auto_options[ $frenet_auto_status ] );
+		?>
+		<label class="frenet-field" for="frenet-auto-status"><?php esc_html_e( 'Status that creates the shipment', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-auto-status" name="frenet_labels[auto_create_status]" aria-describedby="<?php echo esc_attr( $frenet_auto_missing ? 'frenet-auto-status-note frenet-auto-status-help' : 'frenet-auto-status-help' ); ?>">
+			<?php if ( $frenet_auto_missing ) : ?>
+				<?php /* translators: %s: slug of an order status that is no longer registered */ ?>
+				<option value="<?php echo esc_attr( $frenet_auto_status ); ?>" selected><?php echo esc_html( sprintf( __( '%s (no longer exists)', 'woo-shipping-gateway' ), WC_Frenet_Status_Flow::bare( $frenet_auto_status ) ) ); ?></option>
+			<?php endif; ?>
+			<?php foreach ( $frenet_auto_options as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_auto_status, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php if ( $frenet_auto_missing ) : ?>
+			<p id="frenet-auto-status-note" class="frenet-note" role="note"><?php esc_html_e( 'The status saved here no longer exists in the store (the plugin that added it may be off), so no shipment is created automatically. Pick another status and save.', 'woo-shipping-gateway' ); ?></p>
+		<?php endif; ?>
+		<p id="frenet-auto-status-help" class="description"><?php esc_html_e( 'Every status of the store is listed, including the ones other plugins add. The order does not need to be paid: reaching this status is enough. Unpaid, cancelled and refunded statuses, "On hold" (the payment has not arrived yet) and the Frenet statuses are not offered. With the Frenet statuses on, the shipment created here also moves the order through them.', 'woo-shipping-gateway' ); ?></p>
 		<?php $frenet_quotes = WC_Frenet_Labels_Settings::quotes_at_checkout(); ?>
 		<fieldset>
 			<legend class="frenet-field"><?php esc_html_e( 'Which service', 'woo-shipping-gateway' ); ?></legend>
@@ -282,14 +313,162 @@ if ( $frenet_left ) :
 		<h2><?php esc_html_e( 'Tracking', 'woo-shipping-gateway' ); ?></h2>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_sync]" value="1" <?php checked( 'yes', $frenet_s['tracking_sync'] ); ?>> <span><?php esc_html_e( 'Check the tracking automatically every hour', 'woo-shipping-gateway' ); ?></span></label>
 		<p class="description"><?php esc_html_e( 'Orders with a tracking code (bought here or added by hand) are checked with Frenet until they are delivered.', 'woo-shipping-gateway' ); ?></p>
-		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_status]" value="1" <?php checked( 'yes', $frenet_s['tracking_status'] ); ?>> <span><?php esc_html_e( 'Change the order status with the tracking', 'woo-shipping-gateway' ); ?></span></label>
-		<p class="description"><?php esc_html_e( 'Adds the statuses In transit, Awaiting pickup, Delivered and Returning, and moves the order according to the latest event. Cancelled, refunded and completed orders are never changed.', 'woo-shipping-gateway' ); ?></p>
 		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_email]" value="1" <?php checked( 'yes', $frenet_s['tracking_email'] ); ?>> <span><?php esc_html_e( 'E-mail the tracking code to the customer', 'woo-shipping-gateway' ); ?></span></label>
-		<p class="description">
-			<?php esc_html_e( 'Status e-mails (in transit, awaiting pickup, delivered, returning) are turned on or off one by one, and every text is edited, in', 'woo-shipping-gateway' ); ?>
-			<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=email' ) ); ?>"><?php esc_html_e( 'WooCommerce > Settings > Emails', 'woo-shipping-gateway' ); ?></a>.
-		</p>
 	</section>
+
+	<?php
+	$frenet_flow_labels = WC_Frenet_Order_Statuses::labels();
+	$frenet_flow_from   = WC_Frenet_Order_Statuses::sources();
+	$frenet_flow_entry  = 'wc-' . WC_Frenet_Status_Flow::entry();
+	$frenet_flow_exit   = 'wc-' . WC_Frenet_Status_Flow::exit_status();
+	$frenet_flow_done   = WC_Frenet_Status_Flow::completion();
+	$frenet_flow_done   = '' === $frenet_flow_done ? '' : 'wc-' . $frenet_flow_done;
+	$frenet_flow_manual = __( 'Changing the status of an order by hand, or with a rule of another plugin, stops the automation on that order: from then on, every status change of that order is made by hand.', 'woo-shipping-gateway' );
+	?>
+	<?php if ( ! WC_Frenet_Order_Statuses::imported() ) : ?>
+	<section class="frenet-card" id="frenet-flow-settings">
+		<h2><?php esc_html_e( 'Order status', 'woo-shipping-gateway' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Frenet can add its label and tracking statuses to the WooCommerce orders (Label created, Awaiting posting, Posted, In transit, Out for delivery, Delivered and others) and move each order through them. Import them only if you want to use them: without them, the orders keep your own statuses and nothing changes them automatically.', 'woo-shipping-gateway' ); ?></p>
+		<?php if ( WC_Frenet_Labels_Settings::ready() ) : ?>
+			<p><button type="submit" form="frenet-import-statuses" class="button"><?php esc_html_e( 'Import Frenet statuses', 'woo-shipping-gateway' ); ?></button></p>
+			<p class="description"><?php esc_html_e( 'This is done once. Then you choose which statuses to use and where the flow starts and ends.', 'woo-shipping-gateway' ); ?></p>
+		<?php else : ?>
+			<p class="frenet-note" role="note"><?php esc_html_e( 'Available once the Frenet labels are on: turn on "Enable Frenet labels" above and connect your account.', 'woo-shipping-gateway' ); ?></p>
+		<?php endif; ?>
+	</section>
+	<?php else : ?>
+	<section class="frenet-card" id="frenet-flow-settings">
+		<h2><?php esc_html_e( 'Order status', 'woo-shipping-gateway' ); ?></h2>
+		<input type="hidden" name="frenet_labels[flow]" value="1">
+		<label class="frenet-switch"><input type="checkbox" name="frenet_labels[tracking_status]" value="1" <?php checked( 'yes', $frenet_s['tracking_status'] ); ?>> <span><?php esc_html_e( 'Move the order through the Frenet statuses automatically', 'woo-shipping-gateway' ); ?></span>
+			<span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_manual ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_manual ); ?>">?</span></label>
+		<p class="description"><?php esc_html_e( 'The order follows the label (created, paid, posted) and the tracking events, which need the hourly tracking check above. It never goes back to an earlier step, and orders outside the flow (cancelled, refunded, on other statuses) are never changed.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-entry"><?php esc_html_e( 'Entry status', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-flow-entry" name="frenet_labels[flow_entry]" aria-describedby="frenet-flow-entry-help">
+			<?php foreach ( WC_Frenet_Status_Flow::entry_options() as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_entry, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<p id="frenet-flow-entry-help" class="description"><?php esc_html_e( 'The flow starts when a paid order reaches this status. The Frenet statuses are listed right after it. "On hold" (the payment has not arrived yet) and "Completed" (the end of the order) are not offered.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-exit"><?php esc_html_e( 'Exit status', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-flow-exit" name="frenet_labels[flow_exit]" aria-describedby="frenet-flow-exit-help">
+			<?php foreach ( WC_Frenet_Status_Flow::exit_options() as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_exit, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<p id="frenet-flow-exit-help" class="description"><?php esc_html_e( 'When Frenet reports the delivery, the order goes to this status and leaves the flow. It must differ from the entry status. "On hold" and "Processing" are not offered: the order is not finished there.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-completion"><?php esc_html_e( 'Completion status', 'woo-shipping-gateway' ); ?></label>
+		<select id="frenet-flow-completion" name="frenet_labels[flow_completion]" aria-describedby="frenet-flow-completion-help">
+			<option value=""><?php esc_html_e( 'None: the order ends in the exit status', 'woo-shipping-gateway' ); ?></option>
+			<?php foreach ( WC_Frenet_Status_Flow::completion_options() as $frenet_slug => $frenet_name ) : ?>
+				<option value="<?php echo esc_attr( $frenet_slug ); ?>" <?php selected( $frenet_flow_done, $frenet_slug ); ?> <?php disabled( $frenet_flow_exit, $frenet_slug ); ?>><?php echo esc_html( $frenet_name ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<p id="frenet-flow-completion-help" class="description"><?php esc_html_e( 'After the exit status, the order goes on to this status. Use it when the exit is not the end of the order, for example exit "Delivered" and completion "Completed": the customer gets the e-mail of each one.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-completion-days"><?php esc_html_e( 'Complete after (days)', 'woo-shipping-gateway' ); ?></label>
+		<input type="number" id="frenet-flow-completion-days" class="small-text" name="frenet_labels[flow_completion_days]" value="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::completion_days() ); ?>" min="0" max="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::MAX_DAYS ); ?>" step="1" inputmode="numeric" aria-describedby="frenet-flow-completion-days-help">
+		<p id="frenet-flow-completion-days-help" class="description"><?php esc_html_e( 'Days counted from the delivery. 0 completes the order right away; with more days, the order is completed within the hour after the days are over, even with the hourly tracking check off.', 'woo-shipping-gateway' ); ?></p>
+
+		<label class="frenet-field" for="frenet-flow-return-days"><?php esc_html_e( 'Return period (days)', 'woo-shipping-gateway' ); ?></label>
+		<input type="number" id="frenet-flow-return-days" class="small-text" name="frenet_labels[flow_return_days]" value="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::return_days() ); ?>" min="0" max="<?php echo esc_attr( (string) WC_Frenet_After_Delivery::MAX_DAYS ); ?>" step="1" inputmode="numeric" aria-describedby="frenet-flow-return-days-help">
+		<p id="frenet-flow-return-days-help" class="description"><?php esc_html_e( 'For these days after the delivery the tracking is still checked. When the carrier reports a return on the same tracking code, the order goes to "Returning", even if it was already completed, and is no longer completed by Frenet. The Brazilian Consumer Defense Code (art. 49) gives 7 days to withdraw from an online purchase, counted from the receipt. 0 turns it off.', 'woo-shipping-gateway' ); ?></p>
+
+		<p class="frenet-field"><?php esc_html_e( 'Frenet statuses', 'woo-shipping-gateway' ); ?></p>
+		<?php
+		$frenet_flow_defaults  = WC_Frenet_Order_Statuses::default_labels();
+		$frenet_flow_manual_on = WC_Frenet_Order_Statuses::manual();
+		$frenet_flow_mode_tip  = __( 'Automatic: Frenet moves the order to this status. Manual: the status stays in the store for you to pick on the order, and Frenet never moves an order to it.', 'woo-shipping-gateway' );
+		$frenet_flow_mail_tip  = __( 'Sent when the order reaches this status, moved by Frenet or by hand.', 'woo-shipping-gateway' );
+		$frenet_flow_slug_tip  = __( 'Under each name, the slug: the WooCommerce API, webhooks and integrations (ERPs, marketing e-mails) find the status by it, with "wc-" in front in the database. It never changes, even when the name is changed.', 'woo-shipping-gateway' );
+		?>
+		<div class="frenet-table-wrap frenet-flow-wrap">
+			<table class="frenet-table frenet-flow-table">
+				<thead>
+					<tr>
+						<th scope="col"><?php esc_html_e( 'Enabled', 'woo-shipping-gateway' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Status name', 'woo-shipping-gateway' ); ?> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_slug_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_slug_tip ); ?>">?</span></th>
+						<th scope="col"><?php esc_html_e( 'Change status', 'woo-shipping-gateway' ); ?> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_mode_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_mode_tip ); ?>">?</span></th>
+						<th scope="col"><?php esc_html_e( 'Notification', 'woo-shipping-gateway' ); ?> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_flow_mail_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_mail_tip ); ?>">?</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( array_merge( WC_Frenet_Order_Statuses::optional(), array( WC_Frenet_Order_Statuses::DELIVERED ) ) as $frenet_slug ) : ?>
+						<?php
+						$frenet_key      = WC_Frenet_Order_Statuses::without_prefix( $frenet_slug );
+						$frenet_is_exit  = WC_Frenet_Order_Statuses::DELIVERED === $frenet_slug;
+						$frenet_on       = WC_Frenet_Order_Statuses::enabled( $frenet_slug );
+						$frenet_name_tip = sprintf(
+							/* translators: %s: Frenet label status or tracking event */
+							__( 'Comes from Frenet: %s.', 'woo-shipping-gateway' ),
+							$frenet_flow_from[ $frenet_slug ]
+						);
+						if ( ! WC_Frenet_Order_Statuses::customer_sees( $frenet_slug ) ) {
+							$frenet_name_tip .= ' ' . sprintf(
+								/* translators: %s: name of the "In transit" status */
+								__( 'Only the store sees it: the customer sees "%s".', 'woo-shipping-gateway' ),
+								$frenet_flow_labels[ WC_Frenet_Order_Statuses::TRANSIT ]
+							);
+						}
+						if ( $frenet_is_exit ) {
+							$frenet_name_tip .= ' ' . __( 'It is in the store when it is the exit status.', 'woo-shipping-gateway' );
+						}
+						?>
+						<tr class="frenet-flow-row<?php echo $frenet_on ? '' : ' is-off'; ?>" data-frenet-flow-row>
+							<td>
+								<label class="frenet-toggle">
+									<?php if ( $frenet_is_exit ) : ?>
+										<input type="checkbox" disabled <?php checked( $frenet_on ); ?> data-frenet-flow-exit-on="<?php echo esc_attr( $frenet_slug ); ?>" aria-label="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>">
+									<?php else : ?>
+										<input type="checkbox" id="frenet-flow-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_on][<?php echo esc_attr( $frenet_key ); ?>]" value="1" <?php checked( $frenet_on ); ?> data-frenet-flow-on aria-label="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>">
+									<?php endif; ?>
+									<span class="frenet-toggle__track" aria-hidden="true"></span>
+								</label>
+							</td>
+							<td>
+								<div class="frenet-float">
+									<span class="frenet-float__label"><label for="frenet-flow-name-<?php echo esc_attr( $frenet_key ); ?>"><?php echo esc_html( $frenet_flow_defaults[ $frenet_slug ] ); ?></label> <span class="frenet-tip" tabindex="0" role="img" data-tip="<?php echo esc_attr( $frenet_name_tip ); ?>" aria-label="<?php echo esc_attr( $frenet_name_tip ); ?>">?</span></span>
+									<input type="text" id="frenet-flow-name-<?php echo esc_attr( $frenet_key ); ?>" name="frenet_labels[flow_name][<?php echo esc_attr( $frenet_key ); ?>]" value="<?php echo esc_attr( $frenet_flow_labels[ $frenet_slug ] ); ?>" placeholder="<?php echo esc_attr( $frenet_flow_defaults[ $frenet_slug ] ); ?>" maxlength="40">
+								</div>
+								<span class="frenet-small frenet-flow-slug"><?php esc_html_e( 'Slug:', 'woo-shipping-gateway' ); ?> <code><?php echo esc_html( $frenet_key ); ?></code> <button type="button" class="button-link" data-frenet-copy="<?php echo esc_attr( $frenet_key ); ?>" data-frenet-copied="<?php esc_attr_e( 'Copied', 'woo-shipping-gateway' ); ?>" data-frenet-copy-failed="<?php esc_attr_e( 'Press Ctrl+C', 'woo-shipping-gateway' ); ?>" data-frenet-copy-failed-mac="<?php esc_attr_e( 'Press Cmd+C', 'woo-shipping-gateway' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: status slug */ __( 'Copy the slug %s', 'woo-shipping-gateway' ), $frenet_key ) ); ?>"><?php esc_html_e( 'Copy', 'woo-shipping-gateway' ); ?></button></span>
+							</td>
+							<td>
+								<?php if ( $frenet_is_exit ) : ?>
+									<select disabled aria-label="<?php esc_attr_e( 'Change status', 'woo-shipping-gateway' ); ?>"><option><?php esc_html_e( 'Automatic', 'woo-shipping-gateway' ); ?></option></select>
+									<span class="frenet-small frenet-flow-exit-note">
+										<?php
+										echo esc_html(
+											sprintf(
+												/* translators: %s: name of the "Delivered" status */
+												__( 'On when "%s" is the exit status.', 'woo-shipping-gateway' ),
+												$frenet_flow_labels[ $frenet_slug ]
+											)
+										);
+										?>
+									</span>
+								<?php else : ?>
+									<select name="frenet_labels[flow_mode][<?php echo esc_attr( $frenet_key ); ?>]" aria-label="<?php esc_attr_e( 'Change status', 'woo-shipping-gateway' ); ?>">
+										<option value="auto"><?php esc_html_e( 'Automatic', 'woo-shipping-gateway' ); ?></option>
+										<option value="manual" <?php selected( in_array( $frenet_slug, $frenet_flow_manual_on, true ) ); ?>><?php esc_html_e( 'Manual', 'woo-shipping-gateway' ); ?></option>
+									</select>
+								<?php endif; ?>
+							</td>
+							<td>
+								<label class="frenet-check"><input type="checkbox" name="frenet_labels[flow_mail][<?php echo esc_attr( $frenet_key ); ?>]" value="1" <?php checked( WC_Frenet_Order_Statuses::mail_on( $frenet_slug ) ); ?>> <?php echo esc_html( WC_Frenet_Order_Statuses::customer_sees( $frenet_slug ) ? __( 'Send e-mail to the customer', 'woo-shipping-gateway' ) : __( 'Send e-mail to the store', 'woo-shipping-gateway' ) ); ?></label>
+								<a class="frenet-small" href="<?php echo esc_url( WC_Frenet_Order_Statuses::mail_url( $frenet_slug ) ); ?>"><?php esc_html_e( 'Customize e-mail', 'woo-shipping-gateway' ); ?></a>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<p class="description"><?php esc_html_e( 'A status turned off is skipped: the order stays where it is until a status that is on arrives. It leaves the order lists once no order is in it. A failed or cancelled label takes the order back to the entry status, and a package left at the drop-off point stays in "Awaiting posting" until the carrier posts it.', 'woo-shipping-gateway' ); ?></p>
+		<p class="description"><?php esc_html_e( 'A new name is used in the store, for the customer and in the e-mails; in the admin it shows with "(Frenet)" after it. Clear it to go back to the default name.', 'woo-shipping-gateway' ); ?></p>
+	</section>
+	<?php endif; ?>
 
 	</div>
 	<div class="frenet-bar">
@@ -299,14 +478,21 @@ if ( $frenet_left ) :
 		</div>
 	</div>
 </form>
+<?php if ( ! WC_Frenet_Order_Statuses::imported() && WC_Frenet_Labels_Settings::ready() ) : ?>
+<form id="frenet-import-statuses" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+	<input type="hidden" name="action" value="frenet_labels_import_statuses">
+	<?php wp_nonce_field( WC_Frenet_Labels_Admin::NONCE_IMPORT, WC_Frenet_Labels_Admin::NONCE_IMPORT, false ); ?>
+</form>
+<?php endif; ?>
 <dialog class="frenet-dialog frenet-dialog--auto" data-frenet-auto-dialog aria-labelledby="frenet-auto-title">
 	<form method="dialog">
 		<h2 id="frenet-auto-title"><?php esc_html_e( 'Turn on automatic shipments?', 'woo-shipping-gateway' ); ?></h2>
 		<div class="frenet-note frenet-note--warn" role="alert">
 			<strong><?php esc_html_e( 'The store will spend your Frenet balance on its own.', 'woo-shipping-gateway' ); ?></strong>
-			<p><?php esc_html_e( 'A minute after each paid order with delivery in Brazil, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand.', 'woo-shipping-gateway' ); ?></p>
+			<p><?php esc_html_e( 'A minute after each order with delivery in Brazil reaches the status chosen, it quotes the freight, creates the shipment and pays it with the wallet, without asking anyone. Each label is charged exactly like one you create by hand.', 'woo-shipping-gateway' ); ?></p>
 		</div>
 		<ul class="frenet-list">
+			<li><?php esc_html_e( 'Status that creates the shipment:', 'woo-shipping-gateway' ); ?> <strong data-frenet-auto-status-name></strong></li>
 			<li><?php esc_html_e( 'Service:', 'woo-shipping-gateway' ); ?> <strong data-frenet-auto-rule></strong></li>
 			<li><?php esc_html_e( 'Orders without an NF-e key only go with carriers that accept the DC-e; when none does, nothing is created and the reason stays in Notes.', 'woo-shipping-gateway' ); ?></li>
 			<li><?php esc_html_e( 'A label that should not go out: cancel it in Labels and Frenet returns the amount to the wallet.', 'woo-shipping-gateway' ); ?></li>

@@ -23,6 +23,7 @@ class WC_Frenet_Labels_Admin {
 
 	const NONCE_SETTINGS = 'frenet_labels_save';
 	const NONCE_DEPOSIT  = 'frenet_labels_deposit';
+	const NONCE_IMPORT   = 'frenet_labels_import_statuses';
 
 	/**
 	 * Hooks.
@@ -35,6 +36,7 @@ class WC_Frenet_Labels_Admin {
 		add_action( 'admin_post_frenet_labels_save', array( __CLASS__, 'save_settings' ) );
 		add_action( 'admin_post_frenet_labels_print', array( __CLASS__, 'print_pdf' ) );
 		add_action( 'admin_post_frenet_labels_deposit', array( __CLASS__, 'deposit' ) );
+		add_action( 'admin_post_frenet_labels_import_statuses', array( __CLASS__, 'import_statuses' ) );
 		foreach ( array( 'quote', 'create', 'pay', 'cancel', 'nfe', 'recipient', 'tracking', 'wallet', 'branches', 'default_branch', 'dropoff_default' ) as $action ) {
 			add_action( 'wp_ajax_frenet_labels_' . $action, array( __CLASS__, 'ajax_' . $action ) );
 		}
@@ -204,7 +206,7 @@ class WC_Frenet_Labels_Admin {
 		}
 		$base = plugins_url( '/', WOO_FRENET_PATH . 'woo-shipping-gateway.php' );
 		wp_enqueue_style( 'frenet-labels', $base . 'assets/css/admin-labels.css', array(), WC_Frenet_Main::VERSION . '.' . filemtime( WOO_FRENET_PATH . 'assets/css/admin-labels.css' ) );
-		wp_enqueue_script( 'frenet-labels', $base . 'assets/js/admin-labels.js', array(), WC_Frenet_Main::VERSION . '.' . filemtime( WOO_FRENET_PATH . 'assets/js/admin-labels.js' ), true );
+		wp_enqueue_script( 'frenet-labels', $base . 'assets/js/admin-labels.js', array( 'wp-a11y' ), WC_Frenet_Main::VERSION . '.' . filemtime( WOO_FRENET_PATH . 'assets/js/admin-labels.js' ), true );
 		wp_localize_script(
 			'frenet-labels',
 			'frenetLabels',
@@ -332,7 +334,28 @@ class WC_Frenet_Labels_Admin {
 		$input = isset( $_POST['frenet_labels'] ) && is_array( $_POST['frenet_labels'] ) ? wp_unslash( $_POST['frenet_labels'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized key by key in save().
 		WC_Frenet_Labels_Settings::save( $input );
 		WC_Frenet_Labels_Service::forget_wallet();
-		wp_safe_redirect( self::url( self::SLUG, array( 'saved' => 1 ) ) );
+		$same = isset( $input['flow'] ) && WC_Frenet_Status_Flow::bare( (string) ( $input['flow_entry'] ?? '' ) ) === WC_Frenet_Status_Flow::bare( (string) ( $input['flow_exit'] ?? '' ) );
+		$args = array( 'saved' => 1 );
+		if ( $same ) {
+			$args['flow_same'] = 1;
+		}
+		wp_safe_redirect( self::url( self::SLUG, $args ) . ( $same ? '#frenet-flow-settings' : '' ) );
+		exit;
+	}
+
+	/**
+	 * "Import Frenet statuses": done once, and only while the labels are in use.
+	 *
+	 * @return void
+	 */
+	public static function import_statuses() {
+		if ( ! current_user_can( self::CAP ) || ! check_admin_referer( self::NONCE_IMPORT, self::NONCE_IMPORT ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'woo-shipping-gateway' ), 403 );
+		}
+		if ( WC_Frenet_Labels_Settings::ready() ) {
+			WC_Frenet_Order_Statuses::import();
+		}
+		wp_safe_redirect( self::url( self::SLUG, array( 'imported' => WC_Frenet_Order_Statuses::imported() ? 1 : 0 ) ) . '#frenet-flow-settings' );
 		exit;
 	}
 
