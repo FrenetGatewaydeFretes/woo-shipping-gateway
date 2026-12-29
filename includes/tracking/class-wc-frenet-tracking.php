@@ -20,6 +20,9 @@ defined( 'ABSPATH' ) || exit;
  *   _frenet_tracking_synced  timestamp of the last sync that changed something
  *   _frenet_tracking_done    code whose package reached its end (delivered, returned or lost): no more checks
  *
+ * The code and the link are written through WC_Frenet_Tracking_Meta, which keeps frenet_tracking_code and
+ * frenet_tracking_url equal to them.
+ *
  * The time of every check is kept apart (transient wc_frenet_tracking_checked_<order id>), so a check
  * that finds nothing new does not save the order.
  */
@@ -264,7 +267,7 @@ class WC_Frenet_Tracking {
 		$old  = (string) $order->get_meta( '_frenet_tracking_code' );
 		if ( '' === $code ) {
 			foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', self::DONE, WC_Frenet_Order_Statuses::LAST_MILE ) as $key ) {
-				$order->delete_meta_data( $key );
+				WC_Frenet_Tracking_Meta::delete( $order, $key );
 			}
 			$order->save();
 			delete_transient( self::CHECKED . $order->get_id() );
@@ -273,7 +276,7 @@ class WC_Frenet_Tracking {
 		if ( $old === $code ) {
 			return $code;
 		}
-		$order->update_meta_data( '_frenet_tracking_code', $code );
+		WC_Frenet_Tracking_Meta::update( $order, '_frenet_tracking_code', $code );
 		if ( '' === (string) $order->get_meta( '_frenet_service_code' ) ) {
 			$service = self::service_from_rate( $order );
 			if ( '' !== $service ) {
@@ -281,7 +284,7 @@ class WC_Frenet_Tracking {
 			}
 		}
 		$order->delete_meta_data( '_frenet_tracking_events' );
-		$order->delete_meta_data( '_frenet_tracking_url' );
+		WC_Frenet_Tracking_Meta::delete( $order, '_frenet_tracking_url' );
 		$order->delete_meta_data( self::DONE );
 		$order->delete_meta_data( WC_Frenet_Order_Statuses::LAST_MILE );
 		/* translators: %s: tracking code */
@@ -338,7 +341,7 @@ class WC_Frenet_Tracking {
 			$order->update_meta_data( '_frenet_tracking_events', $events );
 		}
 		if ( self::replaces_url( $t['url'], $url, $t['code'] ) ) {
-			$order->update_meta_data( '_frenet_tracking_url', $url );
+			WC_Frenet_Tracking_Meta::update( $order, '_frenet_tracking_url', $url );
 			$dirty = true;
 		}
 		if ( self::ended( $events ) && $t['code'] !== (string) $order->get_meta( self::DONE ) ) {
