@@ -26,6 +26,7 @@ function wc_frenet_uninstall_site() {
 		'woocommerce_frenet_after_delivery_schedule',
 		'woocommerce_frenet_checkout_fields_seen',
 		'woocommerce_frenet_tracking_settings',
+		'woocommerce_frenet_tracking_mirror',
 	);
 	foreach ( array( 'label', 'awaiting', 'posted', 'transit', 'delayed', 'delivering', 'pickup', 'delivered', 'returning', 'lost' ) as $status ) {
 		$options[] = 'woocommerce_frenet_status_frenet_' . $status . '_settings';
@@ -53,7 +54,7 @@ function wc_frenet_uninstall_site() {
 			)
 		);
 	}
-	foreach ( array( 'woocommerce_frenet_tracking_sync', 'woocommerce_frenet_after_delivery', 'woocommerce_frenet_labels_poll', 'woocommerce_frenet_labels_recover', 'frenet_labels_auto_create' ) as $hook ) {
+	foreach ( array( 'woocommerce_frenet_tracking_sync', 'woocommerce_frenet_after_delivery', 'woocommerce_frenet_labels_poll', 'woocommerce_frenet_labels_recover', 'frenet_labels_auto_create', 'woocommerce_frenet_tracking_mirror' ) as $hook ) {
 		wp_unschedule_hook( $hook );
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			as_unschedule_all_actions( $hook );
