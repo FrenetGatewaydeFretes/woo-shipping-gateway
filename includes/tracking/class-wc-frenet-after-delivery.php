@@ -32,6 +32,7 @@ class WC_Frenet_After_Delivery {
 	const RETURN_DAYS  = 7;
 	const CHECK_EVERY  = 21600;
 	const BATCH        = 50;
+	const TIME_LIMIT   = 20;
 
 	/**
 	 * Hooks.
@@ -229,7 +230,8 @@ class WC_Frenet_After_Delivery {
 	/**
 	 * Step after the delivery: completes the orders whose day came, checks the tracking of the orders in their return
 	 * period (each one at most every CHECK_EVERY seconds, the ones checked longest ago first) and closes the return
-	 * periods that ended or whose order a return can no longer move. BATCH orders at most of each.
+	 * periods that ended or whose order a return can no longer move. BATCH orders at most of each, and no tracking check
+	 * starts after TIME_LIMIT seconds: the orders left keep their turn for the next run.
 	 *
 	 * @return array{completed: int, checked: int, closed: int}
 	 */
@@ -242,7 +244,8 @@ class WC_Frenet_After_Delivery {
 		if ( ! WC_Frenet_Status_Flow::on() ) {
 			return $out;
 		}
-		$now = time();
+		$now      = time();
+		$deadline = microtime( true ) + self::TIME_LIMIT;
 		foreach ( self::orders( array( self::clause( self::COMPLETE_AT, '<=', $now ) ) ) as $order ) {
 			$out['completed'] += self::complete( $order ) ? 1 : 0;
 		}
@@ -256,6 +259,9 @@ class WC_Frenet_After_Delivery {
 				self::close( $order );
 				++$out['closed'];
 				continue;
+			}
+			if ( microtime( true ) >= $deadline ) {
+				break;
 			}
 			$order->update_meta_data( self::CHECKED_AT, (string) $now );
 			$order->save();
