@@ -135,7 +135,7 @@ class WC_Frenet_Labels_Auto {
 	 * @return void
 	 */
 	public static function status_changed( $order_id, $from, $to ) {
-		if ( self::status() === (string) $to ) {
+		if ( self::enabled() && self::status() === (string) $to ) {
 			self::schedule( (int) $order_id );
 		}
 	}
@@ -148,7 +148,7 @@ class WC_Frenet_Labels_Auto {
 	 * @return void
 	 */
 	public static function payment_completed( $order_id ) {
-		if ( WC_Frenet_Status_Flow::DEFAULT_IN === self::status() ) {
+		if ( self::enabled() && WC_Frenet_Status_Flow::DEFAULT_IN === self::status() ) {
 			self::schedule( (int) $order_id );
 		}
 	}
