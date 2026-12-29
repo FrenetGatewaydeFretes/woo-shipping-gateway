@@ -1,6 +1,6 @@
 <?php
 /**
- * Standard names of the Frenet tracking code and link: mirror meta and backfill of old orders.
+ * Standard names of the Frenet tracking code and link: mirror meta, REST order fields and backfill of old orders.
  *
  * @package woo-shipping-gateway
  */
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The plugin reads and writes the tracking code and link in _frenet_tracking_code and _frenet_tracking_url. Every
  * write also goes to frenet_tracking_code and frenet_tracking_url, the names shared by the Frenet modules of the other
- * platforms.
+ * platforms, and the REST order response (wc/v2 and wc/v3) shows both at its top level, read-only.
  *
  * All four keys are protected meta, so they stay out of the "Custom fields" box of the order screen. Orders saved by
  * 3.0 and 3.1 get the mirror meta in the background, in batches of Action Scheduler.
@@ -35,6 +35,8 @@ class WC_Frenet_Tracking_Meta {
 	 */
 	public static function init() {
 		add_filter( 'is_protected_meta', array( __CLASS__, 'protect' ), 10, 2 );
+		add_filter( 'woocommerce_rest_prepare_shop_order_object', array( __CLASS__, 'rest_fields' ), 10, 2 );
+		add_filter( 'woocommerce_rest_shop_order_schema', array( __CLASS__, 'rest_schema' ) );
 		add_action( self::HOOK, array( __CLASS__, 'backfill' ) );
 		add_action( 'init', array( __CLASS__, 'schedule_backfill' ), 20 );
 	}
@@ -107,6 +109,55 @@ class WC_Frenet_Tracking_Meta {
 	 */
 	public static function protect( $is_protected, $key ) {
 		return $is_protected || in_array( $key, self::MIRRORS, true );
+	}
+
+	/**
+	 * Adds the tracking code and link to the top level of the REST order response.
+	 *
+	 * @param WP_REST_Response $response Response.
+	 * @param WC_Data          $order    Order.
+	 * @return WP_REST_Response
+	 */
+	public static function rest_fields( $response, $order ) {
+		if ( ! $response instanceof WP_REST_Response || ! $order instanceof WC_Order ) {
+			return $response;
+		}
+		$data = $response->get_data();
+		if ( ! is_array( $data ) ) {
+			return $response;
+		}
+		foreach ( self::MIRRORS as $key => $field ) {
+			$value          = (string) $order->get_meta( $key );
+			$data[ $field ] = '' === $value ? null : $value;
+		}
+		$response->set_data( $data );
+		return $response;
+	}
+
+	/**
+	 * Declares the top-level tracking fields in the order schema.
+	 *
+	 * @param array<string, mixed> $properties Schema properties.
+	 * @return array<string, mixed>
+	 */
+	public static function rest_schema( $properties ) {
+		if ( ! is_array( $properties ) ) {
+			return $properties;
+		}
+		$properties['frenet_tracking_code'] = array(
+			'description' => __( 'Frenet tracking code of the order, or null.', 'woo-shipping-gateway' ),
+			'type'        => array( 'string', 'null' ),
+			'context'     => array( 'view', 'edit' ),
+			'readonly'    => true,
+		);
+		$properties['frenet_tracking_url']  = array(
+			'description' => __( 'Tracking page returned by Frenet for the tracking code, or null.', 'woo-shipping-gateway' ),
+			'type'        => array( 'string', 'null' ),
+			'format'      => 'uri',
+			'context'     => array( 'view', 'edit' ),
+			'readonly'    => true,
+		);
+		return $properties;
 	}
 
 	/**
