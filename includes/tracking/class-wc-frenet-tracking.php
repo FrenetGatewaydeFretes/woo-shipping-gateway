@@ -421,22 +421,56 @@ class WC_Frenet_Tracking {
 	 * @return int Timestamp (0 if unknown).
 	 */
 	public static function event_time( $date ) {
+		$parsed = self::parse_event_date( $date );
+		return $parsed ? $parsed['date']->getTimestamp() : 0;
+	}
+
+	/**
+	 * Frenet event date in the store's date and time formats, the wall clock Frenet sent; as received when unknown.
+	 *
+	 * @param string $date Date.
+	 * @return string
+	 */
+	public static function event_date( $date ) {
+		$zone   = wp_timezone();
+		$parsed = self::parse_event_date( $date, $zone );
+		if ( ! $parsed ) {
+			return trim( (string) $date );
+		}
+		$format = get_option( 'date_format' ) . ( $parsed['timed'] ? ' ' . get_option( 'time_format' ) : '' );
+		return (string) wp_date( $format, $parsed['date']->getTimestamp(), $zone );
+	}
+
+	/**
+	 * Frenet event date as a DateTime, and whether it had the time.
+	 *
+	 * @param string            $date Date.
+	 * @param DateTimeZone|null $zone Zone of a date without one; PHP's default when null.
+	 * @return array{date: DateTime, timed: bool}|null
+	 */
+	private static function parse_event_date( $date, $zone = null ) {
 		$date = trim( (string) $date );
 		foreach ( array( '!d/m/Y H:i:s', '!d/m/Y H:i', '!d/m/Y' ) as $format ) {
-			$d      = DateTime::createFromFormat( $format, $date );
+			$d      = $zone ? DateTime::createFromFormat( $format, $date, $zone ) : DateTime::createFromFormat( $format, $date );
 			$errors = DateTime::getLastErrors();
 			if ( $d && ( ! $errors || ! ( $errors['warning_count'] + $errors['error_count'] ) ) ) {
-				return $d->getTimestamp();
+				return array(
+					'date'  => $d,
+					'timed' => '!d/m/Y' !== $format,
+				);
 			}
 		}
-		if ( preg_match( '/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/', $date ) ) {
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/', $date, $m ) ) {
 			try {
-				return ( new DateTime( $date ) )->getTimestamp();
+				return array(
+					'date'  => $zone ? new DateTime( $date, $zone ) : new DateTime( $date ),
+					'timed' => ! empty( $m[1] ),
+				);
 			} catch ( Exception $e ) {
-				return 0;
+				return null;
 			}
 		}
-		return 0;
+		return null;
 	}
 
 	/**

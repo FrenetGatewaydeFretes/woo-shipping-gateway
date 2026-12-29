@@ -37,7 +37,7 @@ if ( empty( $sent_to_admin ) ) {
 printf( esc_html__( 'Order #%1$s: %2$s.', 'woo-shipping-gateway' ) . "\n\n", esc_html( $order->get_order_number() ), esc_html( $status_label ) );
 $frenet_last = $events ? end( $events ) : null;
 if ( $frenet_last ) {
-	echo esc_html( trim( $frenet_last['description'] . ' · ' . $frenet_last['date'] . ' ' . $frenet_last['location'], ' ·' ) ) . "\n\n";
+	echo esc_html( trim( $frenet_last['description'] . ' · ' . WC_Frenet_Tracking::event_date( $frenet_last['date'] ) . ' ' . $frenet_last['location'], ' ·' ) ) . "\n\n";
 }
 if ( $tracking_code ) {
 	echo esc_html__( 'Tracking code:', 'woo-shipping-gateway' ) . ' ' . esc_html( $tracking_code ) . "\n";
