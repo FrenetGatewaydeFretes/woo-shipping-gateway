@@ -4041,3 +4041,11 @@ msgstr[1] "Pedido concluído %d dias após a entrega."
 #: includes/labels/views/settings.php
 msgid "The Autocomplete WooCommerce Orders plugin completes every paid order right away (\"All Orders\" mode). Completed orders skip the Frenet statuses and the hourly tracking check, and the customer gets the \"Completed\" e-mail before the package ships. For physical products, set that plugin to \"Virtual Orders\" or \"Virtual & Downloadable Orders\"."
 msgstr "O plugin Autocomplete WooCommerce Orders conclui todo pedido pago na hora (modo \"All Orders\"). Pedidos concluídos não passam pelos status da Frenet nem pela consulta de rastreio a cada hora, e o cliente recebe o e-mail de pedido concluído antes de o pacote sair. Para produtos físicos, configure esse plugin em \"Virtual Orders\" ou \"Virtual & Downloadable Orders\"."
+
+#: includes/tracking/class-wc-frenet-tracking-meta.php
+msgid "Frenet tracking code of the order, or null."
+msgstr "Código de rastreio da Frenet do pedido, ou null."
+
+#: includes/tracking/class-wc-frenet-tracking-meta.php
+msgid "Tracking page returned by Frenet for the tracking code, or null."
+msgstr "Página de rastreio devolvida pela Frenet para o código de rastreio, ou null."

@@ -759,17 +759,17 @@ class WC_Frenet_Labels_Service {
 		$new_code = '' !== $label['tracking'] && (string) $order->get_meta( '_frenet_tracking_code' ) !== $label['tracking'];
 		if ( $new_code ) {
 			$order->delete_meta_data( '_frenet_tracking_events' );
-			$order->delete_meta_data( '_frenet_tracking_url' );
+			WC_Frenet_Tracking_Meta::delete( $order, '_frenet_tracking_url' );
 			$order->delete_meta_data( WC_Frenet_Tracking::DONE );
 			$order->delete_meta_data( WC_Frenet_Order_Statuses::LAST_MILE );
 		}
 		if ( '' !== $label['tracking'] ) {
-			$order->update_meta_data( '_frenet_tracking_code', $label['tracking'] );
+			WC_Frenet_Tracking_Meta::update( $order, '_frenet_tracking_code', $label['tracking'] );
 			// Remembers which code came from the label, so cancelling it never removes a code typed by hand.
 			$order->update_meta_data( '_frenet_label_tracking', $label['tracking'] );
 			// Public tracking page from Frenet: the tracking e-mail and the order show it as "Track my order".
 			if ( '' !== $label['tracking_url'] ) {
-				$order->update_meta_data( '_frenet_tracking_url', esc_url_raw( $label['tracking_url'] ) );
+				WC_Frenet_Tracking_Meta::update( $order, '_frenet_tracking_url', esc_url_raw( $label['tracking_url'] ) );
 			}
 		}
 		$ready = '' !== $label['label_url'];
@@ -810,7 +810,7 @@ class WC_Frenet_Labels_Service {
 			return;
 		}
 		foreach ( array( '_frenet_tracking_code', '_frenet_tracking_events', '_frenet_tracking_url', '_frenet_tracking_synced', '_frenet_label_tracking', WC_Frenet_Tracking::DONE, WC_Frenet_Order_Statuses::LAST_MILE ) as $key ) {
-			$order->delete_meta_data( $key );
+			WC_Frenet_Tracking_Meta::delete( $order, $key );
 		}
 		/* translators: %s: tracking code */
 		$order->add_order_note( sprintf( __( 'Tracking code %s removed: its Frenet label was cancelled.', 'woo-shipping-gateway' ), $code ) );
