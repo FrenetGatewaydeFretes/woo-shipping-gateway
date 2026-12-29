@@ -3507,3 +3507,11 @@ msgstr[1] ""
 #: includes/labels/views/settings.php
 msgid "The Autocomplete WooCommerce Orders plugin completes every paid order right away (\"All Orders\" mode). Completed orders skip the Frenet statuses and the hourly tracking check, and the customer gets the \"Completed\" e-mail before the package ships. For physical products, set that plugin to \"Virtual Orders\" or \"Virtual & Downloadable Orders\"."
 msgstr ""
+
+#: includes/tracking/class-wc-frenet-tracking-meta.php
+msgid "Frenet tracking code of the order, or null."
+msgstr ""
+
+#: includes/tracking/class-wc-frenet-tracking-meta.php
+msgid "Tracking page returned by Frenet for the tracking code, or null."
+msgstr ""
