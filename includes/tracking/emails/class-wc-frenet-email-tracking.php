@@ -27,8 +27,10 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 		$this->template_plain = 'emails/plain/frenet-tracking.php';
 		$this->template_base  = WOO_FRENET_PATH . 'templates/';
 		$this->placeholders   = array(
-			'{order_number}'  => '',
-			'{tracking_code}' => '',
+			'{order_date}'              => '',
+			'{order_number}'            => '',
+			'{order_billing_full_name}' => '',
+			'{tracking_code}'           => '',
 		);
 		add_action( 'wc_frenet_tracking_email', array( $this, 'trigger' ) );
 		add_filter( 'woocommerce_prepare_email_for_preview', array( $this, 'preview' ) );
@@ -79,10 +81,12 @@ class WC_Frenet_Email_Tracking extends WC_Email {
 			$this->restore_locale();
 			return;
 		}
-		$this->object                          = $order;
-		$this->recipient                       = $order->get_billing_email();
-		$this->placeholders['{order_number}']  = $order->get_order_number();
-		$this->placeholders['{tracking_code}'] = (string) $order->get_meta( '_frenet_tracking_code' );
+		$this->object                                    = $order;
+		$this->recipient                                 = $order->get_billing_email();
+		$this->placeholders['{order_date}']              = wc_format_datetime( $order->get_date_created() );
+		$this->placeholders['{order_number}']            = $order->get_order_number();
+		$this->placeholders['{order_billing_full_name}'] = $order->get_formatted_billing_full_name();
+		$this->placeholders['{tracking_code}']           = (string) $order->get_meta( '_frenet_tracking_code' );
 		if ( $this->is_enabled() && $this->get_recipient() ) {
 			$this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
 		}

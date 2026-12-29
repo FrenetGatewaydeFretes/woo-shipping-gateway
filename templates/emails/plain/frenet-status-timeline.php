@@ -3,6 +3,7 @@
  * Delivery timeline of the shipping status e-mails (plain text).
  *
  * @package woo-shipping-gateway
+ * @version 3.2.0
  * @var array $steps Steps: label, icon (address) and state (done, todo or alert); none before the order is posted.
  */
 

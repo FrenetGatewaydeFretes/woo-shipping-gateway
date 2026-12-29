@@ -5,6 +5,7 @@
  * overridden in the theme: woocommerce/emails/frenet-status.php.
  *
  * @package woo-shipping-gateway
+ * @version 3.2.0
  * @var WC_Order $order
  * @var string   $email_heading
  * @var string   $status_label
@@ -52,7 +53,7 @@ echo $email_improvements ? '<div class="email-introduction">' : '';
 <?php /* translators: 1: order number, 2: order status */ ?>
 <p><?php printf( esc_html__( 'Order #%1$s: %2$s.', 'woo-shipping-gateway' ), esc_html( $order->get_order_number() ), esc_html( $status_label ) ); ?></p>
 <?php if ( $frenet_last ) : ?>
-	<p><strong><?php echo esc_html( $frenet_last['description'] ); ?></strong><br><?php echo esc_html( trim( $frenet_last['date'] . ' · ' . $frenet_last['location'], ' ·' ) ); ?></p>
+	<p><strong><?php echo esc_html( $frenet_last['description'] ); ?></strong><br><?php echo esc_html( trim( WC_Frenet_Tracking::event_date( $frenet_last['date'] ) . ' · ' . $frenet_last['location'], ' ·' ) ); ?></p>
 <?php endif; ?>
 <?php if ( $tracking_code ) : ?>
 	<p><?php esc_html_e( 'Tracking code:', 'woo-shipping-gateway' ); ?> <strong><?php echo esc_html( $tracking_code ); ?></strong></p>

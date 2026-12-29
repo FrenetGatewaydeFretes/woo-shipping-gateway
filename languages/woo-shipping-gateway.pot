@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Frenet Shipping Gateway for WooCommerce 3.1.0\n"
+"Project-Id-Version: Frenet Shipping Gateway for WooCommerce 3.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-shipping-gateway\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3514,4 +3514,14 @@ msgstr ""
 
 #: includes/tracking/class-wc-frenet-tracking-meta.php
 msgid "Tracking page returned by Frenet for the tracking code, or null."
+msgstr ""
+
+#: includes/labels/class-wc-frenet-labels-auto.php
+msgid "the automation was turned off before the shipment was created."
+msgstr ""
+
+#. translators: %s: order status
+#: includes/labels/class-wc-frenet-labels-auto.php
+#, php-format
+msgid "the order went to \"%s\" before the shipment was created. It is queued again if it reaches the status chosen in the settings."
 msgstr ""

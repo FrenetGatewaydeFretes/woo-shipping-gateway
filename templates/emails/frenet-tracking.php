@@ -5,6 +5,7 @@
  * in the theme: woocommerce/emails/frenet-tracking.php.
  *
  * @package woo-shipping-gateway
+ * @version 3.2.0
  * @var WC_Order $order
  * @var string   $email_heading
  * @var string   $tracking_code

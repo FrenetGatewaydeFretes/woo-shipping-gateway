@@ -94,7 +94,7 @@ Confira o tutorial de integração na aba “Instalação” ou [acesse o artigo
 
 Após a instalação, é necessário criar uma conta no painel administrativo Frenet para obter um token de acesso. Este plugin é gratuito, mas para acessar todas as funcionalidades é necessário assinar um plano de pagamentos de acordo com a política de preços publicada em nosso site: [Planos e Preços Frenet](https://www.frenet.com.br/planos-e-precos/?utm_source=woocommerce&utm_medium=artigo&utm_campaign=parceria).
 
-WOOCOMMERCE: Testado até a versão 10.4.3
+WOOCOMMERCE: Testado até a versão 11.3.1
 
 #### DÚVIDAS?
 
@@ -206,7 +206,7 @@ Don’t waste time, install the plugin now and give it a try!
 - Check the integration tutorial under the "Installation" tab or visit [the Help Center article.](https://ajuda.frenet.com.br/s/article/integracao-plataforma-woocommerce?utm_source=woocommerce&utm_medium=artigo&utm_campaign=parceria)
 After installation, create an account in the Frenet admin panel to obtain an access token. This plugin is free, but accessing all features requires a paid plan according to the pricing policy on our website: Frenet Plans and Pricing.
 
-WOOCOMMERCE: Tested up to 11.0.1
+WOOCOMMERCE: Tested up to 11.3.1
 
 ### QUESTIONS?
 
